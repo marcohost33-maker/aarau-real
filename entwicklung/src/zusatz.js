@@ -6,6 +6,8 @@
 const r8Tick=tick,r8Render=render,r8Record=recordTiming,r8Stats=captureStats;
 const lage=()=>[P.x,P.y,P.z,P.yaw,P.pitch,bob];
 let vorher=lage(),nachher=vorher;
+// Wer im System «Bewegung reduzieren» wählt, geht ohne Wippen der Kamera.
+const ruhig=matchMedia('(prefers-reduced-motion:reduce)');
 function stelleKamera(eco){
  const jetzt=lage();
  // Nur der Weg des letzten Schritts wird verteilt. Ein Ortswechsel ausserhalb davon und Ziehen im Bild wirken sofort.
@@ -15,7 +17,7 @@ function stelleKamera(eco){
   if(i===3)d-=2*PI*Math.round(d/(2*PI));
   return v-rest*d
  });
- camera.position.set(x,y+b,z);camera.rotation.set(pitch,-yaw,0,'YXZ')
+ camera.position.set(x,ruhig.matches?y:y+b,z);camera.rotation.set(pitch,-yaw,0,'YXZ')
 }
 
 // --- Gamepad mit Standardbelegung ---

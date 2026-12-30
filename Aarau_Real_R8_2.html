@@ -1,5 +1,5 @@
 <!doctype html><html lang="de-CH"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'sha256-pOKzirIop+FChVbLsEKjKWoty4FquHXpFCNJAnzmRj8=' 'sha256-7+YPekBHlkmuvAc8PVHzDmyRiiU18rYkpVZYH4Y7lNI=' 'sha256-vZANq8+nWkDnuBtpniy5pRRwMBWFR6dbYHR8CXxr5n8='; style-src 'sha256-uT0doDlEewRp/ltDfxMQlEgnn5LJNJe8ODOeesbG8fo='; img-src data: blob:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'sha256-pOKzirIop+FChVbLsEKjKWoty4FquHXpFCNJAnzmRj8=' 'sha256-7+YPekBHlkmuvAc8PVHzDmyRiiU18rYkpVZYH4Y7lNI=' 'sha256-70M2Kr4IpjtfjfZ9+jtyqYHBFI5P+mbIINx9U9yyxoM='; style-src 'sha256-uT0doDlEewRp/ltDfxMQlEgnn5LJNJe8ODOeesbG8fo='; img-src data: blob:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="description" content="Aarau und seine Nachbargemeinden in 3D, zu Fuss oder im Flug. Läuft offline. Geodaten © swisstopo.">
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCA2NCA2NCc+PHJlY3Qgd2lkdGg9JzY0JyBoZWlnaHQ9JzY0JyByeD0nMTQnIGZpbGw9JyMxNTI3MjcnLz48cGF0aCBkPSdNOCA0NnExMi05IDI0IDB0MjQgMHY4SDh6JyBmaWxsPScjM2FhNmE2Jy8+PHBhdGggZD0nTTE0IDQyVjI4bDktOCA5IDh2MTR6TTM0IDQyVjI0bDgtMTIgOCAxMnYxOHonIGZpbGw9JyNmM2U0YzgnLz48cGF0aCBkPSdNMTIgMjlsMTEtMTAgMTEgMTBNMzMgMjVsOS0xNCA5IDE0JyBmaWxsPSdub25lJyBzdHJva2U9JyNjODU1M2QnIHN0cm9rZS13aWR0aD0nNCcvPjwvc3ZnPg==">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
@@ -2464,6 +2464,8 @@ $('view').addEventListener('webglcontextrestored',()=>travelReport())
 const r8Tick=tick,r8Render=render,r8Record=recordTiming,r8Stats=captureStats;
 const lage=()=>[P.x,P.y,P.z,P.yaw,P.pitch,bob];
 let vorher=lage(),nachher=vorher;
+// Wer im System «Bewegung reduzieren» wählt, geht ohne Wippen der Kamera.
+const ruhig=matchMedia('(prefers-reduced-motion:reduce)');
 function stelleKamera(eco){
  const jetzt=lage();
  // Nur der Weg des letzten Schritts wird verteilt. Ein Ortswechsel ausserhalb davon und Ziehen im Bild wirken sofort.
@@ -2473,7 +2475,7 @@ function stelleKamera(eco){
   if(i===3)d-=2*PI*Math.round(d/(2*PI));
   return v-rest*d
  });
- camera.position.set(x,y+b,z);camera.rotation.set(pitch,-yaw,0,'YXZ')
+ camera.position.set(x,ruhig.matches?y:y+b,z);camera.rotation.set(pitch,-yaw,0,'YXZ')
 }
 
 // --- Gamepad mit Standardbelegung ---

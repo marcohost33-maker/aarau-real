@@ -71,7 +71,7 @@ jobs:
       matrix:
         include:
           - { name: Firefox, system: ubuntu-latest, art: firefox }
-          - { name: WebKit, system: ubuntu-latest, art: webkitgtk }
+          - { name: WebKit, system: ubuntu-24.04, art: webkitgtk }
           - { name: Safari, system: macos-latest, art: safari }
           - { name: iPhone-Simulator, system: macos-latest, art: iphone }
     steps:

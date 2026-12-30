@@ -46,6 +46,13 @@ const warte = async (was, ms = 90000) => { const ende = Date.now() + ms; let e; 
 const gehe = url => ruf("/url", { url }), bereit = () => warte("typeof ready!=='undefined'&&ready"), gespeichert = () => warte("!document.getElementById('offlineWeg').hidden");
 const bloecke = [...ablage.keys()].filter(n => n.startsWith("daten/")), geholt = s => s.anfragen.filter(n => n.startsWith("daten/"));
 
+// Läuft 3D nicht, sagt die App nur «nicht verfügbar». Dieselbe Seite ohne Richtlinie und mit mitgeschriebenen Meldungen nennt den Grund.
+async function grund() {
+  const mit = "<script>window.meld=[];for(const k of ['warn','error']){const o=console[k];console[k]=(...a)=>{meld.push(k+': '+a.map(x=>x&&x.stack?x+' '+x.stack:String(x)).join(' ').slice(0,900));o.apply(console,a)}}addEventListener('error',e=>meld.push('fehler: '+e.message+' '+e.lineno))</script>";
+  s.dateien.set("grund.html", Buffer.from(ablage.get("index.html").toString().replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/, mit)));
+  await gehe(new URL("grund.html", s.url).href); await bereit(); await schlaf(2000);
+  return JSON.stringify(await seite("(()=>{const g=renderer&&renderer.getContext(),i=g&&g.getExtension('WEBGL_debug_renderer_info');return{flat,noGL,meld,grafik:i&&g.getParameter(i.UNMASKED_RENDERER_WEBGL),verloren:g&&g.isContextLost(),dpr:devicePixelRatio,browser:navigator.userAgent}})()"), null, 1);
+}
 const s = await server(); s.dateien.set("/aarau-real/eine.html", await readFile(process.env.AARAU_DATEI || path.join(root, "Aarau_Real_R8_2.html")));
 try {
   for (let i = 0; ; i++) try { await ruf("/status", undefined, 5000); break; } catch (e) { if (i > 50) throw e; await schlaf(200); }
@@ -55,7 +62,7 @@ try {
 
   await gehe(s.url); await bereit(); await gespeichert();
   const g = await seite("({flat,noGL,gl:renderer&&renderer.capabilities.isWebGL2,groesste:renderer&&renderer.capabilities.maxTextureSize,fehler:renderer&&renderer.getContext().getError(),info:document.getElementById('offlineInfo').textContent})");
-  assert.ok(!g.flat && !g.noGL && g.fehler === 0, "3D läuft nicht: " + JSON.stringify(g));
+  if (g.flat || g.noGL || g.fehler) assert.fail(`3D läuft nicht: ${JSON.stringify(g)}\n${await grund().catch(String)}`);
   const modell = await seite(`(${abdruck})()`); assert.deepEqual(geholt(s).sort(), bloecke.sort(), "Block fehlt oder doppelt geladen");
   console.log(`${art}: 3D mit WebGL ${g.gl ? 2 : 1}, Texturen bis ${g.groesste} · Erststart nach ${zeit()} · ${g.info}`);
 
