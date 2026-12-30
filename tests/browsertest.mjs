@@ -58,7 +58,16 @@ async function seite(ausdruck) {
   }
   return JSON.parse(v)[0];
 }
-const warte = async (was, ms = 90000) => { const ende = Date.now() + ms; let e; for (;;) { try { if (await seite(was)) return; } catch (x) { e = x; } assert.ok(Date.now() < ende, `Zeit abgelaufen: ${was} · ${e || ""} · ${await seite("[location.href,document.readyState,document.documentElement.outerHTML.length,document.body&&document.body.innerText.slice(0,300)]").catch(String)} · Anfragen ${s.anfragen.slice(-5)}`); await schlaf(200); } };
+// Kurze Abfrage für Wartezeiten. Der Umweg über ein Versprechen kann beim Neuladen verloren gehen, dann antwortet der Treiber minutenlang nicht.
+const frage = async was => bidi ? seite(was) : JSON.parse(await ruf("/execute/sync", { script: `return JSON.stringify([${was}])`, args: [] }, 30000))[0];
+const zustand = "[location.pathname,document.readyState,typeof ready!=='undefined'&&ready,typeof flat!=='undefined'&&flat,document.visibilityState,Math.round(performance.now()/1000)+' s',document.getElementById('status')?.textContent,document.body&&document.body.innerText.replace(/\\s+/g,' ').slice(0,200)]";
+const warte = async (was, ms = art === "iphone" ? 240000 : 90000) => {
+  const ende = Date.now() + ms; let e, stumm = 0;
+  for (;;) {
+    try { if (await frage(was)) { if (stumm) console.log(`${art}: ${stumm} Abfragen ohne Antwort (${e.message}), danach bereit · ${zeit()}`); return; } } catch (x) { e = x; if (/keine Antwort/.test(x.message)) stumm++; }
+    assert.ok(Date.now() < ende, `Zeit abgelaufen: ${was} · ${e || ""} · ${await frage(zustand).catch(String)} · Anfragen ${s.anfragen.slice(-12)}`); await schlaf(250);
+  }
+};
 const gehe = url => ruf("/url", { url }), bereit = () => warte("typeof ready!=='undefined'&&ready"), gespeichert = () => warte("!document.getElementById('offlineWeg').hidden");
 const bloecke = [...ablage.keys()].filter(n => n.startsWith("daten/")), geholt = s => s.anfragen.filter(n => n.startsWith("daten/"));
 
@@ -136,10 +145,10 @@ try {
   const offline = /startet hier auch ohne Netz/.test(await seite("document.getElementById('offlineInfo').textContent"));
   assert.ok(offline, "Kein Start ohne Netz: " + await seite("document.getElementById('offlineInfo').textContent"));
   // Mehrmals neu laden: WebKit zeigte dabei eine weisse Seite, solange der Service Worker mit einem Blob antwortete.
-  for (let i = 0; i < 5; i++) { await ruf("/refresh", {}); await bereit(); }
+  const dauer = []; for (let i = 0; i < 5; i++) { const t = Date.now(); await ruf("/refresh", {}); await bereit(); dauer.push(((Date.now() - t) / 1000).toFixed(1)); }
   s.eingriff = () => "weg"; await gehe(s.url); await bereit(); assert.deepEqual(await seite(`(${abdruck})()`), modell, "Offline-Modell weicht ab");
   s.eingriff = null; await gespeichert(); await seite("$('offlineWeg').click()"); await warte("$('offlineInfo').textContent.startsWith('Entfernt')"); assert.deepEqual(await seite("caches.keys()"), []);
-  console.log(`${art}: zweiter Start aus dem Lager, fünfmal neu geladen, Start ohne Server, danach restlos entfernt · ${zeit()}`);
+  console.log(`${art}: zweiter Start aus dem Lager, fünfmal neu geladen (${dauer.join(", ")} s), Start ohne Server, danach restlos entfernt · ${zeit()}`);
 
   await gehe(new URL("../eine.html", s.url).href); await bereit(); assert.ok(!await seite("flat"), "Einzelne Datei ohne 3D"); assert.deepEqual(await seite(`(${abdruck})()`), modell, "Modell weicht von der einzelnen Datei ab");
   if (bidi) assert.deepEqual(bidi.fehler.filter(f => !/NetworkError|Failed to fetch|Load failed/.test(f)), [], "Fehlermeldungen");
