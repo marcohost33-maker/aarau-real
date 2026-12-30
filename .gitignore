@@ -3,5 +3,6 @@ node_modules/
 belege/
 # entsteht beim Nachbau; die ausgelieferten Dateien liegen im Hauptordner
 entwicklung/Aarau_Real_*.html
+entwicklung/web/
 entwicklung/tiles/
 entwicklung/*.jpg

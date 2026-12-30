@@ -27,8 +27,10 @@ jobs:
         run: |
           python3 -B src/build.py
           python3 -B src/ausliefern.py
+          python3 -B src/web.py
           python3 -B src/review.py
-          cmp Aarau_Real_R8_1.html ../Aarau_Real_R8_1.html
+          cmp Aarau_Real_R8_2.html ../Aarau_Real_R8_2.html
+          diff -r web ../web
           cmp Aarau_Real_R8_Brueckenprofile.html ../Aarau_Real_R8_Brueckenprofile.html
       - name: Messprotokolle und Geodaten
         working-directory: entwicklung
@@ -47,9 +49,43 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
-      - name: App ohne Netz öffnen
+      - name: Chromium einrichten
         working-directory: tests
         run: |
           npm install --no-save --no-package-lock --ignore-scripts playwright@1.63.0
           npx playwright install --with-deps chromium
-          node rauchtest.mjs
+      - name: App ohne Netz öffnen
+        run: node tests/rauchtest.mjs
+      - name: Zusatz gegen die gemessene R8
+        run: |
+          (cd entwicklung && python3 -B src/build.py)
+          node tests/zusatztest.mjs
+      - name: Web-Ausgabe, offline und Update
+        run: node tests/webtest.mjs
+  andere:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.system }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Firefox, system: ubuntu-latest, art: firefox }
+          - { name: WebKit, system: ubuntu-24.04, art: webkitgtk }
+          - { name: Safari, system: macos-latest, art: safari }
+          - { name: iPhone-Simulator, system: macos-latest, art: iphone }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: WebKit einrichten
+        if: matrix.art == 'webkitgtk'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends webkit2gtk-driver xvfb
+      - name: Safari für Tests freigeben
+        if: runner.os == 'macOS'
+        run: sudo safaridriver --enable
+      - name: Browsertest
+        run: ${{ runner.os == 'Linux' && 'xvfb-run -a ' || '' }}node tests/browsertest.mjs ${{ matrix.art }}
