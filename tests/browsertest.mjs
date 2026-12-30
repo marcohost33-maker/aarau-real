@@ -4,6 +4,7 @@
 import { execFileSync, spawn } from "node:child_process";
 import { readFile, writeFile } from "node:fs/promises";
 import { createServer } from "node:net";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { inflateSync } from "node:zlib";
 import assert from "node:assert/strict";
@@ -18,10 +19,11 @@ const arten = {
 assert.ok(arten[art], "Browser angeben: " + Object.keys(arten).join(", "));
 const { treiber, port: schalter, wunsch } = arten[art], port = await new Promise(r => { const s = createServer().listen(0, "127.0.0.1", () => { const p = s.address().port; s.close(() => r(p)); }); });
 const t0 = Date.now(), zeit = () => ((Date.now() - t0) / 1000).toFixed(0) + " s";
+let geraet = null;
 if (art === "iphone") {
   // Der Simulator braucht Minuten zum Hochfahren, länger als safaridriver wartet. Darum zuerst starten und Safari öffnen.
   const simctl = (...a) => execFileSync("xcrun", ["simctl", ...a], { encoding: "utf8", timeout: 420000 }), alle = Object.entries(JSON.parse(simctl("list", "devices", "available", "-j")).devices);
-  const [system, geraet] = alle.filter(([n]) => n.includes("iOS")).flatMap(([n, g]) => g.filter(x => x.name.startsWith("iPhone")).map(x => [n.split(".").pop(), x])).at(-1);
+  let system; [system, geraet] = alle.filter(([n]) => n.includes("iOS")).flatMap(([n, g]) => g.filter(x => x.name.startsWith("iPhone")).map(x => [n.split(".").pop(), x])).at(-1);
   if (geraet.state !== "Booted") simctl("boot", geraet.udid); simctl("bootstatus", geraet.udid, "-b"); simctl("launch", geraet.udid, "com.apple.mobilesafari"); await schlaf(8000);
   wunsch["safari:deviceUDID"] = geraet.udid; delete wunsch["safari:deviceType"]; console.log(`iphone: ${geraet.name}, ${system}, bereit nach ${zeit()}`);
 }
@@ -56,9 +58,16 @@ const bloecke = [...ablage.keys()].filter(n => n.startsWith("daten/")), geholt =
 
 // Zählt Farben an 64 × 48 Stellen des gezeichneten Bildes, direkt aus WebGL im selben Schritt wie das Zeichnen. Der Umweg über eine 2D-Leinwand lieferte in Safari ein leeres Bild.
 const gezeichnet = "(()=>{renderer.render(scene,camera);const g=renderer.getContext(),w=g.drawingBufferWidth,h=g.drawingBufferHeight,d=new Uint8Array(w*h*4),s=new Set();g.readPixels(0,0,w,h,g.RGBA,g.UNSIGNED_BYTE,d);for(let y=0;y<48;y++)for(let x=0;x<64;x++){const i=((y*h/48|0)*w+(x*w/64|0))*4;s.add(d[i]>>3<<10|d[i+1]>>3<<5|d[i+2]>>3)}return s.size})()";
-// Dasselbe im Bildschirmfoto des Browsers, also in dem, was man sieht. WebKitGTK lässt WebGL im Foto zeitweise schwarz, obwohl es am Bildschirm erscheint; dort zählt das Foto nicht.
-async function farben(name) {
-  const png = Buffer.from(await ruf("/screenshot"), "base64"), teile = []; if (out) await writeFile(path.join(out, `${art}-${name}.png`), png);
+// Dasselbe in einem Foto, also in dem, was man sieht. Nicht jedes Foto kann WebGL zeigen, darum gibt es zwei Quellen und eine Kontrollseite.
+async function foto(name) {
+  const quellen = { browser: async () => Buffer.from(await ruf("/screenshot"), "base64"), schirm: async () => {
+    const datei = path.join(out || tmpdir(), `${art}-${name}-schirm.png`); if (art === "safari") execFileSync("screencapture", ["-x", datei], { timeout: 30000 }); else if (geraet) execFileSync("xcrun", ["simctl", "io", geraet.udid, "screenshot", datei], { timeout: 60000, stdio: "ignore" }); else return null; return readFile(datei); } };
+  const r = { text: "", zahl: 0, skizze: "" };
+  for (const [q, f] of Object.entries(quellen)) { let b; try { const png = await f(); if (!png) continue; if (out) await writeFile(path.join(out, `${art}-${name}-${q}.png`), png); b = farben(png); } catch (e) { b = { zahl: 0, skizze: String(e).slice(0, 300) }; } r.text += `${r.text && ", "}${q} ${b.zahl}`; if (b.zahl >= r.zahl) Object.assign(r, b); }
+  return r;
+}
+function farben(png) {
+  const teile = [];
   const w = png.readUInt32BE(16), h = png.readUInt32BE(20), k = { 2: 3, 6: 4 }[png[25]]; assert.ok(png[24] === 8 && k && !png[28], "Unbekanntes PNG");
   for (let i = 8; i < png.length;) { const n = png.readUInt32BE(i); if (png.toString("latin1", i + 4, i + 8) === "IDAT") teile.push(png.subarray(i + 8, i + 8 + n)); i += n + 12; }
   const roh = inflateSync(Buffer.concat(teile)), zeile = w * k; let vor = Buffer.alloc(zeile); const satz = new Set(), skizze = [], wann = new Set(Array.from({ length: 24 }, (_, i) => Math.floor(h * (.25 + .5 * i / 24))));
@@ -91,12 +100,21 @@ try {
   console.log(`${art}: 3D mit WebGL ${g.gl ? 2 : 1}, Texturen bis ${g.groesste} · Erststart nach ${zeit()} · ${g.info}`);
 
   // Gezeichnetes Bild, laufende Bilder und ein Stück zu Fuss.
-  await seite("arrive(3)"); await schlaf(1500); const region = { ...await farben("region"), gl: await seite(gezeichnet) };
+  if (art === "safari") await ruf("/window/maximize", {}).catch(e => console.log("Fenster bleibt klein: " + e.message));
+  await seite("arrive(3)"); await schlaf(1500); const region = { ...await foto("region"), gl: await seite(gezeichnet) };
   const weg = await seite("(()=>{visit(1);if(P.fly)land();const x=P.x,z=P.z;keys.add('KeyW');let l=0;for(let i=0;i<90;i++){tick(1/60);l=Math.max(l,Math.abs(P.y-ground(P.x,P.z)-1.7))}keys.clear();return[Math.hypot(P.x-x,P.z-z),l]})()");
-  await schlaf(1500); const gasse = { ...await farben("gasse"), gl: await seite(gezeichnet) };
+  await schlaf(1500); const gasse = { ...await foto("gasse"), gl: await seite(gezeichnet) };
   const bilder = await seite("new Promise(f=>{let n=0;const e=performance.now()+2000,b=()=>{n++;performance.now()<e?requestAnimationFrame(b):f(n)};requestAnimationFrame(b)})");
-  const farbig = `${region.gl} und ${gasse.gl} Farben gezeichnet, ${region.zahl} und ${gasse.zahl} im Foto`;
-  assert.ok(region.gl > 60 && gasse.gl > 60 && (art === "webkitgtk" || region.zahl > 60 && gasse.zahl > 60), `Bild leer: ${farbig}\n${region.skizze}\n\n${gasse.skizze}`); assert.ok(weg[0] > 1 && weg[1] < .5, "Gehen: " + weg); assert.ok(bilder > 2, "Es entstehen keine Bilder");
+  const farbig = `${region.gl} und ${gasse.gl} Farben gezeichnet, im Foto ${region.text} und ${gasse.text}`;
+  assert.ok(region.gl > 60 && gasse.gl > 60, "Bild leer: " + farbig);
+  if (region.zahl <= 60 || gasse.zahl <= 60) {
+    // Zeigt das Foto eine winzige WebGL-Seite, muss es auch die App zeigen. Sonst sagt es nichts aus.
+    s.dateien.set("kontrolle.html", Buffer.from("<!doctype html><style>body{margin:0;background:#183339}canvas{width:100vw;height:100vh;display:block}</style><canvas id=c width=640 height=480></canvas><script>const g=c.getContext('webgl2',{alpha:false});g.enable(g.SCISSOR_TEST);(function b(){for(let i=0;i<192;i++){g.scissor(i%16*40,(i/16|0)*40,40,40);g.clearColor(i%16/15,(i/16|0)/11,.5,1);g.clear(g.COLOR_BUFFER_BIT)}requestAnimationFrame(b)})()</script>"));
+    await gehe(new URL("kontrolle.html", s.url).href); await schlaf(1500); const k = await foto("kontrolle"); await gehe(s.url); await bereit(); await gespeichert();
+    assert.ok(k.zahl <= 60, `Bild nicht sichtbar: ${farbig}, Kontrollseite ${k.text}\n${region.skizze}\n\n${gasse.skizze}`);
+    console.log(`${art}: Das Foto zeigt hier auch eine einfache WebGL-Seite nicht (${k.text} Farben) und zählt darum nicht.`);
+  }
+  assert.ok(weg[0] > 1 && weg[1] < .5, "Gehen: " + weg); assert.ok(bilder > 2, "Es entstehen keine Bilder");
   console.log(`${art}: ${farbig}, ${weg[0].toFixed(2)} m gegangen, ${bilder} Bilder in 2 s`);
 
   if (art !== "iphone") {
