@@ -6,7 +6,7 @@ import { readFile } from "node:fs/promises";
 import assert from "node:assert/strict";
 const root = path.resolve(import.meta.dirname, "..");
 const { chromium } = createRequire(process.env.AARAU_MODULE || path.join(root, "tests/package.json"))("playwright");
-const file = pathToFileURL(process.env.AARAU_DATEI || path.join(root, "Aarau_Real_R8_2.html")).href, out = process.env.AARAU_BELEGE;
+const file = pathToFileURL(process.env.AARAU_DATEI || path.join(root, "Aarau_Real_R10_1.html")).href, out = process.env.AARAU_BELEGE;
 async function open(viewport, gl, touch) {
   const browser = await chromium.launch({ args: gl ? ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"] : ["--disable-webgl", "--disable-3d-apis"] });
   const context = await browser.newContext({ viewport, hasTouch: touch, isMobile: touch, offline: true }), page = await context.newPage(), errors = [], net = [];
@@ -53,13 +53,25 @@ for (const [name, viewport, gl, touch] of [["gross", { width: 1280, height: 720 
       await zu(); await waehle();
       await page.setInputFiles("#jsonInput", { name: "zuordnung.json", mimeType: "application/json", buffer: json });
       await page.waitForFunction(() => $("acheck").textContent.includes("stimmen überein"), null, { polling: 100, timeout: 20000 });
-      await zu();
-      console.log(`${name}: Dachfoto eingesetzt, Zuordnung gesichert und wieder geladen`);
+      await zu("mountPhoto");
+      assert.deepEqual(await page.evaluate(() => { const n = photoSlots.size; startTiming(); $("clearLocal").click(); return [n, photoSlots.size, captureStats() ?? null]; }), [1, 0, null], name + ": Fotos und Messungen nicht entfernt");
+      console.log(`${name}: Dachfoto eingesetzt, Zuordnung gesichert, wieder geladen und entfernt`);
     } else console.log(`${name}: Luftbildkarte mit ${region} Farben`);
     await page.evaluate("$('places').click()"); assert.ok(await page.isVisible("#list button, #dest button"), name + ": Ortswahl fehlt"); await shot(page, name + "-orte");
     assert.match(await page.evaluate("document.body.textContent"), /© ?swisstopo/, name + ": Quellenangabe fehlt");
     const wide = await page.evaluate("document.documentElement.scrollWidth-innerWidth"); assert.ok(wide <= 0, `${name}: ${wide} px zu breit`);
     assert.deepEqual(errors, [], name + ": Fehlermeldungen"); assert.deepEqual(net, [], name + ": Netzaufrufe");
+    // Kleine Bildschirme, breitere und grössere Schrift: Auch ganz unten im Dialog bleibt Schliessen sichtbar und antippbar, nichts läuft quer hinaus.
+    for (const [width, height] of [[568, 320], [320, 568]]) for (const schrift of ["normal", "breit", "gross", "breit und gross"]) {
+      await page.setViewportSize({ width, height });
+      const mass = await page.evaluate(schrift => ["prefs", "dest"].map(d => {
+        modal(d); const m = document.querySelector(".modal"), alle = [...m.querySelectorAll("*")], px = alle.map(e => parseFloat(getComputedStyle(e).fontSize));
+        alle.forEach((e, i) => { if (schrift.includes("breit")) e.style.letterSpacing = ".12em"; if (schrift.includes("gross")) e.style.fontSize = 1.3 * px[i] + "px"; });
+        const frei = () => { const q = $("close").getBoundingClientRect(); return q.left >= 0 && q.top >= 0 && q.right <= innerWidth && q.bottom <= innerHeight && $("close").contains(document.elementFromPoint((q.left + q.right) / 2, (q.top + q.bottom) / 2)); };
+        const oben = frei(); m.scrollTop = 1e6; const r = [oben, frei(), m.scrollWidth <= m.clientWidth]; alle.forEach(e => { e.style.letterSpacing = e.style.fontSize = ""; }); modal(); return r;
+      }), schrift);
+      assert.deepEqual(mass, [[true, true, true], [true, true, true]], `${name}: Dialog ${width}x${height}, Schrift ${schrift}`);
+    }
     // Zum Schluss selbst versuchen, was die Richtlinie verbieten muss.
     const gesperrt = await page.evaluate(async () => { const v = []; document.addEventListener("securitypolicyviolation", e => v.push(e.effectiveDirective));
       await fetch("https://example.com/").catch(() => 0); const s = document.createElement("script"); s.textContent = "window.fremd=1"; document.body.append(s);
@@ -71,9 +83,11 @@ for (const [name, viewport, gl, touch] of [["gross", { width: 1280, height: 720 
 {
   const browser = await chromium.launch(), page = await (await browser.newContext({ viewport: { width: 900, height: 900 }, offline: true })).newPage(), fehler = [];
   page.on("pageerror", e => fehler.push(String(e))); page.on("console", m => fehler.push(m.text().slice(0, 300)));
-  await page.goto(pathToFileURL(path.join(root, "Aarau_Real_R8_Brueckenprofile.html")).href);
+  await page.goto(pathToFileURL(path.join(root, "Aarau_Real_R10_Brueckenprofile.html")).href);
+  // Zuerst erscheinen die sechs Wege, die in R9 noch über 7 cm lagen.
+  const wege = () => page.evaluate("document.querySelector('#cases').options.length"); assert.equal(await wege(), 6); await page.selectOption("#statusFilter", "open"); assert.ok(await page.isVisible("#empty")); await page.selectOption("#statusFilter", "all");
   const vorher = await page.textContent("#peak"); for (let i = 0; i < 40; i++) await page.click("#next"); await page.selectOption("#scale", "1500");
-  assert.equal(await page.evaluate("document.querySelector('#cases').options.length"), 80); assert.notEqual(await page.textContent("#peak"), vorher); assert.deepEqual(fehler, []);
-  console.log("Brückenprofile: 80 Wege, blättern und Karte in Ordnung"); await browser.close();
+  assert.equal(await wege(), 48); assert.notEqual(await page.textContent("#peak"), vorher); assert.deepEqual(fehler, []);
+  console.log("Brückenprofile: 48 Wege, blättern und Karte in Ordnung"); await browser.close();
 }
 console.log("Rauchtest bestanden");

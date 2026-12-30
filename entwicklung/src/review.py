@@ -14,4 +14,4 @@ page=page.replace('DATA_ROWS',json.dumps(d,separators=(',',':'),ensure_ascii=Fal
 head='<!doctype html><html lang="de-CH"><meta charset="utf-8">'
 assert page.startswith(head)
 page=head+'\n<meta http-equiv="Content-Security-Policy" content="%s">'%richtlinie(page)+page[len(head):]
-Path('Aarau_Real_R8_Brueckenprofile.html').write_text(page,encoding='utf-8',newline='\n')
+Path('Aarau_Real_R10_Brueckenprofile.html').write_text(page,encoding='utf-8',newline='\n')

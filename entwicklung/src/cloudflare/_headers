@@ -1,0 +1,17 @@
+# Kopfzeilen für Cloudflare Pages. Gleiche Namen aus mehreren Regeln verbindet Pages mit Komma, darum steht Cache-Control nie unter /*.
+# Die Sicherheitsrichtlinie der App steht in der Seite. Hier kommt nur dazu, was dort nicht möglich ist.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Content-Security-Policy: frame-ancestors 'none'
+/
+  Cache-Control: no-cache
+/sw.js
+  Cache-Control: no-cache
+/manifest.webmanifest
+  Cache-Control: no-cache
+/version.json
+  Cache-Control: no-cache
+/daten/*
+  Cache-Control: public, max-age=31536000, immutable

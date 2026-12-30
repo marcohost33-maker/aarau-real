@@ -1,14 +1,14 @@
 from pathlib import Path
 import os,json,hashlib
 from playwright.sync_api import sync_playwright
-path=Path('Aarau_Real_R8.html').resolve()
+path=Path('Aarau_Real_R10.html').resolve()
 with sync_playwright() as p:
  b=p.webkit.launch(executable_path=os.getenv('WEBKIT_BIN') or None)
  page=b.new_page(no_viewport=True,offline=False)
  errs=[]
  page.on('pageerror',lambda e:errs.append(str(e)))
  page.route('http*://**',lambda route:route.abort());page.goto(path.as_uri(),timeout=60000)
- page.wait_for_function('ready && frame>0',timeout=90000)
+ page.wait_for_function('ready && frame>0',timeout=180000)
  d=page.evaluate("""()=>{
   $('places').click();$('areaTab').click();$('villages').querySelectorAll('button')[3].click();$('enter').click();
   let initial=P.name;

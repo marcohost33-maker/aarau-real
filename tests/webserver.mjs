@@ -3,7 +3,7 @@ import { createServer } from "node:http";
 import { createHash } from "node:crypto";
 import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
-export const root = path.resolve(import.meta.dirname, ".."), BASIS = "/aarau-real/web/";
+export const root = path.resolve(import.meta.dirname, ".."), BASIS = process.env.AARAU_BASIS || "/aarau-real/web/";
 const WEB = process.env.AARAU_WEB || path.join(root, "web");
 export const sha = b => createHash("sha256").update(b).digest("hex");
 export const ablage = new Map();

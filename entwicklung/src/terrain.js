@@ -29,7 +29,7 @@ function deck(j,x,z){
  return j===0?road(z)+.14*clamp((abs(lane(x,z))-5.32)/.26):along(j,z,2)+.04
 }
 function ground(x,z,reference){
- if(!core(x,z))return spanAt(x,z,reference)??regionHeight(x,z);
+ if(!core(x,z))return spanAt(x,z,reference,true)??regionHeight(x,z);
  const j=bridgeIndex(x,z);
  if(j<0){
   const edge=min(x,z,1600-x,1200-z);
@@ -59,10 +59,10 @@ function blocked(x,z){
  const k=floor(z/8)*210+floor(x/8);
  return trunks.get(k)?.some(([u,v])=>(u-x)**2+(v-z)**2<.34)||false
 }
-function valid(x,z){
+function valid(x,z,direct){
  if(x<minX+5||z<minZ+5||x>maxX-5||z>maxZ-5)return false;
  if(!core(x,z)){
-  if(spanAt(x,z)!==null)return true;
+  if(direct??(spanAt(x,z)!==null))return true;
   if(wet(x,z)||solid(x,z))return false;
   for(let [u,v] of [[.34,0],[-.34,0],[0,.34],[0,-.34]])if(solid(x+u,z+v)||wet(x+u,z+v))return false;
   return true

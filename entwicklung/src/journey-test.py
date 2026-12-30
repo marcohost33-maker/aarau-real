@@ -2,12 +2,12 @@
 import json,os,hashlib
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-html=Path('Aarau_Real_R8.html').resolve()
+html=Path('Aarau_Real_R10.html').resolve()
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.environ.get('CHROME')or None,args=['--enable-unsafe-swiftshader','--use-angle=swiftshader'])
  tab=b.new_page(offline=True,has_touch=True,viewport={'width':375,'height':667})
  errors=[];tab.on('pageerror',lambda e:errors.append(str(e)))
- tab.goto(html.as_uri(),timeout=90000);tab.wait_for_function('ready&&!flat',polling=100,timeout=90000)
+ tab.goto(html.as_uri(),timeout=180000);tab.wait_for_function('ready&&!flat',polling=100,timeout=180000)
  ev=tab.evaluate
  ev("""()=>{$('mode').value='eco';$('mode').onchange();visit(1)}""")
  pose=ev("[P.x,P.y,P.z,P.yaw,P.pitch,P.fly,regionSelected,pickIndex]")

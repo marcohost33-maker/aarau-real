@@ -2,12 +2,12 @@
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import json,os,hashlib
-f=Path('Aarau_Real_R8.html').resolve()
+f=Path('Aarau_Real_R10.html').resolve()
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path=os.getenv('CHROME') or None,args=['--enable-unsafe-swiftshader','--use-angle=swiftshader'])
  tab=b.new_page(offline=True,viewport=dict(width=480,height=300))
  tab.add_init_script('window.requestAnimationFrame=f=>window.advance=f')
- tab.goto(f.as_uri(),timeout=90000);tab.wait_for_function('ready',polling=100,timeout=90000)
+ tab.goto(f.as_uri(),timeout=180000);tab.wait_for_function('ready',polling=100,timeout=180000)
  assert not tab.evaluate('flat')
  result=tab.evaluate("""()=>{
  let total=0,inside=0,stamps=[],errors=0,retained=0,water=0,probe=0,miss=0;

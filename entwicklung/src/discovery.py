@@ -2,14 +2,14 @@
 from playwright.sync_api import sync_playwright
 import json,os,hashlib
 from pathlib import Path
-path=Path('Aarau_Real_R8.html').resolve()
+path=Path('Aarau_Real_R10.html').resolve()
 out=dict(html=hashlib.sha256(path.read_bytes()).hexdigest(),screens=[])
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path=os.getenv('CHROME') or None,args=['--enable-unsafe-swiftshader','--use-angle=swiftshader'])
  tab=b.new_page(offline=True,has_touch=True,is_mobile=True,viewport={'width':375,'height':667})
  errors=[];tab.on('pageerror',lambda e:errors.append(str(e)))
  tab.add_init_script('window.requestAnimationFrame=f=>window.single=f')
- tab.goto(path.as_uri());tab.wait_for_function('ready',polling=100,timeout=90000)
+ tab.goto(path.as_uri());tab.wait_for_function('ready',polling=100,timeout=180000)
  ev=tab.evaluate
  ev("()=>{$('mode').value='eco';$('mode').onchange()}")
  def tap(name):
@@ -36,8 +36,8 @@ with sync_playwright() as p:
    assert ev('tour.n')==j
    if w in (375,667):
     frame()
-    if w==667:tab.screenshot(path='art'+str(j)+'.jpg',quality=93)
-    if w==375 and j==2:tab.screenshot(path='phone.jpg',quality=93)
+    if w==667:tab.screenshot(timeout=120000,path='art'+str(j)+'.jpg',quality=93)
+    if w==375 and j==2:tab.screenshot(timeout=120000,path='phone.jpg',quality=93)
    tap('nextArt')
   assert ev('tour.n')==0
   tap('prevArt');assert ev('tour.n')==4

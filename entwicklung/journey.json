@@ -1,13 +1,13 @@
 {
- "version": "R8",
+ "version": "R10",
  "method": "next animation callback",
- "median": 146.3000000002794,
- "max": 216.5,
+ "median": 186.45000000018626,
+ "max": 240.79999999981374,
  "mode": "eco",
  "rows": [
   {
    "index": 1,
-   "nextFrameMs": 52.40000000037253,
+   "nextFrameMs": 42.09999999962747,
    "calls": 34,
    "triangles": 67495,
    "pixels": [
@@ -17,7 +17,7 @@
   },
   {
    "index": 3,
-   "nextFrameMs": 166.39999999990687,
+   "nextFrameMs": 194.29999999981374,
    "calls": 43,
    "triangles": 63619,
    "pixels": [
@@ -27,7 +27,7 @@
   },
   {
    "index": 9,
-   "nextFrameMs": 177.10000000009313,
+   "nextFrameMs": 156.20000000018626,
    "calls": 33,
    "triangles": 40517,
    "pixels": [
@@ -37,7 +37,7 @@
   },
   {
    "index": 7,
-   "nextFrameMs": 216.5,
+   "nextFrameMs": 176.5,
    "calls": 34,
    "triangles": 39191,
    "pixels": [
@@ -47,7 +47,7 @@
   },
   {
    "index": 11,
-   "nextFrameMs": 84.40000000037253,
+   "nextFrameMs": 240.79999999981374,
    "calls": 32,
    "triangles": 36831,
    "pixels": [
@@ -57,7 +57,7 @@
   },
   {
    "index": 1,
-   "nextFrameMs": 90.40000000037253,
+   "nextFrameMs": 239.59999999962747,
    "calls": 34,
    "triangles": 67495,
    "pixels": [
@@ -67,7 +67,7 @@
   },
   {
    "index": 3,
-   "nextFrameMs": 151.40000000037253,
+   "nextFrameMs": 178.6000000005588,
    "calls": 43,
    "triangles": 63619,
    "pixels": [
@@ -77,7 +77,7 @@
   },
   {
    "index": 9,
-   "nextFrameMs": 141.20000000018626,
+   "nextFrameMs": 231.8999999994412,
    "calls": 33,
    "triangles": 40517,
    "pixels": [
@@ -87,7 +87,7 @@
   },
   {
    "index": 7,
-   "nextFrameMs": 112.39999999990687,
+   "nextFrameMs": 223.6000000005588,
    "calls": 34,
    "triangles": 39191,
    "pixels": [
@@ -97,7 +97,7 @@
   },
   {
    "index": 11,
-   "nextFrameMs": 159.8000000002794,
+   "nextFrameMs": 95.20000000018626,
    "calls": 32,
    "triangles": 36831,
    "pixels": [
@@ -106,7 +106,7 @@
    ]
   }
  ],
- "hash": "c8651b6e0a526a5d9e6e097762c54595e33199687ef7eb6e6524a40ed92be24a",
+ "hash": "79225da2b76b5c0e463f62c04e68ba1c2a4605bec559a4ddea575432d9de9398",
  "cancelledAndRestored": true,
  "engine": "143.0.7499.0"
 }

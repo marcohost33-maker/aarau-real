@@ -39,3 +39,7 @@
 #align .aside{gap:7px}
 #align #saveNotes,#align #restorePhoto{min-height:44px}
 @media(min-width:651px){#align .astage{position:sticky;top:0}}
+
+#privateData{border-top:1px solid #ffffff32;padding-top:12px}
+#privateData button{min-height:44px;font-size:14px;color:#ffdfac;padding:0 15px}
+#privateData small{display:block;margin:6px 0 10px;line-height:1.45}

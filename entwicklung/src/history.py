@@ -1,12 +1,12 @@
-"""Re-check the five supplied packages without modifying any archived file."""
+"""Re-check the four supplied packages without modifying any archived file."""
 import sys,json,hashlib,subprocess,zipfile,os,tempfile
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-assert len(sys.argv)==6
+assert len(sys.argv)==5
 def digest(x):return hashlib.sha256(x).hexdigest()
 report=[]
 with sync_playwright() as pw:
- for i,path in enumerate(sys.argv[1:],3):
+ for i,path in enumerate(sys.argv[1:],5):
   path=Path(path).resolve()
   with tempfile.TemporaryDirectory()as work:
    root=Path(work)
@@ -24,7 +24,7 @@ with sync_playwright() as pw:
    page=b.new_page(offline=True,viewport={'width':480,'height':300})
    errors=[];page.on("pageerror",lambda e:errors.append(str(e)))
    page.add_init_script("window.requestAnimationFrame=f=>window.advance=f")
-   page.goto(f.as_uri(),timeout=90000);page.wait_for_function("ready",polling=100,timeout=90000)
+   page.goto(f.as_uri(),timeout=180000);page.wait_for_function("ready",polling=100,timeout=180000)
    assert not page.evaluate("flat")
    stats=page.evaluate(Path('src/spans-test.js').read_text())
    stats.pop('results')

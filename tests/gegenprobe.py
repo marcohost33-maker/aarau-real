@@ -61,6 +61,7 @@ FAELLE = [
     ("Lader legt etwas anderes im Tab ab", an("entwicklung/src/web/lader.js", "session" + "Storage.setItem('x',1)"), True, "fremde Adresse oder Speicher"),
     ("Service Worker antwortet mit einem Blob", an("web/sw.js", "\nnew Response(new Blob([]))"), True, "antwortet mit einem Blob"),
     ("Quellenangabe fehlt in der Web-Ausgabe", ersetze(pruefen.WEB, "© swisstopo", "©"), True, "swisstopo in der Web-Ausgabe"),
+    ("Stil direkt am Element", ersetze(pruefen.PROFILE, '<section class="werte">', '<section style="margin-top:20px">'), True, "Stil direkt am Element"),
     ("Brückenprofile ohne Richtlinie", ersetze(pruefen.PROFILE, "Content-Security-Policy", "X"), True, "CSP fehlt"),
 ]
 schlecht = [f"Original: {f}" for f in pruefen.pruefe(ROOT)]

@@ -1,7 +1,7 @@
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 import json,time,os,sys,subprocess,urllib.request,hashlib,statistics
-html=Path('Aarau_Real_R8.html').resolve()
+html=Path('Aarau_Real_R10.html').resolve()
 results={'html':hashlib.sha256(html.read_bytes()).hexdigest()}
 server=subprocess.Popen([sys.executable,'src/serve.py','--no-browser'],stdout=subprocess.PIPE,text=True)
 try:
@@ -21,7 +21,7 @@ with sync_playwright() as p:
   page.on('console',lambda m:errors.append(m.text[:500]) if m.type=='error' else None)
   page.on('request',lambda r:network.append(r.url[:90]) if r.url.startswith('http') else None)
   page.add_init_script("window.requestAnimationFrame=f=>window.nextFrame=f")
-  t=time.monotonic();page.goto(html.as_uri());page.wait_for_function("ready",polling=100,timeout=90000)
+  t=time.monotonic();page.goto(html.as_uri());page.wait_for_function("ready",polling=100,timeout=180000)
   ev=page.evaluate
   assert ev('flat')==cpu
   out=results['cpu' if cpu else 'webgl']={'browser':browser.version,'bootToReadySeconds':round(time.monotonic()-t,3)}

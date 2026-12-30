@@ -1,14 +1,16 @@
+// AARAU_WEB=<Ordner> und AARAU_BASIS=/ prüfen den Ordner für Cloudflare an der Wurzel.
 // Prüft die Web-Ausgabe an einem eigenen Server: gleiches Modell wie die einzelne Datei, Fortschritt, Prüfwerte, offline, Update, Löschen.
 import { createRequire } from "node:module";
 import { createHash } from "node:crypto";
 import { gzipSync, gunzipSync } from "node:zlib";
 import { pathToFileURL } from "node:url";
 import path from "node:path";
+import { readFile } from "node:fs/promises";
 import assert from "node:assert/strict";
-import { ablage, abdruck as fingerabdruck, root, server, sha } from "./webserver.mjs";
+import { BASIS, ablage, abdruck as fingerabdruck, root, server, sha } from "./webserver.mjs";
 const out = process.env.AARAU_BELEGE;
 const { chromium } = createRequire(process.env.AARAU_MODULE || path.join(root, "tests/package.json"))("playwright");
-const DATEI = process.env.AARAU_DATEI || path.join(root, "Aarau_Real_R8_2.html");
+const DATEI = process.env.AARAU_DATEI || path.join(root, "Aarau_Real_R10_1.html");
 async function besuch(browser, fremd = false) {
   const c = await browser.newContext({ viewport: { width: 640, height: 400 } }), p = await c.newPage(), fehler = [];
   p.on("pageerror", e => fehler.push(String(e))); c.on("request", r => /^(https?|wss?):\/\/(?!127\.0\.0\.1)/.test(r.url()) && fehler.push("fremde Adresse " + r.url()));
@@ -93,6 +95,18 @@ async function stoerung() {
     console.log("Störungen: beschädigter Block wird erkannt und neu geholt, nie gespeichert; Nochmals lädt nur das Fehlende; ohne Lager startet die App auch");
   } finally { await browser.close(); s.zu(); }
 }
+// Der bekannte Link führt ohne Zwischenschritt in die App, die sich installieren lässt. Mit #info bleibt die Startseite stehen.
+async function startseite() {
+  const browser = await start(), s = await server(), { p, fehler } = await besuch(browser);
+  try {
+    const link = new URL("../index.html", s.url).href; s.dateien.set("/aarau-real/index.html", await readFile(path.join(root, "index.html")));
+    await p.goto(link + "#info"); await p.waitForTimeout(300); assert.equal(p.url(), link + "#info"); assert.deepEqual(await p.evaluate("(window.verstoss||[]).filter(x=>!x.startsWith('img'))"), []);
+    await p.goto("about:blank"); await p.goto(link).catch(() => 0); await p.waitForURL(s.url, { waitUntil: "commit", timeout: 20000 }); await bereit(p);
+    const m = JSON.parse(ablage.get("manifest.webmanifest")), von = new URL("manifest.webmanifest", s.url); assert.equal(await p.evaluate("document.querySelector('link[rel=manifest]').href"), von.href);
+    assert.deepEqual([new URL(m.start_url, von).href, new URL(m.scope, von).href, m.display], [s.url, s.url, "standalone"]); for (const b of m.icons) assert.ok(ablage.has(b.src), "Symbol fehlt: " + b.src);
+    assert.deepEqual(fehler, []); console.log("Bekannter Link: direkt in der App, Manifest zeigt auf dieselbe feste Adresse");
+  } finally { await browser.close(); s.zu(); }
+}
 // Stirbt die Seite ohne Ereignis, bleibt im Tab eine Notiz. Normales Neuladen darf keine hinterlassen.
 async function abbruch() {
   const browser = await start(), s = await server();
@@ -107,5 +121,5 @@ async function abbruch() {
     console.log("Abbrüche: normales Neuladen zählt nicht, nach einem startet der Sparmodus, nach zweien das Luftbild ohne 3D");
   } finally { await browser.close(); s.zu(); }
 }
-await Promise.all([ablauf(), stoerung(), abbruch()]);
+await Promise.all([ablauf(), stoerung(), abbruch(), ...BASIS === "/" ? [] : [startseite()]]);
 console.log("Webtest bestanden");

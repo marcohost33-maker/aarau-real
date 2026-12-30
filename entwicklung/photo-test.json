@@ -1,5 +1,5 @@
 {
- "html": "c8651b6e0a526a5d9e6e097762c54595e33199687ef7eb6e6524a40ed92be24a",
+ "html": "79225da2b76b5c0e463f62c04e68ba1c2a4605bec559a4ddea575432d9de9398",
  "screens": [
   [
    320,
@@ -73,25 +73,18 @@
  ],
  "export": [
   "schema",
-  "imageSHA256",
   "front",
   "bay",
   "bays",
-  "view",
+  "imageSHA256",
   "input",
-  "working",
-  "output",
-  "corners",
-  "homography",
-  "yawRadians",
-  "pitchRadians",
-  "rights",
-  "verification",
-  "lv95"
+  "corners"
  ],
  "differentImage": "Das Bild stimmt nicht \u00fcberein. Bitte die urspr\u00fcngliche Datei w\u00e4hlen.",
  "wrongField": "Die Datei geh\u00f6rt zu einem anderen Dachfeld.",
  "invalidQuad": "Keine g\u00fcltige Zuordnung. Die bisherige Auswahl bleibt erhalten.",
+ "shapeError": "Keine g\u00fcltige Zuordnung. Die bisherige Auswahl bleibt erhalten.",
+ "legacy8": "Bild und Feld stimmen \u00fcberein. Vorschau vor der \u00dcbernahme pr\u00fcfen.",
  "oldFormat": "R7 enth\u00e4lt keinen Bildabgleich. Bitte die Ecken einmal neu setzen.",
  "reimport": "Bild und Feld stimmen \u00fcberein. Vorschau vor der \u00dcbernahme pr\u00fcfen.",
  "restored": [
@@ -126,5 +119,12 @@
   0,
   0,
   9
+ ],
+ "cleared": [
+  0,
+  null,
+  null,
+  true,
+  true
  ]
 }
