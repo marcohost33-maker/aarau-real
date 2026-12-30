@@ -88,8 +88,22 @@ $('offlineWeg').onclick=async()=>{
  for(const r of await navigator.serviceWorker?.getRegistrations()??[])if(r.scope===new URL('./',location).href)await r.unregister();
  $('offlineInfo').textContent='Entfernt. Der nächste Start lädt die Daten neu und speichert sie wieder.'
 };
+// iOS beendet Seiten mit viel Speicherbedarf ohne Ereignis und lädt sie neu, notfalls immer wieder. Eine Notiz in diesem Tab zählt solche Abbrüche:
+// Nach dem ersten startet die App im Sparmodus, nach dem zweiten ohne 3D. Eine Minute ohne Abbruch oder ein neuer Tab beginnt von vorn.
+const NOTIZ='aarau-real-abbruch',notiere=n=>{try{n?sessionStorage.setItem(NOTIZ,n):sessionStorage.removeItem(NOTIZ)}catch{}};
+function starte(){
+ let mal=0;try{mal=+sessionStorage.getItem(NOTIZ)||0}catch{}
+ // Verlassen und Wegwischen sind keine Abbrüche: Nur solange die App sichtbar läuft, steht einer mehr in der Notiz.
+ const laeuft=()=>notiere(document.hidden?mal:mal+1);
+ laeuft();document.addEventListener('visibilitychange',laeuft);addEventListener('pagehide',()=>notiere(mal));addEventListener('pageshow',laeuft);
+ setTimeout(()=>{mal=0;laeuft()},60000);
+ if(mal===1)$('mode').value='eco';
+ if(mal>1){const hole=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(art,...rest){return /webgl/.test(art)?null:hole.call(this,art,...rest)}}
+ startApp();
+ if(mal){const uhr=setInterval(()=>{if(ready){clearInterval(uhr);toast(mal>1?'3D brach mehrmals ab · Luftbild aktiv':'Letzter Start brach ab · Sparmodus aktiv')}},200)}
+}
 // Zwei Fenster mit verschiedenen Fassungen räumen nacheinander auf, nie gleichzeitig.
-ladeAlles().then(()=>{startApp();return navigator.locks?navigator.locks.request(LAGER,behalte):behalte()},e=>{
+ladeAlles().then(()=>{starte();return navigator.locks?navigator.locks.request(LAGER,behalte):behalte()},e=>{
  console.warn(e);$('ladung').hidden=true;
  $('status').textContent=location.protocol==='file:'?'Diese Ausgabe braucht einen Webserver. Für das eigene Gerät gibt es die einzelne Datei.':'Die Kartendaten kamen nicht vollständig an. Bereits geladene Teile bleiben erhalten.';
  $('nochmals').hidden=location.protocol==='file:'

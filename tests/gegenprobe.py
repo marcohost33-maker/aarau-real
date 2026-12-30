@@ -58,6 +58,8 @@ FAELLE = [
     ("Web-Ausgabe öffnet das Netz", ersetze(pruefen.WEB, "connect-src 'self'", "connect-src 'self' data:"), True, "CSP lässt Netz zu"),
     ("Service Worker kennt fremde Adresse", an("web/sw.js", "fetch('https:" + "//example.com')"), True, "fremde Adresse"),
     ("Lader speichert anderswo", an("entwicklung/src/web/lader.js", "local" + "Storage.x=1"), True, "fremde Adresse oder Speicher"),
+    ("Lader legt etwas anderes im Tab ab", an("entwicklung/src/web/lader.js", "session" + "Storage.setItem('x',1)"), True, "fremde Adresse oder Speicher"),
+    ("Service Worker antwortet mit einem Blob", an("web/sw.js", "\nnew Response(new Blob([]))"), True, "antwortet mit einem Blob"),
     ("Quellenangabe fehlt in der Web-Ausgabe", ersetze(pruefen.WEB, "© swisstopo", "©"), True, "swisstopo in der Web-Ausgabe"),
     ("Brückenprofile ohne Richtlinie", ersetze(pruefen.PROFILE, "Content-Security-Policy", "X"), True, "CSP fehlt"),
 ]

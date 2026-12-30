@@ -63,7 +63,7 @@ Mit *Tastatur: Nur Pfeiltasten* in den Einstellungen geht alles einhändig: **�
 
 ## Nachbauen und prüfen
 
-Die App entsteht ohne Netz aus den Dateien in [`entwicklung/`](entwicklung/README.md) und ist bytegleich nachbaubar. Bei jeder Änderung prüft die CI den Nachbau, die Prüfsummen, die Messprotokolle, die Geodaten, den Start in Chromium und die Web-Ausgabe samt Offline-Start und Update. Eine Gegenprobe baut fünfundzwanzig Fehler ein und verlangt, dass jeder gefunden wird. Messwerte und Grenzen stehen in [docs/PRUEFUNG.md](docs/PRUEFUNG.md), Neuerungen in [CHANGELOG.md](CHANGELOG.md), die nächsten Schritte in [ROADMAP.md](ROADMAP.md).
+Die App entsteht ohne Netz aus den Dateien in [`entwicklung/`](entwicklung/README.md) und ist bytegleich nachbaubar. Bei jeder Änderung prüft die CI den Nachbau, die Prüfsummen, die Messprotokolle, die Geodaten, den Start in Chromium und die Web-Ausgabe samt Offline-Start und Update. Eine Gegenprobe baut siebenundzwanzig Fehler ein und verlangt, dass jeder gefunden wird. Messwerte und Grenzen stehen in [docs/PRUEFUNG.md](docs/PRUEFUNG.md), Neuerungen in [CHANGELOG.md](CHANGELOG.md), die nächsten Schritte in [ROADMAP.md](ROADMAP.md).
 
 ## Rechte
 

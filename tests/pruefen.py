@@ -90,8 +90,14 @@ def pruefe(root):
                 fehler.append(f"{p.name}: Netz oder Speicher: {t.group()}")
     # Die Web-Ausgabe darf eigene Dateien holen und behalten, aber keine fremde Adresse kennen und sonst nichts speichern.
     for p in [*(quelle / "web").glob("*.js"), root / "web" / "sw.js", root / "web" / "manifest.webmanifest"]:
-        for t in re.finditer(r"https?:|[\"'`]//|" + NETZ.pattern.replace(r"\bfetch\s*\(|", ""), p.read_text(encoding="utf-8")):
+        # Einzige Ausnahme beim Speichern: die Notiz über Abbrüche, die mit dem Tab verschwindet.
+        text = re.sub(r"\bsessionStorage\.(?:get|set|remove)Item\(NOTIZ\b", "", p.read_text(encoding="utf-8"))
+        for t in re.finditer(r"https?:|[\"'`]//|" + NETZ.pattern.replace(r"\bfetch\s*\(|", ""), text):
             fehler.append(f"{p.relative_to(root).as_posix()}: fremde Adresse oder Speicher: {t.group()}")
+    # WebKit zeigt sonst beim Neuladen zeitweise eine weisse Seite (WebKitBlobResource 1).
+    for p in (quelle / "web" / "sw.js", root / "web" / "sw.js"):
+        if re.search(r"\bBlob\b|\.blob\(", re.sub(r"//.*", "", p.read_text(encoding="utf-8"))):
+            fehler.append(f"{p.relative_to(root).as_posix()}: antwortet mit einem Blob")
     fehler += bloecke(root)
     app = (root / APP).read_text(encoding="utf-8")
     web = (root / WEB).read_text(encoding="utf-8")

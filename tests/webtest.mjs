@@ -1,34 +1,14 @@
 // Prüft die Web-Ausgabe an einem eigenen Server: gleiches Modell wie die einzelne Datei, Fortschritt, Prüfwerte, offline, Update, Löschen.
 import { createRequire } from "node:module";
-import { createServer } from "node:http";
 import { createHash } from "node:crypto";
 import { gzipSync, gunzipSync } from "node:zlib";
 import { pathToFileURL } from "node:url";
-import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import assert from "node:assert/strict";
-const root = path.resolve(import.meta.dirname, ".."), out = process.env.AARAU_BELEGE;
+import { ablage, abdruck as fingerabdruck, root, server, sha } from "./webserver.mjs";
+const out = process.env.AARAU_BELEGE;
 const { chromium } = createRequire(process.env.AARAU_MODULE || path.join(root, "tests/package.json"))("playwright");
-const WEB = process.env.AARAU_WEB || path.join(root, "web"), DATEI = process.env.AARAU_DATEI || path.join(root, "Aarau_Real_R8_2.html"), BASIS = "/aarau-real/web/";
-const sha = b => createHash("sha256").update(b).digest("hex");
-const ablage = new Map();
-for (const n of await readdir(WEB, { recursive: true })) if (/\.\w+$/.test(n)) ablage.set(n.split(path.sep).join("/"), await readFile(path.join(WEB, n)));
-const art = { html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", png: "image/png", webmanifest: "application/manifest+json", bin: "application/octet-stream" };
-// Verhält sich wie GitHub Pages: Unterordner, die Seite 600 s im Zwischenspeicher, ohne Content-Length.
-// Blöcke sind ausnahmsweise no-store: Sonst würde der HTTP-Zwischenspeicher verdecken, dass im Lager etwas fehlt.
-async function server() {
-  const s = { dateien: new Map(ablage), eingriff: null, anfragen: [], zeit: 0 };
-  const h = createServer(async (q, a) => {
-    const n = q.url.split("?")[0].replace(BASIS, "") || "index.html"; s.anfragen.push(n); const e = s.eingriff?.(n);
-    if (e === "weg") return q.socket.destroy(); if (e === "haengt") return;
-    let b = s.dateien.get(n); if (!b || typeof e === "number") { a.writeHead(typeof e === "number" ? e : 404, { "content-type": "text/plain" }); return a.end("Fehler"); }
-    if (e === "kaputt") { b = Buffer.from(b); b[b.length >> 1] ^= 1; }
-    a.writeHead(200, { "content-type": art[n.split(".").pop()], "cache-control": n.startsWith("daten/") ? "no-store" : "max-age=600" });
-    if (e === "halb") { s.halbe++; a.write(b.subarray(0, 300000)); return setTimeout(() => q.socket.destroy(), 300); }
-    for (let i = 0; i < b.length; i += 262144) { a.write(b.subarray(i, i + 262144)); if (s.zeit) await new Promise(r => setTimeout(r, s.zeit)); } a.end();
-  });
-  await new Promise(r => h.listen(0, "127.0.0.1", r)); s.url = `http://127.0.0.1:${h.address().port}${BASIS}`; s.zu = () => { h.closeAllConnections(); h.close(); }; return s;
-}
+const DATEI = process.env.AARAU_DATEI || path.join(root, "Aarau_Real_R8_2.html");
 async function besuch(browser, fremd = false) {
   const c = await browser.newContext({ viewport: { width: 640, height: 400 } }), p = await c.newPage(), fehler = [];
   p.on("pageerror", e => fehler.push(String(e))); c.on("request", r => /^(https?|wss?):\/\/(?!127\.0\.0\.1)/.test(r.url()) && fehler.push("fremde Adresse " + r.url()));
@@ -38,14 +18,7 @@ async function besuch(browser, fremd = false) {
 const warte = async (p, was, ms = 45000) => { const ende = Date.now() + ms; for (;;) { try { if (await p.evaluate(was)) return; } catch { /* Seite lädt gerade */ } assert.ok(Date.now() < ende, "Zeit abgelaufen: " + was + " · " + await p.evaluate("document.body.innerText").catch(() => "")); await p.waitForTimeout(100); } };
 const bereit = p => warte(p, "typeof ready!=='undefined'&&ready"), gespeichert = p => warte(p, "!document.getElementById('offlineWeg').hidden");
 const inhalt = p => p.evaluate(async () => { const r = {}; for (const n of await caches.keys()) r[n] = (await (await caches.open(n)).keys()).map(q => q.url.split("/").pop()).sort(); return r; });
-// Fingerabdruck von Gelände, Boden, Gebäuden, Kronen, Bildern und 20 000 Bodenhöhen.
-const abdruck = p => p.evaluate(async () => {
-  const f = async b => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", b)), x => x.toString(16).padStart(2, "0")).join("").slice(0, 16), h = new Float64Array(20000);
-  for (let i = 0; i < h.length; i++) h[i] = ground(minX + 9 + i * 7919 % 16140, minZ + 9 + i * 104729 % 11080);
-  const bild = b => { const c = document.createElement("canvas"); c.width = c.height = 256; const x = c.getContext("2d"); x.drawImage(b, 0, 0, 256, 256); return x.getImageData(0, 0, 256, 256).data; };
-  return { gelaende: await f(heights), boden: await f(landMask), stadt: await f(surface), haeuser: await f(pack3), kronen: await f(crowns), hoehen: await f(h), luftbild: await f(bild(air)), region: await f(bild(horizon)), zu: BLOCKFREI() };
-  function BLOCKFREI() { return typeof geladen === "undefined" ? 0 : geladen.size; }
-});
+const abdruck = p => p.evaluate(fingerabdruck);
 const start = () => chromium.launch({ args: ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"] });
 
 async function ablauf() {
@@ -120,5 +93,19 @@ async function stoerung() {
     console.log("Störungen: beschädigter Block wird erkannt und neu geholt, nie gespeichert; Nochmals lädt nur das Fehlende; ohne Lager startet die App auch");
   } finally { await browser.close(); s.zu(); }
 }
-await Promise.all([ablauf(), stoerung()]);
+// Stirbt die Seite ohne Ereignis, bleibt im Tab eine Notiz. Normales Neuladen darf keine hinterlassen.
+async function abbruch() {
+  const browser = await start(), s = await server();
+  try {
+    const { p } = await besuch(browser), art = () => p.evaluate("[$('mode').value,flat,sessionStorage.getItem('aarau-real-abbruch')]"), seite = async () => { await p.goto(s.url); await bereit(p); return art(); };
+    assert.deepEqual(await seite(), ["auto", false, "1"]); assert.deepEqual(await seite(), ["auto", false, "1"], "Normales Neuladen gilt als Abbruch");
+    // So sieht der Tab aus, nachdem das System die Seite beendet hat: Die Notiz blieb stehen.
+    const stirb = async n => { await p.goto(new URL("fehlt", s.url).href); await p.evaluate(n => sessionStorage.setItem("aarau-real-abbruch", n), n); };
+    await stirb(1); assert.deepEqual(await seite(), ["eco", false, "2"], "Nach einem Abbruch nicht im Sparmodus"); await warte(p, "$('toast').textContent.includes('Sparmodus')");
+    await stirb(2); assert.deepEqual(await seite(), ["cpu", true, "3"], "Nach zwei Abbrüchen noch 3D"); await warte(p, "$('toast').textContent.includes('mehrmals')");
+    await p.goto("about:blank"); await p.goto(new URL("fehlt", s.url).href); assert.equal(await p.evaluate("sessionStorage.getItem('aarau-real-abbruch')"), "2", "Verlassen zählt als Abbruch");
+    console.log("Abbrüche: normales Neuladen zählt nicht, nach einem startet der Sparmodus, nach zweien das Luftbild ohne 3D");
+  } finally { await browser.close(); s.zu(); }
+}
+await Promise.all([ablauf(), stoerung(), abbruch()]);
 console.log("Webtest bestanden");

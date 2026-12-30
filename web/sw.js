@@ -14,9 +14,11 @@ async function seite(anfrage){
   wecke();const antwort=await fetch(anfrage,{cache:'no-cache',signal:halt.signal});
   if(antwort.status>=500)return kopie;
   if(!antwort.ok)return antwort;
-  const teile=[];
-  for(const leser=antwort.body.getReader();;){const {done,value}=await leser.read();if(done)break;teile.push(value);wecke()}
-  return new Response(new Blob(teile),{headers:{'content-type':antwort.headers.get('content-type')||'text/html; charset=utf-8'}})
+  const teile=[];let n=0;
+  for(const leser=antwort.body.getReader();;){const {done,value}=await leser.read();if(done)break;teile.push(value);n+=value.length;wecke()}
+  // Bytes, kein Blob: WebKit liest eine Blob-Antwort über deren blob:-Adresse nach. Fehlt sie dann schon, bleibt die Seite weiss (WebKitBlobResource 1).
+  const bytes=new Uint8Array(n);n=0;for(const t of teile){bytes.set(t,n);n+=t.length}
+  return new Response(bytes,{headers:{'content-type':antwort.headers.get('content-type')||'text/html; charset=utf-8'}})
  }catch{return kopie}
  finally{clearTimeout(uhr);clearTimeout(ende)}
 }

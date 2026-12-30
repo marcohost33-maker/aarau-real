@@ -1,5 +1,5 @@
 <!doctype html><html lang="de-CH"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; script-src 'sha256-pOKzirIop+FChVbLsEKjKWoty4FquHXpFCNJAnzmRj8=' 'sha256-jnKhB128uMnDUkD5F/ihuDPtUVmeayhv8qAZzs25jAQ=' 'sha256-vZANq8+nWkDnuBtpniy5pRRwMBWFR6dbYHR8CXxr5n8=' 'sha256-nrPA0SK+p9K0ilPLu8H6wpHOrHOu5z0rvjeJ7lXcdgw='; style-src 'sha256-Oj9Uj69Yq8CB09XfFT+85FAIN5iN//Pw4TuC50xZoIA='; img-src 'self' data: blob:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; script-src 'sha256-pOKzirIop+FChVbLsEKjKWoty4FquHXpFCNJAnzmRj8=' 'sha256-jnKhB128uMnDUkD5F/ihuDPtUVmeayhv8qAZzs25jAQ=' 'sha256-vZANq8+nWkDnuBtpniy5pRRwMBWFR6dbYHR8CXxr5n8=' 'sha256-ggxxLjVKtj/sgDXcyIjGpkHePbQPfO7HZgXw5uQe5hA='; style-src 'sha256-Oj9Uj69Yq8CB09XfFT+85FAIN5iN//Pw4TuC50xZoIA='; img-src 'self' data: blob:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="description" content="Aarau und seine Nachbargemeinden in 3D, zu Fuss oder im Flug. Nach dem ersten Start auch offline. Geodaten © swisstopo.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="symbol-180.png">
@@ -2553,7 +2553,7 @@ recordTiming=now=>{
 captureStats=()=>{const r=r8Stats();return r&&{...r,delivery:'R8.2',maxFramesPending:capture.stau??null}};
 </script><script>// Web-Ausgabe: holt die Datenblöcke einzeln vom eigenen Server, prüft jeden und behält ihn für den nächsten Start.
 // Die App dahinter ist dieselbe wie in der einzelnen Datei. Hier werden nur ihre beiden Lesefunktionen ersetzt.
-const BLOECKE=[["bankdata","shore-c7ae9ae6e7d2.bin",179902,"c7ae9ae6e7d230022eca934b809f4fc602796de504ce1b2898a1e58992d2bf57"],["groves","canopy-e74c528c2c86.bin",324221,"e74c528c2c861ca9f67377faf99e19ec9a4622a9ada903b1916d4edf84488198"],["rways","roads-ffc729c99a30.bin",789306,"ffc729c99a30cf2208b80892e33b22172ecdc54388ed27672a2b2ba5d2af32f7"],["dtms","relief-87bcf3b2308e.bin",1475943,"87bcf3b2308eea2b619f862655bcdde465bdf13b75a5ffed556c3cbbd7ea243a"],["coverr","land-b64d9942e3fb.bin",698091,"b64d9942e3fb4a4d284f0b3c924e3e57dd5b3428db459221480bd54d6e1e026a"],["buildings","region-0a51175ab7f0.bin",8517568,"0a51175ab7f0526a924d245f81ce8dfafd0439cca78f0ba2f34366c652499575"],["surface","surface-e25f303cf60e.bin",178822,"e25f303cf60e8d61d0880be2c5a60dc08fe0e56f5b48cdfd4eea30bc1da5f5df"],["city","city-a4593b1f7280.bin",1762632,"a4593b1f7280aa0938ae5758488a09252c688f4a253fa6de19b0bd59ecf9f2a6"],["ortho","ortho-bild-37956df65214.bin",2973444,"37956df652141a6732c1eeb0b7fa592652fcc416005623a106db7b0e572b393f"],["region","region-bild-41a5b9c1ca8c.bin",3057322,"41a5b9c1ca8cdbdb745f5eb5673de84030d8ccfc512e24976c04159651051005"]],KENNUNG='abf3142111c6ac9c8331caf3ee1daaae0c22afdc9cb203cf004779fede376edd';
+const BLOECKE=[["bankdata","shore-c7ae9ae6e7d2.bin",179902,"c7ae9ae6e7d230022eca934b809f4fc602796de504ce1b2898a1e58992d2bf57"],["groves","canopy-e74c528c2c86.bin",324221,"e74c528c2c861ca9f67377faf99e19ec9a4622a9ada903b1916d4edf84488198"],["rways","roads-ffc729c99a30.bin",789306,"ffc729c99a30cf2208b80892e33b22172ecdc54388ed27672a2b2ba5d2af32f7"],["dtms","relief-87bcf3b2308e.bin",1475943,"87bcf3b2308eea2b619f862655bcdde465bdf13b75a5ffed556c3cbbd7ea243a"],["coverr","land-b64d9942e3fb.bin",698091,"b64d9942e3fb4a4d284f0b3c924e3e57dd5b3428db459221480bd54d6e1e026a"],["buildings","region-0a51175ab7f0.bin",8517568,"0a51175ab7f0526a924d245f81ce8dfafd0439cca78f0ba2f34366c652499575"],["surface","surface-e25f303cf60e.bin",178822,"e25f303cf60e8d61d0880be2c5a60dc08fe0e56f5b48cdfd4eea30bc1da5f5df"],["city","city-a4593b1f7280.bin",1762632,"a4593b1f7280aa0938ae5758488a09252c688f4a253fa6de19b0bd59ecf9f2a6"],["ortho","ortho-bild-37956df65214.bin",2973444,"37956df652141a6732c1eeb0b7fa592652fcc416005623a106db7b0e572b393f"],["region","region-bild-41a5b9c1ca8c.bin",3057322,"41a5b9c1ca8cdbdb745f5eb5673de84030d8ccfc512e24976c04159651051005"]],KENNUNG='fa5bc76052e35912d75bf22f047365caa087286800e1bb371ceed73deb876afc';
 const geladen=new Map(),ablagen=[],LAGER='aarau-real-daten',SEITE='aarau-real-seite';
 const mb=n=>(n/1e6).toFixed(1).replace('.',',');
 binaryBytes=name=>{const b=geladen.get(name);geladen.delete(name);if(!b)throw Error('Block fehlt: '+name);return b};
@@ -2641,8 +2641,22 @@ $('offlineWeg').onclick=async()=>{
  for(const r of await navigator.serviceWorker?.getRegistrations()??[])if(r.scope===new URL('./',location).href)await r.unregister();
  $('offlineInfo').textContent='Entfernt. Der nächste Start lädt die Daten neu und speichert sie wieder.'
 };
+// iOS beendet Seiten mit viel Speicherbedarf ohne Ereignis und lädt sie neu, notfalls immer wieder. Eine Notiz in diesem Tab zählt solche Abbrüche:
+// Nach dem ersten startet die App im Sparmodus, nach dem zweiten ohne 3D. Eine Minute ohne Abbruch oder ein neuer Tab beginnt von vorn.
+const NOTIZ='aarau-real-abbruch',notiere=n=>{try{n?sessionStorage.setItem(NOTIZ,n):sessionStorage.removeItem(NOTIZ)}catch{}};
+function starte(){
+ let mal=0;try{mal=+sessionStorage.getItem(NOTIZ)||0}catch{}
+ // Verlassen und Wegwischen sind keine Abbrüche: Nur solange die App sichtbar läuft, steht einer mehr in der Notiz.
+ const laeuft=()=>notiere(document.hidden?mal:mal+1);
+ laeuft();document.addEventListener('visibilitychange',laeuft);addEventListener('pagehide',()=>notiere(mal));addEventListener('pageshow',laeuft);
+ setTimeout(()=>{mal=0;laeuft()},60000);
+ if(mal===1)$('mode').value='eco';
+ if(mal>1){const hole=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(art,...rest){return /webgl/.test(art)?null:hole.call(this,art,...rest)}}
+ startApp();
+ if(mal){const uhr=setInterval(()=>{if(ready){clearInterval(uhr);toast(mal>1?'3D brach mehrmals ab · Luftbild aktiv':'Letzter Start brach ab · Sparmodus aktiv')}},200)}
+}
 // Zwei Fenster mit verschiedenen Fassungen räumen nacheinander auf, nie gleichzeitig.
-ladeAlles().then(()=>{startApp();return navigator.locks?navigator.locks.request(LAGER,behalte):behalte()},e=>{
+ladeAlles().then(()=>{starte();return navigator.locks?navigator.locks.request(LAGER,behalte):behalte()},e=>{
  console.warn(e);$('ladung').hidden=true;
  $('status').textContent=location.protocol==='file:'?'Diese Ausgabe braucht einen Webserver. Für das eigene Gerät gibt es die einzelne Datei.':'Die Kartendaten kamen nicht vollständig an. Bereits geladene Teile bleiben erhalten.';
  $('nochmals').hidden=location.protocol==='file:'

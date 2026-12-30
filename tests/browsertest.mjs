@@ -1,0 +1,94 @@
+// Prüft Web-Ausgabe und einzelne Datei in weiteren Browsern über deren eigenen WebDriver, ohne zusätzliche Pakete.
+// Aufruf: node tests/browsertest.mjs firefox | webkitgtk | safari | iphone
+// AARAU_TREIBER=<Pfad> und AARAU_BROWSER=<Pfad> wählen andere Programme, AARAU_BELEGE=<Ordner> speichert Bilder.
+import { spawn } from "node:child_process";
+import { readFile, writeFile } from "node:fs/promises";
+import { createServer } from "node:net";
+import path from "node:path";
+import assert from "node:assert/strict";
+import { ablage, abdruck, root, server } from "./webserver.mjs";
+const art = process.argv[2], out = process.env.AARAU_BELEGE, programm = process.env.AARAU_BROWSER, schlaf = ms => new Promise(r => setTimeout(r, ms));
+const arten = {
+  firefox: { treiber: "geckodriver", port: p => ["--port", String(p), "--websocket-port", String(p + 1)], wunsch: { browserName: "firefox", webSocketUrl: true, "moz:firefoxOptions": { ...programm && { binary: programm }, args: [...process.env.DISPLAY ? [] : ["-headless"], "-width", "640", "-height", "400"], prefs: { "webgl.force-enabled": true } } } },
+  webkitgtk: { treiber: "WebKitWebDriver", port: p => ["--port=" + p], wunsch: { "webkitgtk:browserOptions": { binary: programm || "/usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/MiniBrowser", args: ["--automation"] } } },
+  safari: { treiber: "safaridriver", port: p => ["-p", String(p)], wunsch: { browserName: "safari" } },
+  iphone: { treiber: "safaridriver", port: p => ["-p", String(p)], wunsch: { browserName: "safari", platformName: "iOS", "safari:useSimulator": true, "safari:deviceType": "iPhone" } },
+};
+assert.ok(arten[art], "Browser angeben: " + Object.keys(arten).join(", "));
+const { treiber, port: schalter, wunsch } = arten[art], port = await new Promise(r => { const s = createServer().listen(0, "127.0.0.1", () => { const p = s.address().port; s.close(() => r(p)); }); });
+const t0 = Date.now(), zeit = () => ((Date.now() - t0) / 1000).toFixed(0) + " s";
+const prozess = spawn(process.env.AARAU_TREIBER || treiber, schalter(port), { stdio: ["ignore", "ignore", "inherit"] });
+prozess.on("error", e => { console.error("Treiber startet nicht: " + e.message); process.exit(1); });
+let sitzung = "", bidi = null;
+async function ruf(weg, inhalt, ms = 120000) {
+  const a = await fetch(`http://127.0.0.1:${port}${sitzung}${weg}`, { method: inhalt === undefined ? "GET" : inhalt === null ? "DELETE" : "POST", headers: { "content-type": "application/json" }, body: inhalt ? JSON.stringify(inhalt) : undefined, signal: AbortSignal.timeout(ms) }), j = await a.json();
+  if (!a.ok) throw Error(`${weg}: ${j.value?.error} ${String(j.value?.message).slice(0, 300)}`); return j.value;
+}
+// Firefox führt klassische WebDriver-Skripte in einer Sandbox aus, die let und const der Seite nicht sieht. BiDi rechnet in der Seite selbst.
+async function verbinde(url) {
+  const ws = new WebSocket(url), offen = new Map(), fehler = []; let n = 0; await new Promise((r, e) => { ws.onopen = r; ws.onerror = () => e(Error("BiDi nicht erreichbar")); });
+  ws.onmessage = m => { const d = JSON.parse(m.data); if (d.method === "log.entryAdded" && d.params.level === "error") fehler.push(d.params.text); const o = offen.get(d.id); if (o) { offen.delete(d.id); d.type === "error" ? o[1](Error(d.message)) : o[0](d.result); } };
+  const sende = (method, params) => new Promise((r, e) => { offen.set(++n, [r, e]); ws.send(JSON.stringify({ id: n, method, params })); });
+  await sende("session.subscribe", { events: ["log.entryAdded"] }); return { sende, fehler, zu: () => ws.close() };
+}
+// Rechnet einen Ausdruck in der Seite und gibt sein Ergebnis zurück. Versprechen werden abgewartet.
+async function seite(ausdruck) {
+  const code = `(async()=>JSON.stringify([await (${ausdruck})]))()`; let v;
+  if (bidi) {
+    const context = (await bidi.sende("browsingContext.getTree", { maxDepth: 0 })).contexts[0].context, r = await bidi.sende("script.evaluate", { expression: code, target: { context }, awaitPromise: true });
+    if (r.type === "exception") throw Error(r.exceptionDetails.text); v = r.result.value;
+  } else {
+    v = await ruf("/execute/async", { script: `const fertig=arguments[arguments.length-1];${code}.then(fertig,e=>fertig("!"+e+" "+(e&&e.stack||"")))`, args: [] }); if (v?.[0] === "!") throw Error(v.slice(1, 500));
+  }
+  return JSON.parse(v)[0];
+}
+const warte = async (was, ms = 90000) => { const ende = Date.now() + ms; let e; for (;;) { try { if (await seite(was)) return; } catch (x) { e = x; } assert.ok(Date.now() < ende, `Zeit abgelaufen: ${was} · ${e || ""} · ${await seite("[location.href,document.readyState,document.documentElement.outerHTML.length,document.body&&document.body.innerText.slice(0,300)]").catch(String)} · Anfragen ${s.anfragen.slice(-5)}`); await schlaf(200); } };
+const gehe = url => ruf("/url", { url }), bereit = () => warte("typeof ready!=='undefined'&&ready"), gespeichert = () => warte("!document.getElementById('offlineWeg').hidden");
+const bloecke = [...ablage.keys()].filter(n => n.startsWith("daten/")), geholt = s => s.anfragen.filter(n => n.startsWith("daten/"));
+
+const s = await server(); s.dateien.set("/aarau-real/eine.html", await readFile(process.env.AARAU_DATEI || path.join(root, "Aarau_Real_R8_2.html")));
+try {
+  for (let i = 0; ; i++) try { await ruf("/status", undefined, 5000); break; } catch (e) { if (i > 50) throw e; await schlaf(200); }
+  const k = await ruf("/session", { capabilities: { alwaysMatch: wunsch } }, 300000); sitzung = "/session/" + k.sessionId; if (k.capabilities.webSocketUrl) bidi = await verbinde(k.capabilities.webSocketUrl);
+  await ruf("/timeouts", { script: 90000, pageLoad: 90000 });
+  console.log(`${art}: ${k.capabilities.browserName} ${k.capabilities.browserVersion} ${k.capabilities.platformName || ""} · Sitzung nach ${zeit()}`);
+
+  await gehe(s.url); await bereit(); await gespeichert();
+  const g = await seite("({flat,noGL,gl:renderer&&renderer.capabilities.isWebGL2,groesste:renderer&&renderer.capabilities.maxTextureSize,fehler:renderer&&renderer.getContext().getError(),info:document.getElementById('offlineInfo').textContent})");
+  assert.ok(!g.flat && !g.noGL && g.fehler === 0, "3D läuft nicht: " + JSON.stringify(g));
+  const modell = await seite(`(${abdruck})()`); assert.deepEqual(geholt(s).sort(), bloecke.sort(), "Block fehlt oder doppelt geladen");
+  console.log(`${art}: 3D mit WebGL ${g.gl ? 2 : 1}, Texturen bis ${g.groesste} · Erststart nach ${zeit()} · ${g.info}`);
+
+  // Gezeichnetes Bild, laufende Bilder und ein Stück zu Fuss.
+  const farben = "(()=>{renderer.render(scene,camera);const c=document.createElement('canvas');c.width=64;c.height=48;const x=c.getContext('2d');x.drawImage(renderer.domElement,0,0,64,48);const d=x.getImageData(0,0,64,48).data,s=new Set();for(let i=0;i<d.length;i+=4)s.add(d[i]>>3<<10|d[i+1]>>3<<5|d[i+2]>>3);return s.size})()";
+  await seite("arrive(3)"); await schlaf(1500); const region = await seite(farben); if (out) await writeFile(path.join(out, art + "-region.png"), Buffer.from(await ruf("/screenshot"), "base64"));
+  const weg = await seite("(()=>{visit(1);if(P.fly)land();const x=P.x,z=P.z;keys.add('KeyW');let l=0;for(let i=0;i<90;i++){tick(1/60);l=Math.max(l,Math.abs(P.y-ground(P.x,P.z)-1.7))}keys.clear();return[Math.hypot(P.x-x,P.z-z),l]})()");
+  await schlaf(1500); const gasse = await seite(farben); if (out) await writeFile(path.join(out, art + "-gasse.png"), Buffer.from(await ruf("/screenshot"), "base64"));
+  const bilder = await seite("new Promise(f=>{let n=0;const e=performance.now()+2000,b=()=>{n++;performance.now()<e?requestAnimationFrame(b):f(n)};requestAnimationFrame(b)})");
+  assert.ok(region > 60 && gasse > 60, `Bild leer: ${region} und ${gasse} Farben`); assert.ok(weg[0] > 1 && weg[1] < .5, "Gehen: " + weg); assert.ok(bilder > 2, "Es entstehen keine Bilder");
+  console.log(`${art}: ${region} und ${gasse} Farben, ${weg[0].toFixed(2)} m gegangen, ${bilder} Bilder in 2 s`);
+
+  if (art !== "iphone") {
+    // Echte Tastendrücke mit «Nur Pfeiltasten»: Das Umsetzen der Taste muss in jedem Browser greifen und beim Loslassen enden.
+    const taste = async (typ, wert) => ruf("/actions", { actions: [{ type: "key", id: "t", actions: [{ type: typ, value: wert }] }] });
+    await seite("(()=>{visit(1);if(P.fly)land();$('tasten').value='pfeile';$('tasten').dispatchEvent(new Event('change',{bubbles:true}));document.activeElement.blur()})()");
+    await taste("keyDown", "\uE013"); const unten = await seite("[...keys]"); await taste("keyUp", "\uE013"); await taste("keyDown", "d"); const d = await seite("[...keys]"); await taste("keyUp", "d");
+    assert.deepEqual([unten, d, await seite("[...keys]")], [["KeyW"], [], []], "Nur Pfeiltasten"); await seite("(()=>{$('tasten').value='alle';$('tasten').dispatchEvent(new Event('change',{bubbles:true}))})()");
+  }
+
+  // Zweiter Start aus dem Lager, dann ganz ohne Server.
+  s.anfragen.length = 0; await gehe(s.url); await bereit(); await gespeichert(); assert.deepEqual(geholt(s), [], "Blöcke erneut geladen");
+  const offline = /startet hier auch ohne Netz/.test(await seite("document.getElementById('offlineInfo').textContent"));
+  assert.ok(offline, "Kein Start ohne Netz: " + await seite("document.getElementById('offlineInfo').textContent"));
+  // Mehrmals neu laden: WebKit zeigte dabei eine weisse Seite, solange der Service Worker mit einem Blob antwortete.
+  for (let i = 0; i < 5; i++) { await ruf("/refresh", {}); await bereit(); }
+  s.eingriff = () => "weg"; await gehe(s.url); await bereit(); assert.deepEqual(await seite(`(${abdruck})()`), modell, "Offline-Modell weicht ab");
+  s.eingriff = null; await gespeichert(); await seite("$('offlineWeg').click()"); await warte("$('offlineInfo').textContent.startsWith('Entfernt')"); assert.deepEqual(await seite("caches.keys()"), []);
+  console.log(`${art}: zweiter Start aus dem Lager, fünfmal neu geladen, Start ohne Server, danach restlos entfernt · ${zeit()}`);
+
+  await gehe(new URL("../eine.html", s.url).href); await bereit(); assert.ok(!await seite("flat"), "Einzelne Datei ohne 3D"); assert.deepEqual(await seite(`(${abdruck})()`), modell, "Modell weicht von der einzelnen Datei ab");
+  if (bidi) assert.deepEqual(bidi.fehler.filter(f => !/NetworkError|Failed to fetch|Load failed/.test(f)), [], "Fehlermeldungen");
+  console.log(`${art}: einzelne Datei mit gleichem Modell · Browsertest bestanden nach ${zeit()}`);
+} finally {
+  if (sitzung) await ruf("", null, 20000).catch(() => 0); bidi?.zu(); prozess.kill(); s.zu();
+}
