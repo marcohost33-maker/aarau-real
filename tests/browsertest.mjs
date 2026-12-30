@@ -5,7 +5,7 @@ import { execFile, execFileSync, spawn } from "node:child_process";
 import { readFile, writeFile } from "node:fs/promises";
 import { request } from "node:http";
 import { createServer } from "node:net";
-import { tmpdir } from "node:os";
+import { cpus, loadavg, tmpdir } from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
 import { inflateSync } from "node:zlib";
@@ -20,14 +20,18 @@ const arten = {
 };
 assert.ok(arten[art], "Browser angeben: " + Object.keys(arten).join(", "));
 const { treiber, port: schalter, wunsch } = arten[art], port = await new Promise(r => { const s = createServer().listen(0, "127.0.0.1", () => { const p = s.address().port; s.close(() => r(p)); }); });
-const t0 = Date.now(), zeit = () => ((Date.now() - t0) / 1000).toFixed(0) + " s";
+const t0 = Date.now(), zeit = () => ((Date.now() - t0) / 1000).toFixed(0) + " s" + (art === "iphone" ? `, Last ${loadavg()[0].toFixed(0)}` : "");
+// Anteil freier Rechenzeit während der nächsten zehn Sekunden
+const frei = async () => { const summe = () => cpus().reduce(([i, g], c) => [i + c.times.idle, g + Object.values(c.times).reduce((a, b) => a + b)], [0, 0]), a = summe(); await schlaf(10000); const b = summe(); return (b[0] - a[0]) / (b[1] - a[1]); };
 let geraet = null;
 if (art === "iphone") {
   // Der Simulator braucht Minuten zum Hochfahren, länger als safaridriver wartet. Darum zuerst starten und Safari öffnen.
   const simctl = (...a) => execFileSync("xcrun", ["simctl", ...a], { encoding: "utf8", timeout: 420000 }), alle = Object.entries(JSON.parse(simctl("list", "devices", "available", "-j")).devices);
   let system; [system, geraet] = alle.filter(([n]) => n.includes("iOS")).flatMap(([n, g]) => g.filter(x => x.name.startsWith("iPhone")).map(x => [n.split(".").pop(), x])).at(-1);
-  if (geraet.state !== "Booted") simctl("boot", geraet.udid); simctl("bootstatus", geraet.udid, "-b"); simctl("launch", geraet.udid, "com.apple.mobilesafari"); await schlaf(8000);
-  wunsch["safari:deviceUDID"] = geraet.udid; delete wunsch["safari:deviceType"]; console.log(`iphone: ${geraet.name}, ${system}, bereit nach ${zeit()}`);
+  if (geraet.state !== "Booted") simctl("boot", geraet.udid); simctl("bootstatus", geraet.udid, "-b"); console.log(`iphone: ${geraet.name}, ${system}, hochgefahren nach ${zeit()}`);
+  // Nach dem Hochfahren arbeitet iOS minutenlang im Hintergrund. Auf den kleinen GitHub-Rechnern dauerte ein Foto dann Minuten, und Seitenaufrufe liefen ab. Darum höchstens acht Minuten auf Ruhe warten.
+  for (const ende = Date.now() + 480000; ;) { const f = await frei(); if (f > .4 || Date.now() > ende) { console.log(`iphone: ${(100 * f).toFixed(0)} % Rechenzeit frei nach ${zeit()}`); break; } }
+  simctl("launch", geraet.udid, "com.apple.mobilesafari"); await schlaf(8000); wunsch["safari:deviceUDID"] = geraet.udid; delete wunsch["safari:deviceType"];
 }
 const prozess = spawn(process.env.AARAU_TREIBER || treiber, schalter(port), { stdio: ["ignore", "ignore", "inherit"] });
 prozess.on("error", e => { console.error("Treiber startet nicht: " + e.message); process.exit(1); });
@@ -68,7 +72,7 @@ const warte = async (was, ms = art === "iphone" ? 240000 : 90000) => {
     assert.ok(Date.now() < ende, `Zeit abgelaufen: ${was} · ${e || ""} · ${await frage(zustand).catch(String)} · Anfragen ${s.anfragen.slice(-12)}`); await schlaf(250);
   }
 };
-const gehe = url => ruf("/url", { url }), bereit = () => warte("typeof ready!=='undefined'&&ready"), gespeichert = () => warte("!document.getElementById('offlineWeg').hidden");
+const gehe = url => ruf("/url", { url }, 260000), bereit = () => warte("typeof ready!=='undefined'&&ready"), gespeichert = () => warte("!document.getElementById('offlineWeg').hidden");
 const bloecke = [...ablage.keys()].filter(n => n.startsWith("daten/")), geholt = s => s.anfragen.filter(n => n.startsWith("daten/"));
 
 // Zählt Farben an 64 × 48 Stellen des gezeichneten Bildes, direkt aus WebGL im selben Schritt wie das Zeichnen. Der Umweg über eine 2D-Leinwand lieferte in Safari ein leeres Bild.
@@ -105,7 +109,7 @@ const s = await server(); s.dateien.set("/aarau-real/eine.html", await readFile(
 try {
   for (let i = 0; ; i++) try { await ruf("/status", undefined, 5000); break; } catch (e) { if (i > 240) throw e; await schlaf(500); }
   let k; for (let i = 0; !k; i++) try { k = await ruf("/session", { capabilities: { alwaysMatch: wunsch } }, 300000); } catch (e) { if (i > 2) throw e; console.log("Sitzung kam nicht zustande, neuer Versuch: " + e.message.slice(0, 120)); await schlaf(10000); } sitzung = "/session/" + k.sessionId; if (k.capabilities.webSocketUrl) bidi = await verbinde(k.capabilities.webSocketUrl);
-  await ruf("/timeouts", { script: 90000, pageLoad: 90000 });
+  await ruf("/timeouts", { script: 90000, pageLoad: art === "iphone" ? 240000 : 90000 });
   console.log(`${art}: ${k.capabilities.browserName} ${k.capabilities.browserVersion} ${k.capabilities.platformName || ""} · Sitzung nach ${zeit()}`);
 
   await gehe(s.url); await bereit(); await gespeichert();
@@ -130,7 +134,7 @@ try {
     console.log(`${art}: Das Foto zeigt hier auch eine einfache WebGL-Seite nicht (${k.text} Farben) und zählt darum nicht.`);
   }
   assert.ok(weg[0] > 1 && weg[1] < .5, "Gehen: " + weg); assert.ok(bilder > 2, "Es entstehen keine Bilder");
-  console.log(`${art}: ${farbig}, ${weg[0].toFixed(2)} m gegangen, ${bilder} Bilder in 2 s`);
+  console.log(`${art}: ${farbig}, ${weg[0].toFixed(2)} m gegangen, ${bilder} Bilder in 2 s · ${zeit()}`);
 
   if (art !== "iphone") {
     // Echte Tastendrücke mit «Nur Pfeiltasten»: Das Umsetzen der Taste muss in jedem Browser greifen und beim Loslassen enden.
@@ -145,7 +149,7 @@ try {
   const offline = /startet hier auch ohne Netz/.test(await seite("document.getElementById('offlineInfo').textContent"));
   assert.ok(offline, "Kein Start ohne Netz: " + await seite("document.getElementById('offlineInfo').textContent"));
   // Mehrmals neu laden: WebKit zeigte dabei eine weisse Seite, solange der Service Worker mit einem Blob antwortete.
-  const dauer = []; for (let i = 0; i < 5; i++) { const t = Date.now(); await ruf("/refresh", {}); await bereit(); dauer.push(((Date.now() - t) / 1000).toFixed(1)); }
+  const dauer = []; for (let i = 0; i < 5; i++) { const t = Date.now(); await ruf("/refresh", {}, 260000); await bereit(); dauer.push(((Date.now() - t) / 1000).toFixed(1)); }
   s.eingriff = () => "weg"; await gehe(s.url); await bereit(); assert.deepEqual(await seite(`(${abdruck})()`), modell, "Offline-Modell weicht ab");
   s.eingriff = null; await gespeichert(); await seite("$('offlineWeg').click()"); await warte("$('offlineInfo').textContent.startsWith('Entfernt')"); assert.deepEqual(await seite("caches.keys()"), []);
   console.log(`${art}: zweiter Start aus dem Lager, fünfmal neu geladen (${dauer.join(", ")} s), Start ohne Server, danach restlos entfernt · ${zeit()}`);
@@ -153,6 +157,10 @@ try {
   await gehe(new URL("../eine.html", s.url).href); await bereit(); assert.ok(!await seite("flat"), "Einzelne Datei ohne 3D"); assert.deepEqual(await seite(`(${abdruck})()`), modell, "Modell weicht von der einzelnen Datei ab");
   if (bidi) assert.deepEqual(bidi.fehler.filter(f => !/NetworkError|Failed to fetch|Load failed/.test(f)), [], "Fehlermeldungen");
   console.log(`${art}: einzelne Datei mit gleichem Modell · Browsertest bestanden nach ${zeit()}`);
+} catch (e) {
+  // Ist der Rechner überlastet, sagt das mehr als die abgelaufene Zeit.
+  if (art === "iphone") console.log(`iphone: gescheitert nach ${zeit()}\n${execFileSync("sh", ["-c", "sysctl vm.swapusage; ps -Aceo pcpu,rss,comm -r | head -9"], { encoding: "utf8" })}`);
+  throw e;
 } finally {
   if (sitzung) await ruf("", null, 20000).catch(() => 0); bidi?.zu(); prozess.kill(); s.zu();
 }
