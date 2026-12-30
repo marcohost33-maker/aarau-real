@@ -1,0 +1,13 @@
+{
+ "points": 75043,
+ "n": 66023,
+ "quantization": [
+  0.25,
+  0.25,
+  0.1
+ ],
+ "sha256": "fe3ac5659bf1877192d51d5773de6c9f4f9c3abf3dce9d34158b5fcb7178f976",
+ "min": 4.0,
+ "median": 7.5,
+ "max": 40.6
+}

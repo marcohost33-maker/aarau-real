@@ -1,0 +1,55 @@
+name: Prüfen
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: pruefen-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  daten:
+    name: Nachbau und Daten
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Repository und Gegenprobe
+        run: |
+          python3 -B tests/pruefen.py
+          python3 -B tests/gegenprobe.py
+          sha256sum --check --strict --quiet SHA256SUMS.txt
+      - name: Nachbau bytegleich
+        working-directory: entwicklung
+        run: |
+          python3 -B src/build.py
+          python3 -B src/ausliefern.py
+          python3 -B src/review.py
+          cmp Aarau_Real_R7_1.html ../Aarau_Real_R7_1.html
+          cmp Aarau_Real_R7_Brueckenprofile.html ../Aarau_Real_R7_Brueckenprofile.html
+      - name: Messprotokolle und Geodaten
+        working-directory: entwicklung
+        run: |
+          python3 -B src/audit.py
+          python3 -B src/surface-audit.py
+          python3 -B region/checkdata.py
+  browser:
+    name: Rauchtest Chromium
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 22
+      - name: App ohne Netz öffnen
+        working-directory: tests
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts playwright@1.63.0
+          npx playwright install --with-deps chromium
+          node rauchtest.mjs

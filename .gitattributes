@@ -1,0 +1,4 @@
+# Byte für Byte wie gebaut: keine Umwandlung von Zeilenenden.
+* -text
+*.html linguist-generated=true
+entwicklung/src/*.html linguist-generated=false

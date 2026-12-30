@@ -1,0 +1,1022 @@
+{
+  "html": "fb860ecd0175550ed703c54fa15ac5887c697e7402e84ab8a19e8169611abbef",
+  "loopback": {
+    "objects": 1759,
+    "roofTriangles": 44288,
+    "wallTriangles": 90892,
+    "duplicateBounds": 0,
+    "trees": 2012,
+    "bytes": 4559392,
+    "maskPixels": 1654967,
+    "version": "R7",
+    "sha256": "fb860ecd0175550ed703c54fa15ac5887c697e7402e84ab8a19e8169611abbef",
+    "crs": "EPSG:2056",
+    "bounds": [
+      2638920,
+      1243900,
+      2655080,
+      1255000
+    ],
+    "region": {
+      "summary": {
+        "roof": 470791,
+        "wall": 1031347,
+        "dup": 2,
+        "empty": 6,
+        "cells": 982,
+        "objects": 28243
+      },
+      "counts": {
+        "0": 10010,
+        "2503": 1428,
+        "4005": 1570,
+        "4008": 2193,
+        "2574": 184,
+        "4001": 3933,
+        "4002": 698,
+        "4206": 2030,
+        "4003": 2265,
+        "4012": 2652,
+        "4013": 1280
+      }
+    },
+    "coreBounds": [
+      2645200,
+      1248700,
+      2646800,
+      1249900
+    ]
+  },
+  "cpu": {
+    "browser": "143.0.7499.0",
+    "bootToReadySeconds": 2.712,
+    "controls": [
+      [
+        320,
+        568,
+        true
+      ],
+      [
+        375,
+        667,
+        true
+      ],
+      [
+        390,
+        844,
+        true
+      ],
+      [
+        412,
+        830,
+        true
+      ],
+      [
+        456,
+        820,
+        true
+      ],
+      [
+        667,
+        375,
+        true
+      ],
+      [
+        1280,
+        720,
+        true
+      ],
+      [
+        640,
+        360,
+        true
+      ]
+    ],
+    "focus": true,
+    "idle2d": 0,
+    "regional": {
+      "destinations": [
+        {
+          "name": "Aarau",
+          "passed": true
+        },
+        {
+          "name": "Küttigen",
+          "passed": true
+        },
+        {
+          "name": "Biberstein",
+          "passed": true
+        },
+        {
+          "name": "Buchs AG",
+          "passed": true
+        },
+        {
+          "name": "Suhr",
+          "passed": true
+        },
+        {
+          "name": "Unterentfelden",
+          "passed": true
+        },
+        {
+          "name": "Eppenberg",
+          "passed": true
+        },
+        {
+          "name": "Erlinsbach SO",
+          "passed": true
+        },
+        {
+          "name": "Erlinsbach AG",
+          "passed": true
+        },
+        {
+          "name": "Rupperswil",
+          "passed": true
+        },
+        {
+          "name": "Aarau Rohr",
+          "passed": true
+        },
+        {
+          "name": "Rombach",
+          "passed": true
+        },
+        {
+          "name": "Wöschnau",
+          "passed": true
+        },
+        {
+          "name": "Oberentfelden",
+          "passed": true
+        },
+        {
+          "name": "Schönenwerd",
+          "passed": true
+        },
+        {
+          "name": "Gränichen",
+          "passed": true
+        },
+        {
+          "name": "Hunzenschwil",
+          "passed": true
+        }
+      ]
+    },
+    "errors": [],
+    "network": []
+  },
+  "webgl": {
+    "browser": "143.0.7499.0",
+    "bootToReadySeconds": 9.234,
+    "controls": [
+      [
+        320,
+        568,
+        true
+      ],
+      [
+        375,
+        667,
+        true
+      ],
+      [
+        390,
+        844,
+        true
+      ],
+      [
+        412,
+        830,
+        true
+      ],
+      [
+        456,
+        820,
+        true
+      ],
+      [
+        667,
+        375,
+        true
+      ],
+      [
+        1280,
+        720,
+        true
+      ],
+      [
+        640,
+        360,
+        true
+      ]
+    ],
+    "focus": true,
+    "starts": [
+      [
+        "Rathausgasse",
+        true,
+        33.9975
+      ],
+      [
+        "Kettenbrücke",
+        true,
+        21.393026218364994
+      ],
+      [
+        "Bahnhofplatz",
+        true,
+        34.125
+      ],
+      [
+        "Stadtkirche",
+        true,
+        35.07
+      ],
+      [
+        "Zurlindensteg",
+        true,
+        18.234554197898483
+      ]
+    ],
+    "paths": {
+      "starts": [
+        [
+          "Altstadt",
+          166
+        ],
+        [
+          "Rathausgasse",
+          true
+        ],
+        [
+          "Kettenbrücke",
+          true
+        ],
+        [
+          "Bahnhofplatz",
+          true
+        ],
+        [
+          "Stadtkirche",
+          true
+        ],
+        [
+          "Aareblick",
+          47
+        ],
+        [
+          "Oberturm",
+          76
+        ],
+        [
+          "Zurlindensteg",
+          true
+        ]
+      ],
+      "tables": [
+        [
+          469.559,
+          591.7
+        ],
+        [
+          475.488,
+          599.4
+        ],
+        [
+          481.41700000000003,
+          607.1
+        ],
+        [
+          493.275,
+          622.5
+        ],
+        [
+          499.20400000000006,
+          630.2
+        ],
+        [
+          505.133,
+          637.9
+        ]
+      ],
+      "axes": [
+        [
+          [
+            0,
+            4750,
+            0,
+            [],
+            0.0030449726084711415,
+            0
+          ],
+          [
+            -6.8,
+            4750,
+            0,
+            [],
+            0.051429035067911855,
+            0
+          ],
+          [
+            6.8,
+            4750,
+            0,
+            [],
+            0.004463441727189377,
+            0
+          ]
+        ],
+        [
+          [
+            0,
+            1278,
+            0,
+            [],
+            0.005230918813808216,
+            0
+          ],
+          [
+            -0.76,
+            1278,
+            0,
+            [],
+            0.005230918813808216,
+            0
+          ],
+          [
+            0.76,
+            1278,
+            0,
+            [],
+            0.005230918813808216,
+            0
+          ]
+        ],
+        [
+          [
+            0,
+            2729,
+            0,
+            [],
+            0.0029452997756251875,
+            0
+          ],
+          [
+            -0.76,
+            2729,
+            0,
+            [],
+            0.0036560354369647996,
+            0
+          ],
+          [
+            0.76,
+            2729,
+            0,
+            [],
+            0.0026827600843795096,
+            0
+          ]
+        ]
+      ],
+      "route": [
+        478.584469847361,
+        0,
+        [],
+        []
+      ],
+      "arrival": [
+        16695,
+        519.477,
+        668.199,
+        35.945039807499995
+      ],
+      "labels": [
+        true,
+        false
+      ]
+    },
+    "bridge": {
+      "samples": 3234,
+      "blocked": 0,
+      "maxDelta": 0.017392449911472596
+    },
+    "touch": [
+      2,
+      0.9749281376614937,
+      1.0234062903028418
+    ],
+    "tour": [
+      true,
+      73.9125,
+      1139.9999999999998,
+      770
+    ],
+    "frames": [
+      [
+        "Altstadt",
+        139,
+        164661,
+        [
+          124,
+          103,
+          92,
+          255
+        ],
+        0,
+        3521.34
+      ],
+      [
+        "Rathausgasse",
+        106,
+        120495,
+        [
+          171,
+          161,
+          142,
+          255
+        ],
+        0,
+        2662.77
+      ],
+      [
+        "Kettenbrücke",
+        103,
+        144409,
+        [
+          66,
+          92,
+          38,
+          255
+        ],
+        0,
+        2106.27
+      ],
+      [
+        "Bahnhofplatz",
+        105,
+        89165,
+        [
+          223,
+          232,
+          248,
+          255
+        ],
+        0,
+        1754.52
+      ],
+      [
+        "Stadtkirche",
+        100,
+        93887,
+        [
+          215,
+          214,
+          205,
+          255
+        ],
+        0,
+        1031.41
+      ],
+      [
+        "Aareblick",
+        148,
+        209837,
+        [
+          124,
+          125,
+          126,
+          255
+        ],
+        0,
+        1419.76
+      ],
+      [
+        "Oberturm",
+        139,
+        170961,
+        [
+          204,
+          205,
+          198,
+          255
+        ],
+        0,
+        1687.84
+      ],
+      [
+        "Zurlindensteg",
+        99,
+        70737,
+        [
+          70,
+          95,
+          39,
+          255
+        ],
+        0,
+        783.95
+      ]
+    ],
+    "idleEco": [
+      0,
+      1
+    ],
+    "obstacles": [
+      false,
+      false,
+      false,
+      false,
+      true
+    ],
+    "restored": true,
+    "regional": {
+      "destinations": [
+        {
+          "name": "Aarau",
+          "passed": true,
+          "view": [
+            0,
+            192,
+            130,
+            89,
+            255
+          ],
+          "tiles": 18,
+          "triangles": 138752,
+          "calls": 91,
+          "start": [
+            499.95,
+            642.78
+          ],
+          "street": "Rathausgasse",
+          "walked": 16.800000000012744,
+          "foot": [
+            0,
+            168,
+            143,
+            127,
+            255
+          ]
+        },
+        {
+          "name": "Küttigen",
+          "passed": true,
+          "view": [
+            0,
+            150,
+            135,
+            115,
+            255
+          ],
+          "tiles": 29,
+          "triangles": 96633,
+          "calls": 62,
+          "start": [
+            809.71,
+            -1873.73
+          ],
+          "street": "Hauptstrasse",
+          "walked": 16.80000000006486,
+          "foot": [
+            0,
+            224,
+            191,
+            152,
+            255
+          ]
+        },
+        {
+          "name": "Biberstein",
+          "passed": true,
+          "view": [
+            0,
+            143,
+            129,
+            103,
+            255
+          ],
+          "tiles": 24,
+          "triangles": 45688,
+          "calls": 63,
+          "start": [
+            3659.4,
+            -1810.1
+          ],
+          "street": "Buchackerweg",
+          "walked": 16.80000000004085,
+          "foot": [
+            0,
+            63,
+            76,
+            26,
+            255
+          ]
+        },
+        {
+          "name": "Buchs AG",
+          "passed": true,
+          "view": [
+            0,
+            139,
+            131,
+            89,
+            255
+          ],
+          "tiles": 36,
+          "triangles": 121262,
+          "calls": 70,
+          "start": [
+            2890.02,
+            1123.19
+          ],
+          "street": "Mitteldorfstrasse",
+          "walked": 16.80000000007371,
+          "foot": [
+            0,
+            84,
+            97,
+            33,
+            255
+          ]
+        },
+        {
+          "name": "Suhr",
+          "passed": true,
+          "view": [
+            0,
+            176,
+            164,
+            143,
+            255
+          ],
+          "tiles": 32,
+          "triangles": 86793,
+          "calls": 74,
+          "start": [
+            3198.34,
+            2841.86
+          ],
+          "street": "Anna Heer Strasse",
+          "walked": 16.79999999991296,
+          "foot": [
+            0,
+            255,
+            224,
+            183,
+            255
+          ]
+        },
+        {
+          "name": "Unterentfelden",
+          "passed": true,
+          "view": [
+            0,
+            154,
+            138,
+            116,
+            255
+          ],
+          "tiles": 32,
+          "triangles": 82055,
+          "calls": 60,
+          "start": [
+            571.22,
+            3454.18
+          ],
+          "street": "Suhrenmattstrasse",
+          "walked": 16.800000000077983,
+          "foot": [
+            0,
+            177,
+            140,
+            103,
+            255
+          ]
+        },
+        {
+          "name": "Eppenberg",
+          "passed": true,
+          "view": [
+            0,
+            92,
+            104,
+            50,
+            255
+          ],
+          "tiles": 18,
+          "triangles": 34040,
+          "calls": 54,
+          "start": [
+            -1002.04,
+            2500
+          ],
+          "street": "Dorfstrasse",
+          "walked": 16.80000000009027,
+          "foot": [
+            0,
+            42,
+            44,
+            15,
+            255
+          ]
+        },
+        {
+          "name": "Erlinsbach SO",
+          "passed": true,
+          "view": [
+            0,
+            152,
+            146,
+            122,
+            255
+          ],
+          "tiles": 30,
+          "triangles": 85017,
+          "calls": 63,
+          "start": [
+            -2213.23,
+            -462.85
+          ],
+          "street": "Hohrain",
+          "walked": 16.80000000009042,
+          "foot": [
+            0,
+            255,
+            209,
+            143,
+            255
+          ]
+        },
+        {
+          "name": "Erlinsbach AG",
+          "passed": true,
+          "view": [
+            0,
+            116,
+            115,
+            87,
+            255
+          ],
+          "tiles": 38,
+          "triangles": 71398,
+          "calls": 67,
+          "start": [
+            -1942.86,
+            -411.44
+          ],
+          "street": "Amselweg",
+          "walked": 16.800000000064774,
+          "foot": [
+            0,
+            96,
+            91,
+            64,
+            255
+          ]
+        },
+        {
+          "name": "Rupperswil",
+          "passed": true,
+          "view": [
+            0,
+            202,
+            178,
+            152,
+            255
+          ],
+          "tiles": 32,
+          "triangles": 71150,
+          "calls": 67,
+          "start": [
+            6776.05,
+            -562.11
+          ],
+          "street": "Schützenstrasse",
+          "walked": 16.799999999768726,
+          "foot": [
+            0,
+            46,
+            47,
+            17,
+            255
+          ]
+        },
+        {
+          "name": "Aarau Rohr",
+          "passed": true,
+          "view": [
+            0,
+            125,
+            118,
+            75,
+            255
+          ],
+          "tiles": 21,
+          "triangles": 40798,
+          "calls": 66,
+          "start": [
+            3819.43,
+            -715.23
+          ],
+          "street": "Hauptstrasse",
+          "walked": 16.80000000012564,
+          "foot": [
+            0,
+            99,
+            72,
+            47,
+            255
+          ]
+        },
+        {
+          "name": "Rombach",
+          "passed": true,
+          "view": [
+            0,
+            191,
+            162,
+            133,
+            255
+          ],
+          "tiles": 24,
+          "triangles": 60760,
+          "calls": 57,
+          "start": [
+            466.72,
+            -347.14
+          ],
+          "street": "Bibersteinerstrasse",
+          "walked": 16.80000000001087,
+          "foot": [
+            0,
+            139,
+            121,
+            104,
+            255
+          ]
+        },
+        {
+          "name": "Wöschnau",
+          "passed": true,
+          "view": [
+            0,
+            194,
+            171,
+            149,
+            255
+          ],
+          "tiles": 21,
+          "triangles": 36751,
+          "calls": 56,
+          "start": [
+            -897.8,
+            1459.6
+          ],
+          "street": "Industriestrasse",
+          "walked": 16.799999999979438,
+          "foot": [
+            0,
+            75,
+            83,
+            30,
+            255
+          ]
+        },
+        {
+          "name": "Oberentfelden",
+          "passed": true,
+          "view": [
+            0,
+            94,
+            88,
+            76,
+            255
+          ],
+          "tiles": 32,
+          "triangles": 89976,
+          "calls": 74,
+          "start": [
+            734.1,
+            4744.2
+          ],
+          "street": "Dorfstrasse",
+          "walked": 16.80000000007734,
+          "foot": [
+            0,
+            174,
+            147,
+            131,
+            255
+          ]
+        },
+        {
+          "name": "Schönenwerd",
+          "passed": true,
+          "view": [
+            0,
+            98,
+            94,
+            81,
+            255
+          ],
+          "tiles": 34,
+          "triangles": 78176,
+          "calls": 65,
+          "start": [
+            -2616.8,
+            3019.97
+          ],
+          "street": "Schmiedengasse",
+          "walked": 16.799999999892098,
+          "foot": [
+            0,
+            203,
+            175,
+            141,
+            255
+          ]
+        },
+        {
+          "name": "Gränichen",
+          "passed": true,
+          "view": [
+            0,
+            118,
+            109,
+            90,
+            255
+          ],
+          "tiles": 33,
+          "triangles": 79578,
+          "calls": 65,
+          "start": [
+            4686.1,
+            4243.14
+          ],
+          "street": "Bahnhofstrasse",
+          "walked": 16.8000000000829,
+          "foot": [
+            0,
+            255,
+            229,
+            176,
+            255
+          ]
+        },
+        {
+          "name": "Hunzenschwil",
+          "passed": true,
+          "view": [
+            0,
+            104,
+            79,
+            61,
+            255
+          ],
+          "tiles": 29,
+          "triangles": 63048,
+          "calls": 65,
+          "start": [
+            6524.14,
+            1522.81
+          ],
+          "street": "Strangengasse",
+          "walked": 16.800000000084978,
+          "foot": [
+            0,
+            61,
+            62,
+            21,
+            255
+          ]
+        }
+      ],
+      "paused": true,
+      "altitude": 185.7936299623336,
+      "flightTowns": [
+        "Aarau",
+        "Küttigen",
+        "Biberstein",
+        "Rupperswil",
+        "Buchs AG",
+        "Suhr",
+        "Unterentfelden",
+        "Eppenberg",
+        "Erlinsbach SO",
+        "Erlinsbach AG"
+      ],
+      "ended": true,
+      "seamMax": 0.0009029556008393058,
+      "walkedEdges": 4,
+      "solid": true,
+      "reused": true
+    },
+    "errors": [],
+    "network": []
+  }
+}

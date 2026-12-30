@@ -1,0 +1,357 @@
+{
+ "html": "fb860ecd0175550ed703c54fa15ac5887c697e7402e84ab8a19e8169611abbef",
+ "routes": [
+  {
+   "goal": "Küttigen",
+   "trips": [
+    {
+     "rev": false,
+     "ok": true,
+     "count": 6430,
+     "x": 810.031,
+     "z": -1878.716,
+     "success": true
+    },
+    {
+     "rev": true,
+     "ok": true,
+     "count": 6430,
+     "x": 519.477,
+     "z": 668.199,
+     "success": true
+    }
+   ],
+   "length": 2948.9904401032586
+  },
+  {
+   "goal": "Biberstein",
+   "trips": [
+    {
+     "rev": false,
+     "ok": true,
+     "count": 10615,
+     "x": 3659.346,
+     "z": -1813.899,
+     "success": true
+    },
+    {
+     "rev": true,
+     "ok": true,
+     "count": 10615,
+     "x": 519.477,
+     "z": 668.199,
+     "success": true
+    }
+   ],
+   "length": 4868.289747177967
+  },
+  {
+   "goal": "Buchs AG",
+   "trips": [
+    {
+     "rev": false,
+     "ok": true,
+     "count": 6628,
+     "x": 2890.505,
+     "z": 1123.151,
+     "success": true
+    },
+    {
+     "rev": true,
+     "ok": true,
+     "count": 6628,
+     "x": 519.477,
+     "z": 668.199,
+     "success": true
+    }
+   ],
+   "length": 3039.8713029707733
+  },
+  {
+   "goal": "Suhr",
+   "trips": [
+    {
+     "rev": false,
+     "ok": true,
+     "count": 8907,
+     "x": 3194.905,
+     "z": 2845.245,
+     "success": true
+    },
+    {
+     "rev": true,
+     "ok": true,
+     "count": 8907,
+     "x": 519.477,
+     "z": 668.199,
+     "success": true
+    }
+   ],
+   "length": 4084.900371041461
+  },
+  {
+   "goal": "Unterentfelden",
+   "trips": [
+    {
+     "rev": false,
+     "ok": true,
+     "count": 7679,
+     "x": 562.905,
+     "z": 3449.697,
+     "success": true
+    },
+    {
+     "rev": true,
+     "ok": true,
+     "count": 7679,
+     "x": 519.477,
+     "z": 668.199,
+     "success": true
+    }
+   ],
+   "length": 3521.6866112568346
+  },
+  {
+   "goal": "Eppenberg",
+   "trips": [
+    {
+     "rev": false,
+     "ok": true,
+     "count": 6489,
+     "x": -999.811,
+     "z": 2502.234,
+     "success": true
+    },
+    {
+     "rev": true,
+     "ok": true,
+     "count": 6489,
+     "x": 519.477,
+     "z": 668.199,
+     "success": true
+    }
+   ],
+   "length": 2975.9330552381966
+  },
+  {
+   "goal": "Erlinsbach SO",
+   "trips": [
+    {
+     "rev": false,
+     "ok": true,
+     "count": 8308,
+     "x": -2215.954,
+     "z": -462.261,
+     "success": true
+    },
+    {
+     "rev": true,
+     "ok": true,
+     "count": 8308,
+     "x": 519.477,
+     "z": 668.199,
+     "success": true
+    }
+   ],
+   "length": 3810.2111825409825
+  },
+  {
+   "goal": "Erlinsbach AG",
+   "trips": [
+    {
+     "rev": false,
+     "ok": true,
+     "count": 7664,
+     "x": -1937.956,
+     "z": -410.47,
+     "success": true
+    },
+    {
+     "rev": true,
+     "ok": true,
+     "count": 7664,
+     "x": 519.477,
+     "z": 668.199,
+     "success": true
+    }
+   ],
+   "length": 3514.99369958014
+  },
+  {
+   "goal": "Rupperswil",
+   "trips": [
+    {
+     "rev": false,
+     "ok": true,
+     "count": 16603,
+     "x": 6780.825,
+     "z": -563.608,
+     "success": true
+    },
+    {
+     "rev": true,
+     "ok": true,
+     "count": 16603,
+     "x": 519.477,
+     "z": 668.199,
+     "success": true
+    }
+   ],
+   "length": 7614.9339170222465
+  },
+  {
+   "goal": "Aarau Rohr",
+   "trips": [
+    {
+     "rev": false,
+     "ok": true,
+     "count": 10525,
+     "x": 3830.626,
+     "z": -716.159,
+     "success": true
+    },
+    {
+     "rev": true,
+     "ok": true,
+     "count": 10525,
+     "x": 519.477,
+     "z": 668.199,
+     "success": true
+    }
+   ],
+   "length": 4827.14627785244
+  },
+  {
+   "goal": "Rombach",
+   "trips": [
+    {
+     "rev": false,
+     "ok": true,
+     "count": 2569,
+     "x": 463.212,
+     "z": -350.261,
+     "success": true
+    },
+    {
+     "rev": true,
+     "ok": true,
+     "count": 2569,
+     "x": 519.477,
+     "z": 668.199,
+     "success": true
+    }
+   ],
+   "length": 1177.949389256907
+  },
+  {
+   "goal": "Wöschnau",
+   "trips": [
+    {
+     "rev": false,
+     "ok": true,
+     "count": 4983,
+     "x": -896.394,
+     "z": 1461.302,
+     "success": true
+    },
+    {
+     "rev": true,
+     "ok": true,
+     "count": 4983,
+     "x": 519.477,
+     "z": 668.199,
+     "success": true
+    }
+   ],
+   "length": 2285.3662235821125
+  },
+  {
+   "goal": "Oberentfelden",
+   "trips": [
+    {
+     "rev": false,
+     "ok": true,
+     "count": 10885,
+     "x": 734.021,
+     "z": 4749.202,
+     "success": true
+    },
+    {
+     "rev": true,
+     "ok": true,
+     "count": 10885,
+     "x": 519.477,
+     "z": 668.199,
+     "success": true
+    }
+   ],
+   "length": 4992.472152965341
+  },
+  {
+   "goal": "Schönenwerd",
+   "trips": [
+    {
+     "rev": false,
+     "ok": true,
+     "count": 10600,
+     "x": -2612.955,
+     "z": 3019.529,
+     "success": true
+    },
+    {
+     "rev": true,
+     "ok": true,
+     "count": 10600,
+     "x": 519.477,
+     "z": 668.199,
+     "success": true
+    }
+   ],
+   "length": 4861.734905371582
+  },
+  {
+   "goal": "Gränichen",
+   "trips": [
+    {
+     "rev": false,
+     "ok": true,
+     "count": 13895,
+     "x": 4682.99,
+     "z": 4247.052,
+     "success": true
+    },
+    {
+     "rev": true,
+     "ok": true,
+     "count": 13895,
+     "x": 519.477,
+     "z": 668.199,
+     "success": true
+    }
+   ],
+   "length": 6373.169399331243
+  },
+  {
+   "goal": "Hunzenschwil",
+   "trips": [
+    {
+     "rev": false,
+     "ok": true,
+     "count": 18028,
+     "x": 6525.158,
+     "z": 1517.052,
+     "success": true
+    },
+    {
+     "rev": true,
+     "ok": true,
+     "count": 18028,
+     "x": 519.477,
+     "z": 668.199,
+     "success": true
+    }
+   ],
+   "length": 8268.491907155056
+  }
+ ]
+}

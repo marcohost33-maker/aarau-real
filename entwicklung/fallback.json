@@ -1,0 +1,61 @@
+{
+  "html": "fb860ecd0175550ed703c54fa15ac5887c697e7402e84ab8a19e8169611abbef",
+  "runs": [
+    {
+      "browser": "chromium",
+      "version": "143.0.7499.0",
+      "nozip": true,
+      "result": [
+        true,
+        "Rathausgasse",
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "browser": "chromium",
+      "version": "143.0.7499.0",
+      "nozip": false,
+      "result": [
+        true,
+        "Rathausgasse",
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "browser": "firefox",
+      "version": "153.0",
+      "nozip": true,
+      "result": [
+        true,
+        "Rathausgasse",
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "browser": "firefox",
+      "version": "153.0",
+      "nozip": false,
+      "result": [
+        true,
+        "Rathausgasse",
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  ]
+}

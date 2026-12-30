@@ -1,0 +1,52 @@
+<!doctype html><html lang="de-CH"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aarau Real R7 · Brückenprofile</title>
+<style>
+*{box-sizing:border-box}body{background:#0a1b22;color:#f1f7f4;font:16px/1.5 system-ui;margin:0}main{width:min(940px,95%);margin:auto;padding:4vh 0}header,nav,section,.legend{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}header{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#83decb}h1{font-size:clamp(24px,5vw,38px);line-height:1.1;letter-spacing:-.04em;margin:21px 0 9px}p,small{color:#b0c6cb}p{font-size:14px;margin:6px 0 18px}article{padding:clamp(12px,3vw,26px);border:1px solid #36505c;border-radius:20px;background:#122b34;margin-top:20px}button,select{background:#1e3c46;border:1px solid #45616b;color:white;font:inherit;font-size:14px;padding:10px;border-radius:11px;min-height:44px;max-width:100%}button{cursor:pointer;width:46px;color:#afeedc;font-weight:700}select{flex:1}nav{flex-wrap:nowrap;gap:5px}#n{font-size:13px}#probe{width:100%;accent-color:#75e4c8;cursor:pointer}#plot{display:block;width:100%;height:clamp(212px,33vh,340px)}b{font-size:22px}#peak{color:#ffbf7b}small{display:block;font-size:13px}.legend{justify-content:start;gap:18px;font-size:13px}.legend strong:first-child{color:#7ce3c8}.legend strong:nth-child(2){color:#e1c992}.legend strong:last-child{color:#ffaf74}output{display:block;font-variant-numeric:tabular-nums;font-size:14px;margin:10px 0;color:#ddf6f3}summary{cursor:pointer}#meta{margin-bottom:8px}
+nav select{min-width:0}nav button{flex-shrink:0}#n{white-space:nowrap} 
+@media(max-width:500px){nav{display:grid;grid-template-columns:46px 1fr 46px}#cases{grid-column:1/-1;grid-row:1;width:100%}#n{grid-column:2;grid-row:2;text-align:center}#prev{grid-column:1;grid-row:2}#next{grid-column:3;grid-row:2}section select{flex-basis:100%}}
+</style><main><header><strong>Aarau Real / R7</strong><span>Prüfung · 30.12.2026</span></header>
+<h1>Brückenzufahrten im Querschnitt</h1>
+<p>80 offene Querwege an 23 Achsen. Der Test folgt der Bewegung im Modell bis zum Rand der Zufahrt und darüber hinaus. Die Liste beginnt mit dem grössten Höhensprung.</p>
+<section><select aria-label="Richtung" id="direction"><option value="all">Alle Richtungen</option><option value="0">Senkrecht</option><option value="-0.25">Schräg zurück</option><option value="0.25">Schräg vorwärts</option></select><select aria-label="Anschluss" id="kind"><option value="all">Alle Anschlüsse</option><option value="true">Geschätzt</option><option value="false">Mit Anschlusslinie</option></select></section>
+<article>
+<nav><button id="prev" aria-label="Vorherige Probe">←</button><select id="cases" aria-label="Prüfweg"></select><button id="next" aria-label="Nächste Probe">→</button><span id="n"></span></nav>
+<div id="data">
+<section style="margin-top:20px"><div><small>Grösster Sprung</small><b id="peak"></b></div><div><small>Querweg</small><b id="length"></b></div><div><small>Messpunkte</small><b id="size"></b></div></section>
+<p id="meta"></p>
+<div class="legend"><strong>Kontakt</strong><strong>Terrain</strong><strong>Max. Sprung</strong></div>
+<canvas id="plot" aria-label="Höhe über Meer entlang der Probe"></canvas>
+<input id="probe" type="range" min="0" step="1" aria-label="Position entlang des Querwegs"><output id="values"></output>
+</div></article>
+<p>Höhen in Metern über Meer, Lage in LV95. Der Schieber startet am grössten Sprung. Ein Schritt von mehr als 7 cm sperrt die Bewegung. Die Probe tastet den Weg in höchstens 2,8 cm Abstand ab. Die vertikale Skalierung passt sich dem Profil an.</p>
+<small>Modellwerte aus bearbeiteten Geodaten © swisstopo. Die Profile dienen der Entwicklung und erlauben keine Aussage zur Begehbarkeit vor Ort.</small>
+</main>
+<script>
+const raw=DATA_ROWS,el=id=>document.getElementById(id),fmt=(x,n=2)=>x.toFixed(n).replace('.',','),list=el('cases'),slider=el('probe');
+let group=[],row;
+function filter(){
+ group=raw.rows.filter(r=>['all',String(r.angle)].includes(el('direction').value)&&['all',String(r.approx)].includes(el('kind').value)).sort((a,b)=>b.maxJump-a.maxJump);
+ list.replaceChildren(...group.map((r,i)=>new Option('Achse '+r.id+' · Ende '+r.side+' · '+Math.round(100*r.f)+' % · '+(r.dir>0?'A':'B'),i)));
+ el('data').hidden=!group.length;el('n').textContent='0 / 0';row=null;if(group.length)select(0)
+}
+function select(i){
+ if(!group.length)return;
+ const k=(i+group.length)%group.length;row=group[k];list.value=k;el('n').textContent=(k+1)+' / '+group.length;
+ const p=row.profile;slider.max=p.length-1;slider.value=Math.round((p.length-1)*row.at);
+ el('peak').textContent=fmt(100*row.maxJump,1)+' cm';el('length').textContent=fmt((row.radius+.6)*Math.hypot(1,row.angle))+' m';el('size').textContent=p.length;
+ el('meta').textContent=[row.approx?'Geschätzt':'Mit Anschlusslinie',row.angle===0?'Senkrecht':row.angle<0?'Schräg zurück':'Schräg vorwärts',row.high?'Grosser Höhenunterschied':'Regulärer Übergang'].join(' · ');draw()
+}
+function draw(){
+ if(!row)return;
+ const c=el('plot'),w=c.clientWidth,h=c.clientHeight,d=Math.min(2,devicePixelRatio||1),g=c.getContext('2d');c.width=w*d;c.height=h*d;g.scale(d,d);
+ const p=row.profile,n=p.length-1,i=Number(slider.value),z=p.flatMap(a=>a.slice(2)),lo=Math.min(...z)-.06,hi=Math.max(...z)+.06;
+ const X=t=>56+(w-67)*t/n,Y=v=>14+(h-34)*(hi-v)/(hi-lo);
+ g.font='11px system-ui';g.fillStyle='#bdd2d8';
+ for(let k=0;k<=4;k++){let v=lo+(hi-lo)*k/4;g.fillText(fmt(v),1,Y(v)+4);g.fillStyle='#35515a';g.fillRect(55,Y(v),w-65,1);g.fillStyle='#bdd2d8'}
+ for(const [j,col] of [[3,'#e1c992'],[2,'#7ce3c8']]){g.strokeStyle=col;g.lineWidth=2.5;g.beginPath();p.forEach((a,k)=>g.lineTo(X(k),Y(a[j])));g.stroke()}
+ g.fillStyle='#ffaf74';g.fillRect(X(row.at*n)-1,5,2,h-17);
+ g.fillStyle='white';g.beginPath();g.arc(X(i),Y(p[i][2]),4,0,2*Math.PI);g.fill();
+ el('values').textContent='Punkt '+(i+1)+' · Kontakt '+fmt(p[i][2],3)+' m · Terrain '+fmt(p[i][3],3)+' m · LV95 '+fmt(p[i][0])+' / '+fmt(p[i][1])
+}
+el('prev').onclick=()=>select(+list.value-1);el('next').onclick=()=>select(+list.value+1);list.onchange=()=>select(+list.value);
+el('direction').onchange=el('kind').onchange=filter;slider.oninput=draw;window.onresize=draw;filter()
+</script></html>

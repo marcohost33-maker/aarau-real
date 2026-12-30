@@ -1,0 +1,147 @@
+{
+ "total": 66023,
+ "retained": 66019,
+ "inside": 0,
+ "water": 1242,
+ "probe": 324135,
+ "miss": 0,
+ "stamps": [
+  {
+   "pass": 0,
+   "id": 3,
+   "geometry": 201,
+   "textures": 9,
+   "cells": 9,
+   "ground": 117,
+   "scene": 861
+  },
+  {
+   "pass": 0,
+   "id": 9,
+   "geometry": 202,
+   "textures": 9,
+   "cells": 9,
+   "ground": 127,
+   "scene": 871
+  },
+  {
+   "pass": 0,
+   "id": 7,
+   "geometry": 205,
+   "textures": 9,
+   "cells": 8,
+   "ground": 125,
+   "scene": 867
+  },
+  {
+   "pass": 0,
+   "id": 11,
+   "geometry": 215,
+   "textures": 9,
+   "cells": 8,
+   "ground": 111,
+   "scene": 854
+  },
+  {
+   "pass": 0,
+   "id": 1,
+   "geometry": 213,
+   "textures": 9,
+   "cells": 9,
+   "ground": 120,
+   "scene": 868
+  },
+  {
+   "pass": 1,
+   "id": 3,
+   "geometry": 213,
+   "textures": 9,
+   "cells": 9,
+   "ground": 117,
+   "scene": 861
+  },
+  {
+   "pass": 1,
+   "id": 9,
+   "geometry": 205,
+   "textures": 9,
+   "cells": 9,
+   "ground": 127,
+   "scene": 871
+  },
+  {
+   "pass": 1,
+   "id": 7,
+   "geometry": 206,
+   "textures": 9,
+   "cells": 8,
+   "ground": 125,
+   "scene": 867
+  },
+  {
+   "pass": 1,
+   "id": 11,
+   "geometry": 216,
+   "textures": 9,
+   "cells": 8,
+   "ground": 111,
+   "scene": 854
+  },
+  {
+   "pass": 1,
+   "id": 1,
+   "geometry": 213,
+   "textures": 9,
+   "cells": 9,
+   "ground": 120,
+   "scene": 868
+  },
+  {
+   "pass": 2,
+   "id": 3,
+   "geometry": 213,
+   "textures": 9,
+   "cells": 9,
+   "ground": 117,
+   "scene": 861
+  },
+  {
+   "pass": 2,
+   "id": 9,
+   "geometry": 205,
+   "textures": 9,
+   "cells": 9,
+   "ground": 127,
+   "scene": 871
+  },
+  {
+   "pass": 2,
+   "id": 7,
+   "geometry": 206,
+   "textures": 9,
+   "cells": 8,
+   "ground": 125,
+   "scene": 867
+  },
+  {
+   "pass": 2,
+   "id": 11,
+   "geometry": 216,
+   "textures": 9,
+   "cells": 8,
+   "ground": 111,
+   "scene": 854
+  },
+  {
+   "pass": 2,
+   "id": 1,
+   "geometry": 213,
+   "textures": 9,
+   "cells": 9,
+   "ground": 120,
+   "scene": 868
+  }
+ ],
+ "errors": 0,
+ "html": "fb860ecd0175550ed703c54fa15ac5887c697e7402e84ab8a19e8169611abbef"
+}

@@ -1,0 +1,105 @@
+{
+ "html": "fb860ecd0175550ed703c54fa15ac5887c697e7402e84ab8a19e8169611abbef",
+ "screens": [],
+ "trial": {
+  "version": "R7",
+  "running": false,
+  "activeSeconds": 0.11,
+  "intervals": 3,
+  "medianMs": 30,
+  "p95Ms": 60,
+  "over50Ms": 1,
+  "over2000Ms": 0,
+  "maxMs": 60,
+  "modes": [
+   "eco"
+  ],
+  "maxTriangles": 77280,
+  "maxCalls": 40,
+  "maxGeometries": 173,
+  "maxTextures": 9,
+  "minPixels": 129600,
+  "maxPixels": 129600,
+  "backgroundEvents": 0,
+  "contextLosses": 0
+ },
+ "limit": {
+  "version": "R7",
+  "running": false,
+  "activeSeconds": 600,
+  "intervals": 30000,
+  "medianMs": 20,
+  "p95Ms": 20,
+  "over50Ms": 0,
+  "over2000Ms": 0,
+  "maxMs": 20,
+  "modes": [
+   "eco"
+  ],
+  "maxTriangles": 77280,
+  "maxCalls": 40,
+  "maxGeometries": 173,
+  "maxTextures": 9,
+  "minPixels": 129600,
+  "maxPixels": 129600,
+  "backgroundEvents": 0,
+  "contextLosses": 0
+ },
+ "geometry": {
+  "tiles": 151,
+  "triangles": 395364,
+  "worst": 5.960464477539063e-08
+ },
+ "plan": [
+  {
+   "foot": true,
+   "i": 1,
+   "bad": 0
+  },
+  {
+   "foot": true,
+   "i": 3,
+   "bad": 0
+  },
+  {
+   "foot": true,
+   "i": 9,
+   "bad": 0
+  },
+  {
+   "foot": true,
+   "i": 7,
+   "bad": 0
+  },
+  {
+   "foot": true,
+   "i": 11,
+   "bad": 0
+  },
+  {
+   "foot": false,
+   "i": 1,
+   "bad": 0
+  },
+  {
+   "foot": false,
+   "i": 3,
+   "bad": 0
+  },
+  {
+   "foot": false,
+   "i": 9,
+   "bad": 0
+  },
+  {
+   "foot": false,
+   "i": 7,
+   "bad": 0
+  },
+  {
+   "foot": false,
+   "i": 11,
+   "bad": 0
+  }
+ ]
+}
