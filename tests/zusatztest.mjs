@@ -138,6 +138,13 @@ try {
   // Ctrl statt Umschalt erwischt: Die Taste darf nicht hängen bleiben.
   await p.evaluate("visit(1);if(P.fly)land()"); await p.keyboard.down("ArrowUp"); await p.keyboard.down("Control"); await p.keyboard.up("ArrowUp"); await p.keyboard.up("Control");
   assert.equal(await p.evaluate("keys.size"), 0, "Taste hängt");
+  // Wiederholt die gehaltene Taste, während Ctrl gedrückt ist, darf auch die nicht übersetzte Taste nicht bleiben.
+  await p.keyboard.down("ArrowUp"); await p.keyboard.down("Control"); await p.keyboard.down("ArrowUp"); await p.keyboard.up("Control"); await p.keyboard.up("ArrowUp");
+  assert.deepEqual(await p.evaluate("[...keys]"), [], "Taste hängt nach Ctrl");
+  // Ausserhalb des Fensters losgelassen: Die Seite sieht nur «blur». Danach gilt wieder die gewohnte Belegung, W und Pfeil bleiben getrennt.
+  const wahl = w => p.evaluate(x => { $("tasten").value = x; $("tasten").onchange(); }, w), taste = (typ, code) => p.evaluate(([t, c]) => { document.body.dispatchEvent(new KeyboardEvent(t, { code: c, key: c, bubbles: true, cancelable: true })); return [...keys]; }, [typ, code]);
+  assert.deepEqual(await taste("keydown", "ArrowUp"), ["KeyW"]); await p.evaluate("window.dispatchEvent(new Event('blur'))"); await wahl("alle");
+  await taste("keydown", "KeyW"); assert.deepEqual(await taste("keydown", "ArrowUp"), ["KeyW", "ArrowUp"]); assert.deepEqual(await taste("keyup", "ArrowUp"), ["KeyW"], "Taste hängt nach dem Wechsel der Belegung"); assert.deepEqual(await taste("keyup", "KeyW"), []); await wahl("pfeile");
   await p.evaluate("$('mode').value='cpu';$('mode').onchange()"); const karte = [await p.evaluate("P.x"), (await druck("ArrowRight")).weg, await p.evaluate("P.x"), (await druck("ArrowLeft")).weg];
   assert.ok(karte[1] > 10 && karte[2] > karte[0] && karte[3] > 10, "Karte lässt sich nicht seitlich schieben: " + karte); await p.evaluate("$('mode').value='auto';$('mode').onchange()"); await p.evaluate("$('tasten').value='alle';$('tasten').onchange()");
   console.log("Nur Pfeiltasten: gehen, drehen, Höhe, Karte schieben; Buchstaben ohne Wirkung, keine Taste hängt");

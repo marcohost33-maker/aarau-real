@@ -91,7 +91,9 @@ function uebersetze(e){
  if(!c||tour?.art||$('align').open||!$('shade').hidden||e.target.matches?.('input,select'))return;
  e.preventDefault();uebersetzt.set(e.code,c);Object.defineProperty(e,'code',{value:c})
 }
-$('tasten').onchange=clearInputs;
+// Mit den Eingaben verfällt auch die gemerkte Übersetzung. Sonst gilt sie nach einem Loslassen ausserhalb des Fensters weiter, und die nächste Taste hängt.
+const r8Clear=clearInputs;
+clearInputs=onblur=$('tasten').onchange=()=>{r8Clear();uebersetzt.clear()};
 
 // --- Rückstau: Wie viele Bilder liegen bei der Grafik, wenn das nächste gezeichnet wird? Fragt nur nach, wartet nie. ---
 recordTiming=now=>{

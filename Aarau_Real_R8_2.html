@@ -1,5 +1,5 @@
 <!doctype html><html lang="de-CH"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'sha256-pOKzirIop+FChVbLsEKjKWoty4FquHXpFCNJAnzmRj8=' 'sha256-DD8wmhcvTDTF+yn+xqicc9WR6woaCxLNzWYGwEW4b7A=' 'sha256-pnmzV1c7ZkPi0QrU/KeUkwTBkP57qOcujKhGYiVvuds='; style-src 'sha256-uT0doDlEewRp/ltDfxMQlEgnn5LJNJe8ODOeesbG8fo='; img-src data: blob:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'sha256-pOKzirIop+FChVbLsEKjKWoty4FquHXpFCNJAnzmRj8=' 'sha256-DD8wmhcvTDTF+yn+xqicc9WR6woaCxLNzWYGwEW4b7A=' 'sha256-YV6YxdHp5ZZngi6zku5+hK10jAJ4jnkrC7tGTcj5eFQ='; style-src 'sha256-uT0doDlEewRp/ltDfxMQlEgnn5LJNJe8ODOeesbG8fo='; img-src data: blob:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="description" content="Aarau und seine Nachbargemeinden in 3D, zu Fuss oder im Flug. Läuft offline. Geodaten © swisstopo.">
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCA2NCA2NCc+PHJlY3Qgd2lkdGg9JzY0JyBoZWlnaHQ9JzY0JyByeD0nMTQnIGZpbGw9JyMxNTI3MjcnLz48cGF0aCBkPSdNOCA0NnExMi05IDI0IDB0MjQgMHY4SDh6JyBmaWxsPScjM2FhNmE2Jy8+PHBhdGggZD0nTTE0IDQyVjI4bDktOCA5IDh2MTR6TTM0IDQyVjI0bDgtMTIgOCAxMnYxOHonIGZpbGw9JyNmM2U0YzgnLz48cGF0aCBkPSdNMTIgMjlsMTEtMTAgMTEgMTBNMzMgMjVsOS0xNCA5IDE0JyBmaWxsPSdub25lJyBzdHJva2U9JyNjODU1M2QnIHN0cm9rZS13aWR0aD0nNCcvPjwvc3ZnPg==">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
@@ -2549,7 +2549,9 @@ function uebersetze(e){
  if(!c||tour?.art||$('align').open||!$('shade').hidden||e.target.matches?.('input,select'))return;
  e.preventDefault();uebersetzt.set(e.code,c);Object.defineProperty(e,'code',{value:c})
 }
-$('tasten').onchange=clearInputs;
+// Mit den Eingaben verfällt auch die gemerkte Übersetzung. Sonst gilt sie nach einem Loslassen ausserhalb des Fensters weiter, und die nächste Taste hängt.
+const r8Clear=clearInputs;
+clearInputs=onblur=$('tasten').onchange=()=>{r8Clear();uebersetzt.clear()};
 
 // --- Rückstau: Wie viele Bilder liegen bei der Grafik, wenn das nächste gezeichnet wird? Fragt nur nach, wartet nie. ---
 recordTiming=now=>{
