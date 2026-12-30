@@ -1,6 +1,6 @@
 <h1 align="center">Aarau Real</h1>
 
-<p align="center"><b><a href="Aarau_Real_R7_1.html">App-Datei öffnen</a></b> &nbsp;·&nbsp; Fassung R7.1 &nbsp;·&nbsp; Geodaten bearbeitet, © swisstopo</p>
+<p align="center"><b><a href="https://marcohost33-maker.github.io/aarau-real/">▶ Im Browser öffnen</a></b> &nbsp;·&nbsp; Fassung R7.1 &nbsp;·&nbsp; Geodaten bearbeitet, © swisstopo</p>
 <p align="center"><sub>Aarau und Umgebung in 3D · eine Datei · läuft offline · ohne Konto · sendet keine Daten</sub></p>
 
 <p align="center"><img src="docs/region.jpg" width="760" alt="Bildschirmfoto: schräger Blick von oben auf Buchs bei Aarau mit Häusern, Bäumen, Strassen und einem türkisfarbenen Bach. Unten liegen zwei runde Steuerfelder und die Knöpfe Zu Fuss und Flug."></p>
@@ -12,6 +12,10 @@ Geh zu Fuss durch die Rathausgasse, flieg über die Aare oder wandere von Aarau 
 *English summary:* Explore Aarau, Switzerland, and its neighbouring towns in 3D, on foot or from the air. Buildings, terrain and roads come from official swisstopo geodata; façades, trees and light are approximations. One HTML file that runs offline and sends no data. The interface is in German. The source is public to read, but this is not open source, see [LICENSE.md](LICENSE.md).
 
 ## So startest du
+
+Am einfachsten im Browser: **https://marcohost33-maker.github.io/aarau-real/** Der erste Start lädt 27,6 MB.
+
+Ohne Netz:
 
 1. [Aarau_Real_R7_1.html](Aarau_Real_R7_1.html) öffnen und *Download raw file* drücken. Die Datei ist 27,6 MB gross.
 2. Die Datei mit einem aktuellen Browser öffnen. JavaScript muss aktiv sein. Der Start braucht einen Moment.

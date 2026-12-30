@@ -16,7 +16,8 @@ NETZ = re.compile(r"\bfetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource
 
 def dateien(root):
     aus = {".git", "node_modules", "__pycache__", "belege"}
-    for p in sorted(root.rglob("*")):
+    # Nach Text sortiert: Als Pfad verglichen, zählt Gross- und Kleinschreibung unter Windows nicht und unter Linux schon.
+    for p in sorted(root.rglob("*"), key=lambda p: p.relative_to(root).as_posix()):
         teil = p.relative_to(root)
         if p.is_file() and not aus & set(teil.parts) and not (teil.parts[0] == "entwicklung" and p.name.startswith("Aarau_Real_")):
             yield p, teil.as_posix()
