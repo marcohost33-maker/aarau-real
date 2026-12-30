@@ -1,7 +1,7 @@
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 import json,time,os,sys,subprocess,urllib.request,hashlib,statistics
-html=Path('Aarau_Real_R7.html').resolve()
+html=Path('Aarau_Real_R8.html').resolve()
 results={'html':hashlib.sha256(html.read_bytes()).hexdigest()}
 server=subprocess.Popen([sys.executable,'src/serve.py','--no-browser'],stdout=subprocess.PIPE,text=True)
 try:

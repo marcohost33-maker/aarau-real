@@ -41,7 +41,7 @@ FAELLE = [
     ("CSP öffnet das Netz", ersetze(pruefen.APP, "connect-src 'none'", "connect-src data:"), True, "CSP lässt Netz zu"),
     ("CSP erlaubt fremde Skripte", ersetze(pruefen.APP, "object-src 'none'", "object-src 'unsafe-inline'"), True, "unsichere Ausnahme"),
     ("Stil nach dem Bau geändert", ersetze("index.html", "margin:auto", "margin:0"), True, "CSP-Prüfsumme für style"),
-    ("falsche Fassung", ersetze("index.html", "R7.1", "R7"), True, "Fassung R7.1"),
+    ("falsche Fassung", ersetze("index.html", "R8.1", "R8"), True, "Fassung R8.1"),
     ("toter Verweis", an("README.md", "\n[x](docs/fehlt.md)"), True, "Ziel fehlt"),
 ]
 schlecht = [f"Original: {f}" for f in pruefen.pruefe(ROOT)]

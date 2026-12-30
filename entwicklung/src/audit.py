@@ -15,7 +15,7 @@ assert offset==len(b)
 stats=json.loads(Path('stats.json').read_bytes())
 assert (n,t,r,w)==tuple(stats[k] for k in ['objects','trees','roofTriangles','wallTriangles'])
 tests=json.loads(Path('tests.json').read_bytes())
-assert tests['html']==hashlib.sha256(Path('Aarau_Real_R7.html').read_bytes()).hexdigest()
+assert tests['html']==hashlib.sha256(Path('Aarau_Real_R8.html').read_bytes()).hexdigest()
 for k in ('cpu','webgl'):
  assert not tests[k]['errors'] and not tests[k]['network'] and all(a[-1] for a in tests[k]['controls'])
 assert tests['webgl']['restored'] and tests['webgl']['touch'][0]==2
@@ -53,9 +53,9 @@ assert wk['html']==tests['html'] and not wk['errors'] and not wk['result']['flat
 ui=read('ui')
 assert ui['html']==tests['html'] and len(ui['screens'])==7
 base,after=read('baseline'),read('diagnostics')
-assert base['sha256']=='5609de3478cd0a6354bd85d033f466e9e9e99aeca4594ccad41f5f45767c8783'
+assert base['sha256']=='fb860ecd0175550ed703c54fa15ac5887c697e7402e84ab8a19e8169611abbef'
 assert after['sha256']==tests['html']
-for rows,expected in [(base,310),(after,329)]:
+for rows,expected in [(base,329),(after,346)]:
  assert len(rows['results'])==377 and sum(x['n'] for x in rows['results'])==rows['n']==321215
  assert [x['id'] for x in rows['results']]==list(range(377))
  assert sum(not x['bad'] and x['maxStep']<=.07 for x in rows['results'])==expected==rows['full']
@@ -77,7 +77,7 @@ assert a['start']==b['end']==[519.477,668.199] and b['start']==a['end']==[810.03
 assert (a['rate'],b['rate'])==(1,16) and a['names']==b['names'][::-1] and len(a['names'])==4
 assert all(r['paused'] and r['seek'] and r['released'] for r in [a,b])
 import statistics
-for i,row in enumerate([base,after],6):
+for i,row in enumerate([base,after],7):
  c=read('cost')['Aarau_Real_R'+str(i)]
  assert c['hash']==row['sha256'] and len(c['runs'])==2
  for samples in c['runs']:
@@ -85,7 +85,7 @@ for i,row in enumerate([base,after],6):
   assert all(s['error']==0 and s['size']==[345,216] and s['rgba'][3]==255 and s['ms']>0 for s in samples)
  for k,v in c['median'].items():assert v==statistics.median(s[k] for run in c['runs'] for s in run)
  print('R'+str(i),c['median'])
-print('R7 · Offline-Tests, Regionswechsel, Nordtour, Geh- und Sprintproben bestätigt.')
+print('R8 · Offline-Tests, Regionswechsel, Nordtour, Geh- und Sprintproben bestätigt.')
 trips=read('itineraries');repeat=read('revisit')
 assert trips['html']==repeat['html']==tests['html'] and len(trips['routes'])==16
 assert [r['goal']for r in trips['routes']]==[r['name']for r in gl['regional']['destinations'][1:]]
@@ -104,10 +104,10 @@ for k in ('geometry','textures','cells','ground','scene'):
  assert [r[k]for r in repeat['stamps'][5:10]]==[r[k]for r in repeat['stamps'][10:]]
 assert repeat['retained']==66019 and repeat['probe']==324135
 assert tests['loopback']['bounds']==[2638920,1243900,2655080,1255000]
-before,now=read('sides6'),read('sides7')
+before,now=read('sides7'),read('sides8')
 assert before['html']==base['sha256'] and now['html']==tests['html']
 assert len(before['oblique'])==len(now['oblique'])==2
-for old,new,counts in zip([before]+before['oblique'],[now]+now['oblique'],[(5367,5370,5380),(4780,5285,5324),(5256,5344,5375)]):
+for old,new,counts in zip([before]+before['oblique'],[now]+now['oblique'],[(5370,5370,5380),(5285,5305,5324),(5344,5356,5375)]):
  def ids(q):
   ok=set(map(tuple,q['keysPass']))
   bad={tuple(v[:4])for v in q['failed']}
@@ -133,7 +133,7 @@ assert len(read('clearance'))==len(read('fronts'))==33 and all(0<=d<2 for d in r
 print('Dachhimmel und Ebenenwechsel geprüft.')
 pair=[read('cost'),read('cost-baab')]
 assert list(pair[0])==list(reversed(pair[1]))
-for i,model in enumerate([base,after],6):
+for i,model in enumerate([base,after],7):
  rows=[]
  for run in pair:
   c=run['Aarau_Real_R'+str(i)]
@@ -154,10 +154,54 @@ assert device['geometry']['worst']<1e-5 and device['geometry']['triangles']>1000
 assert len(device['plan'])==10 and not any(t['bad'] for t in device['plan'])
 fields=['id','side','dir','f','maxJump','at']
 assert [[r['angle']]+[r[k]for k in fields]for r in profiles['rows']]==[[a,*f]for a,g in zip([0,-.25,.25],[now]+now['oblique'])for f in g['failed']]
-assert len(profiles['rows'])==80 and sum(r['high']for r in profiles['rows'])==73
+assert len(profiles['rows'])==48 and sum(r['high']for r in profiles['rows'])==45
 for r in profiles['rows']:
  pts=r['profile'];k=round((len(pts)-1)*r['at'])
  assert 0<k<len(pts) and abs(abs(pts[k][2]-pts[k-1][2])-r['maxJump'])<=.00101
-for i,d in enumerate([base,after],6):
+for i,d in enumerate([base,after],7):
  a=read('prof'+str(i));assert a['hash']==d['sha256'] and len(a['runs']['base'])==10
-print('Fotoprüfung, Bildzeiten, Strassenzeichnung, Normalen und 80 Höhenprofile geprüft.')
+print('Fotoprüfung, Bildzeiten, Strassenzeichnung, Normalen und 48 Höhenprofile geprüft.')
+h=read('history')
+assert [x['version']for x in h]==list(range(3,8))
+assert [x['full']for x in h]==[9,302,304,310,329] and [x['manifest']for x in h]==[82,95,107,122,140]
+assert h[-1]['html']==base['sha256']
+assert all(x['n']==321215 and x['minWalk']>34.99 and len(x['views'])==3 and all(v[1]>0 and v[2:]==[0,255]for v in x['views'])for x in h)
+old=read('profiles7');comp=read('comparison')
+assert old['hash']==base['sha256'] and comp['hash']==tests['html']
+assert len(comp['rows'])==len(old['rows'])==80
+assert [{k:v for k,v in r.items() if k not in ('prev','was')}for r in comp['rows']if r['maxJump']>.07]==profiles['rows']
+for u,v in zip(old['rows'],comp['rows']):
+ assert v['prev']==u['maxJump']>.07 and v['was']==[p[2] for p in u['profile']]
+ assert all(u[k]==v[k] for k in ('angle','id','side','f','dir'))
+ assert [[p[0],p[1],p[3]]for p in u['profile']]==[[p[0],p[1],p[3]]for p in v['profile']]
+assert 'imageSHA256' in photo['export'] and 'filename' not in photo['export']
+assert photo['restored']==photo['mounted'] and 'überein' in photo['reimport']
+assert all(s in photo[k]for k,s in [('differentImage','nicht überein'),('wrongField','anderen Dachfeld'),('invalidQuad','Keine gültige'),('oldFormat','R7')])
+j=read('journey')
+assert j['hash']==tests['html'] and j['cancelledAndRestored'] and j['version']=='R8'
+assert [r['index'] for r in j['rows']]==[1,3,9,7,11]*2
+dur=[r['nextFrameMs'] for r in j['rows']]
+assert min(dur)>0 and statistics.median(dur)==j['median'] and max(dur)==j['max']
+maps=[]
+for fname,obj,want,err in [('hold7',base,[5166,5168,5170,5166],2),('hold8',after,[5298]*4,0),('strict',after,[5298,5204,5202,5202],2)]:
+ t=read(fname);m={tuple(q[:4]):q[4]for q in t['out']};maps.append(m)
+ assert t['hash']==obj['sha256'] and t['n']==len(t['out'])==len(m)==5343
+ assert t['counts']==want==[sum(v&mask==mask for v in m.values())for mask in [1,2,4,7]]
+ assert t['mismatch']==err==sum(bool(v&2)!=bool(v&4)for v in m.values())
+a,b,c=maps
+assert a.keys()==b.keys()==c.keys()
+assert [sum(bool(v&i) and not(b[k]&i)for k,v in a.items())for i in [1,2,4]]==[0,1,3]
+assert all(k[0]==329 for k,v in a.items() if v and not b[k])
+print('R3–R7, Profilvergleich, Fotoimport, Ortswechsel und zusätzliche 5343 Wege geprüft.')
+check=read('validation')
+assert check['cases']==[[.27,.63],[.53,-.57],[.72,.11],[.83,-.17]]
+grid=[]
+for k,obj,count,err in [('7',base,[5251,5253,5253,5251],0),('8',after,[5272,5273,5272,5271],1)]:
+ t=check['results'][k];g={tuple(r[:4]):r[4] for r in t['out']};grid.append(g)
+ assert t['hash']==obj['sha256'] and t['n']==len(t['out'])==len(g)==5305
+ assert t['counts']==count==[sum(a&mask==mask for a in g.values())for mask in [1,2,4,7]]
+ assert t['mismatch']==err==sum(bool(a&2)!=bool(a&4) for a in g.values())
+a,b=grid
+assert a.keys()==b.keys() and all(b[k]==7 for k in a if a[k]==7)
+assert b[66,1,.27,1]==3 and b[362,1,.72,-1]==6 and b[329,1,.72,-1]==0
+print('Weitere 5305 Wege, ein Geschwindigkeitsunterschied an Achse 66 bestätigt.')

@@ -1,7 +1,7 @@
 from pathlib import Path
 import os,json,hashlib
 from playwright.sync_api import sync_playwright
-path=Path('Aarau_Real_R7.html').resolve()
+path=Path('Aarau_Real_R8.html').resolve()
 with sync_playwright() as p:
  b=p.webkit.launch(executable_path=os.getenv('WEBKIT_BIN') or None)
  page=b.new_page(no_viewport=True,offline=False)

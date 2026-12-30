@@ -2,7 +2,7 @@
 import os, json, hashlib
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-html=Path('Aarau_Real_R7.html').resolve()
+html=Path('Aarau_Real_R8.html').resolve()
 out=dict(html=hashlib.sha256(html.read_bytes()).hexdigest(),runs=[])
 with sync_playwright() as p:
  for engine in [p.chromium,p.firefox]:

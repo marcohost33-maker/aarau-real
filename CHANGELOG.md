@@ -1,5 +1,19 @@
 # Änderungen
 
+## R8.1 · 30. Dezember 2026
+
+Modell, Steuerung und Darstellung sind gleich wie in R8. Dazu kommen wie bei R7.1 Sicherheitsrichtlinie, Beschreibung und Symbol.
+
+## R8 · 30. Dezember 2026
+
+Interne Fassung. Auf ihr beruhen alle Messwerte in [docs/PRUEFUNG.md](docs/PRUEFUNG.md).
+
+- **Brücken und Zufahrten:** 16 031 von 16 079 seitlichen Wegen sind begehbar, 32 mehr als in R7. 48 bleiben offen.
+- **Steigung statt Stufe:** Beim freien Gehen zählt neu auch die Schrittlänge. Kleine Teilschritte erlauben damit keine steileren Hänge mehr. Eine strengere Grenze von 45° lässt sich in den Einstellungen zuschalten und ist noch ein Versuch.
+- **Eigenes Dachfoto:** Ecken lassen sich mit einer Nummer und einem Tipp setzen. Die gesicherte Zuordnung kann mit demselben Originalbild wieder geladen werden.
+- **Ortswechsel messen:** Ein Test in den Einstellungen wechselt zehnmal den Ort und nennt die Zeiten auf dem eigenen Gerät.
+- **Höhenprofile:** Vergleich von R7 und R8 mit Lage im Luftbild.
+
 ## R7.1 · 30. Dezember 2026
 
 Erste öffentliche Fassung. Modell, Steuerung und Darstellung sind gleich wie in R7.

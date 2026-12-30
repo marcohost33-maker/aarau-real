@@ -28,8 +28,8 @@ jobs:
           python3 -B src/build.py
           python3 -B src/ausliefern.py
           python3 -B src/review.py
-          cmp Aarau_Real_R7_1.html ../Aarau_Real_R7_1.html
-          cmp Aarau_Real_R7_Brueckenprofile.html ../Aarau_Real_R7_Brueckenprofile.html
+          cmp Aarau_Real_R8_1.html ../Aarau_Real_R8_1.html
+          cmp Aarau_Real_R8_Brueckenprofile.html ../Aarau_Real_R8_Brueckenprofile.html
       - name: Messprotokolle und Geodaten
         working-directory: entwicklung
         run: |

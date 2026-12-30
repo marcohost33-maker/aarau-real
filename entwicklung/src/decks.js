@@ -100,12 +100,14 @@ function levelsAt(x,z){
  }
  return Array.from(levels.values()).sort((a,b)=>b.y-a.y)
 }
-function shoulder(line,length,lateral,radius){
+function shoulder(line,length,lateral,radius,drop){
  const t=length/line.at(-1)[3],u=lateral/(radius-.18);
- // The rim can meet the ground much earlier than the central carriageway.
- // A high embankment must not turn into a forced side exit.
- const reach=line.high?.46:.26,start=line.high?.06:.02;
- return ease((t-start)/reach)*ease(u/max(.25,1-.72*ease((t-.56)/.38)))
+ // Weight the blend by the local height, not the worst station of a long ramp.
+ // Tall shoulders retain the slower transition, especially above the river.
+ const steep=ease((abs(drop)/max(1,radius-.18)-.42)/.9);
+ const end=.16+(line.high?.36:.12)*steep;
+ const open=ease((t-.02-.04*steep)/max(.1,end-.02-.04*steep));
+ return open*ease(u/max(.25,1-.72*ease((t-.56)/.38)))
 }
 function spanAt(x,z,reference){
  const entries=bridgeBins.get(cell32(x,z));if(!entries)return null;
@@ -126,8 +128,9 @@ function spanAt(x,z,reference){
   if(cost>=score)continue;
   best=e.h+e.dh*t+.055;
   if(e.approach&&!e.linked&&d>.00001&&!wet(x,z)){
-   const fade=shoulder(e.line,e.start+t*e.L,sqrt(d),e.radius);
-   if(fade>0)best+=(regionHeight(x,z)-best)*fade
+   const drop=regionHeight(x,z)-best;
+   const fade=shoulder(e.line,e.start+t*e.L,sqrt(d),e.radius,drop);
+   if(fade>0)best+=drop*fade
   }
   score=cost
  }
@@ -146,8 +149,9 @@ function rampMeshes(){
    const r=1-.18/radius;
    for(let i of [-1,-r,-.75*r,-.5*r,-.25*r,0,.25*r,.5*r,.75*r,r,1]){
     let X=x+i*radius*dz/L,Z=z-i*radius*dx/L;
-    const edge=linked!==null?0:shoulder(chain,length,abs(i)*radius,radius);
-    p.push(X,h+.064+edge*(regionHeight(X,Z)-h-.055),Z);
+    const drop=regionHeight(X,Z)-h-.055;
+    const edge=linked!==null||wet(X,Z)?0:shoulder(chain,length,abs(i)*radius,radius,drop);
+    p.push(X,h+.064+edge*drop,Z);
     tag.push(8,.39,.397,.39);uv.push(0,0)
    }
    if(j)for(let a=k-11;a<k-1;a++)idx.push(a,a+11,a+1,a+1,a+11,a+12)

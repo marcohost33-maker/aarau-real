@@ -83,11 +83,13 @@ function tick(dt){
  if(!flat&&P.y<roof(nx,nz)){nx=x;nz=z}
  P.x=nx;P.z=nz;P.y=clamp(P.y+dt*(test('up')+test('KeyE')-test('down')-test('KeyQ'))*(run?49:19)*(flat?-6:1),flat?28:max(ground(nx,nz)+2,roof(nx,nz)),1050);
  }else{
- let prev=ground(x,z,P.y-P.height);
+ let prev=ground(x,z,P.y-P.height);const slopeLimit=$('slope').checked?1:2.5;
  function moveTo(X,Z){
   if(!valid(X,Z))return false;
   let h=ground(X,Z,prev);
-  if(!Number.isFinite(h)||abs(h-prev)>.07)return false;
+  // Preserve the 7 cm discontinuity gate. A shorter substep must not buy a steeper climb.
+  const allowed=min(.07,hypot(X-P.x,Z-P.z)*slopeLimit+1e-8);
+  if(!Number.isFinite(h)||abs(h-prev)>allowed)return false;
   prev=h;P.x=X;P.z=Z;return true
  }
  const n=Math.ceil(hypot(nx-x,nz-z)/.029);
@@ -132,7 +134,7 @@ $('mode').onchange=()=>{
 $('metrics').onchange=()=>$('stats').hidden=!$('metrics').checked;
 $('sense').oninput=()=>sens=+$('sense').value;$('fov').oninput=resize;
 onkeydown=e=>{
- if($('align').open)return;
+ if($('align').open||travel)return;
  if(e.code==='Escape'){if(!$('shade').hidden)modal();return}
  if(e.code==='Tab'&&!$('shade').hidden){
  let a=Array.from($('shade').querySelectorAll('button,input,select')).filter(el=>!el.disabled&&el.getClientRects().length);
@@ -151,7 +153,8 @@ function render(now){
  requestAnimationFrame(render);
  let ms=last?now-last:0;last=now;
  if(document.hidden||!$('shade').hidden||$('align').open||ctxLost&&!flat){pauseTiming();return}
- acc+=min(.1,ms/1000);while(acc>=1/60){tick(1/60);acc-=1/60}
+ if(travel){travelFrame(now);if(!travel)return}
+ else{acc+=min(.1,ms/1000);while(acc>=1/60){tick(1/60);acc-=1/60}}
  if(abs(bob)<.00001)bob=0;
  let state=[P.x,P.z,P.y,P.yaw,P.pitch,bob,flat,day].join('|');
  let eco=$('mode').value==='eco';
@@ -169,7 +172,7 @@ function render(now){
  changed=false;frame++;if(ms>0&&ms<1500)samples.push(ms);
  if(now-stat>1250&&samples.length>=5){
  let s=samples.splice(0).sort((a,b)=>a-b),p50=s[floor(s.length*.5)],p95=s[floor(s.length*.95)];
- if(!flat&&$('mode').value==='auto'&&now-lastQuality>2300){
+ if(!flat&&!travel&&$('mode').value==='auto'&&now-lastQuality>2300){
  let next=p95>42||p50>29?max(.64,quality-.1):p95<21&&p50<18?min(1.15,quality+.045):quality;
  if(next!==quality){lastQuality=now;quality=next;let scale=min(devicePixelRatio*quality,quality*1.32,sqrt(2050000/(sw*sh)));renderer.setPixelRatio(scale)}
  }

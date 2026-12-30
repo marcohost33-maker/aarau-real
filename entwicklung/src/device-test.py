@@ -2,7 +2,7 @@
 from playwright.sync_api import sync_playwright
 import json,os,hashlib
 from pathlib import Path
-path=Path('Aarau_Real_R7.html').resolve()
+path=Path('Aarau_Real_R8.html').resolve()
 out=dict(html=hashlib.sha256(path.read_bytes()).hexdigest(),screens=[])
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path=os.getenv('CHROME') or None,args=['--enable-unsafe-swiftshader','--use-angle=swiftshader'])

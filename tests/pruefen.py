@@ -5,7 +5,7 @@ import re
 import sys
 from pathlib import Path
 
-APP = "Aarau_Real_R7_1.html"
+APP = "Aarau_Real_R8_1.html"
 GROESSE = 50 * 1024 * 1024
 INTERNA = re.compile(rb"drive\.google|docs\.google|[A-Za-z]:\\+Users\\|/home/[a-z]|/Users/[a-z]|"
                      rb"gh[pousr]_[A-Za-z0-9]{30}|github_pat_|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY|"
@@ -65,8 +65,8 @@ def pruefe(root):
     app = (root / APP).read_text(encoding="utf-8")
     for n, text in ((APP, app), ("index.html", (root / "index.html").read_text(encoding="utf-8"))):
         fehler += [f"{n}: {f}" for f in richtlinie(text)]
-        if "R7.1" not in text:
-            fehler.append(f"{n}: Fassung R7.1 fehlt")
+        if "R8.1" not in text:
+            fehler.append(f"{n}: Fassung R8.1 fehlt")
     for was, muster, text in [
         ("swisstopo in der App", "© swisstopo", app), ("MIT-Text in der App", "Permission is hereby granted, free of charge", app),
         ("swisstopo im README", "© swisstopo", (root / "README.md").read_text(encoding="utf-8")),
