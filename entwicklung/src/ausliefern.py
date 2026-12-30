@@ -28,6 +28,10 @@ ersetze("camera.position.set(P.x,P.y+bob,P.z);camera.rotation.set(P.pitch,-P.yaw
 # Darum im Hauptspeicher zeichnen. Die Körnung der Fassaden kommt zuletzt: Scheitert sie, bleibt die Fassade ohne Körnung.
 ersetze("draw(c.getContext('2d'));let t=new T.CanvasTexture(c)",
         "try{draw(c.getContext('2d',{willReadFrequently:true}))}catch(e){console.warn(e)}let t=new T.CanvasTexture(c)")
+# Vorlesehilfen brauchen für die beiden Steuerflächen eine Rolle, Sprachsteuerung beim Knopf den sichtbaren Namen.
+for flaeche in ('id="move"', 'id="look"'):
+    ersetze('<div class="pad" ' + flaeche, '<div class="pad" role="group" ' + flaeche)
+ersetze('aria-label="Orte und Region"', 'aria-label="Orte &amp; Region"')
 ersetze('<label>Hanggrenze beim Gehen · 45°<input type="checkbox" id="slope"></label>\n',
         '<label>Hanggrenze beim Gehen · 45°<input type="checkbox" id="slope"></label>\n'
         '<label>Tastatur<select id="tasten"><option value="alle">Buchstaben und Pfeile</option><option value="pfeile">Nur Pfeiltasten</option></select></label>\n')

@@ -5,6 +5,7 @@ import { execFileSync, spawn } from "node:child_process";
 import { readFile, writeFile } from "node:fs/promises";
 import { createServer } from "node:net";
 import path from "node:path";
+import { inflateSync } from "node:zlib";
 import assert from "node:assert/strict";
 import { ablage, abdruck, root, server } from "./webserver.mjs";
 const art = process.argv[2], out = process.env.AARAU_BELEGE, programm = process.env.AARAU_BROWSER, schlaf = ms => new Promise(r => setTimeout(r, ms));
@@ -53,6 +54,22 @@ const warte = async (was, ms = 90000) => { const ende = Date.now() + ms; let e; 
 const gehe = url => ruf("/url", { url }), bereit = () => warte("typeof ready!=='undefined'&&ready"), gespeichert = () => warte("!document.getElementById('offlineWeg').hidden");
 const bloecke = [...ablage.keys()].filter(n => n.startsWith("daten/")), geholt = s => s.anfragen.filter(n => n.startsWith("daten/"));
 
+// Zählt Farben an 64 × 48 Stellen des gezeichneten Bildes, direkt aus WebGL im selben Schritt wie das Zeichnen. Der Umweg über eine 2D-Leinwand lieferte in Safari ein leeres Bild.
+const gezeichnet = "(()=>{renderer.render(scene,camera);const g=renderer.getContext(),w=g.drawingBufferWidth,h=g.drawingBufferHeight,d=new Uint8Array(w*h*4),s=new Set();g.readPixels(0,0,w,h,g.RGBA,g.UNSIGNED_BYTE,d);for(let y=0;y<48;y++)for(let x=0;x<64;x++){const i=((y*h/48|0)*w+(x*w/64|0))*4;s.add(d[i]>>3<<10|d[i+1]>>3<<5|d[i+2]>>3)}return s.size})()";
+// Dasselbe im Bildschirmfoto des Browsers, also in dem, was man sieht. WebKitGTK lässt WebGL im Foto zeitweise schwarz, obwohl es am Bildschirm erscheint; dort zählt das Foto nicht.
+async function farben(name) {
+  const png = Buffer.from(await ruf("/screenshot"), "base64"), teile = []; if (out) await writeFile(path.join(out, `${art}-${name}.png`), png);
+  const w = png.readUInt32BE(16), h = png.readUInt32BE(20), k = { 2: 3, 6: 4 }[png[25]]; assert.ok(png[24] === 8 && k && !png[28], "Unbekanntes PNG");
+  for (let i = 8; i < png.length;) { const n = png.readUInt32BE(i); if (png.toString("latin1", i + 4, i + 8) === "IDAT") teile.push(png.subarray(i + 8, i + 8 + n)); i += n + 12; }
+  const roh = inflateSync(Buffer.concat(teile)), zeile = w * k; let vor = Buffer.alloc(zeile); const satz = new Set(), skizze = [], wann = new Set(Array.from({ length: 24 }, (_, i) => Math.floor(h * (.25 + .5 * i / 24))));
+  for (let y = 0, i = 0; y < h; y++) {
+    const filter = roh[i++], jetzt = Buffer.from(roh.subarray(i, i += zeile));
+    for (let x = 0; x < zeile; x++) { const a = x < k ? 0 : jetzt[x - k], b = vor[x], c = x < k ? 0 : vor[x - k], p = a + b - c, da = Math.abs(p - a), db = Math.abs(p - b), dc = Math.abs(p - c); jetzt[x] += [0, a, b, a + b >> 1, da <= db && da <= dc ? a : db <= dc ? b : c][filter]; }
+    if (wann.has(y)) skizze.push(Array.from({ length: 64 }, (_, n) => { const x = Math.floor(w * n / 64) * k, [r, g, b] = jetzt.subarray(x, x + 3); satz.add(r >> 3 << 10 | g >> 3 << 5 | b >> 3); return " .:-=+*#%@"[(r + g + b) / 77 | 0]; }).join(""));
+    vor = jetzt;
+  }
+  return { zahl: satz.size, skizze: skizze.join("\n") };
+}
 // Läuft 3D nicht, sagt die App nur «nicht verfügbar». Dieselbe Seite ohne Richtlinie und mit mitgeschriebenen Meldungen nennt den Grund.
 async function grund() {
   const mit = "<script>window.meld=[];for(const k of ['warn','error']){const o=console[k];console[k]=(...a)=>{meld.push(k+': '+a.map(x=>x&&x.stack?x+' '+x.stack:String(x)).join(' ').slice(0,900));o.apply(console,a)}}addEventListener('error',e=>meld.push('fehler: '+e.message+' '+e.lineno))</script>";
@@ -62,7 +79,7 @@ async function grund() {
 }
 const s = await server(); s.dateien.set("/aarau-real/eine.html", await readFile(process.env.AARAU_DATEI || path.join(root, "Aarau_Real_R8_2.html")));
 try {
-  for (let i = 0; ; i++) try { await ruf("/status", undefined, 5000); break; } catch (e) { if (i > 50) throw e; await schlaf(200); }
+  for (let i = 0; ; i++) try { await ruf("/status", undefined, 5000); break; } catch (e) { if (i > 240) throw e; await schlaf(500); }
   let k; for (let i = 0; !k; i++) try { k = await ruf("/session", { capabilities: { alwaysMatch: wunsch } }, 300000); } catch (e) { if (i > 2) throw e; console.log("Sitzung kam nicht zustande, neuer Versuch: " + e.message.slice(0, 120)); await schlaf(10000); } sitzung = "/session/" + k.sessionId; if (k.capabilities.webSocketUrl) bidi = await verbinde(k.capabilities.webSocketUrl);
   await ruf("/timeouts", { script: 90000, pageLoad: 90000 });
   console.log(`${art}: ${k.capabilities.browserName} ${k.capabilities.browserVersion} ${k.capabilities.platformName || ""} · Sitzung nach ${zeit()}`);
@@ -74,13 +91,13 @@ try {
   console.log(`${art}: 3D mit WebGL ${g.gl ? 2 : 1}, Texturen bis ${g.groesste} · Erststart nach ${zeit()} · ${g.info}`);
 
   // Gezeichnetes Bild, laufende Bilder und ein Stück zu Fuss.
-  const farben = "(()=>{renderer.render(scene,camera);const c=document.createElement('canvas');c.width=64;c.height=48;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(renderer.domElement,0,0,64,48);const d=x.getImageData(0,0,64,48).data,s=new Set();for(let i=0;i<d.length;i+=4)s.add(d[i]>>3<<10|d[i+1]>>3<<5|d[i+2]>>3);return s.size})()";
-  await seite("arrive(3)"); await schlaf(1500); const region = await seite(farben); if (out) await writeFile(path.join(out, art + "-region.png"), Buffer.from(await ruf("/screenshot"), "base64"));
+  await seite("arrive(3)"); await schlaf(1500); const region = { ...await farben("region"), gl: await seite(gezeichnet) };
   const weg = await seite("(()=>{visit(1);if(P.fly)land();const x=P.x,z=P.z;keys.add('KeyW');let l=0;for(let i=0;i<90;i++){tick(1/60);l=Math.max(l,Math.abs(P.y-ground(P.x,P.z)-1.7))}keys.clear();return[Math.hypot(P.x-x,P.z-z),l]})()");
-  await schlaf(1500); const gasse = await seite(farben); if (out) await writeFile(path.join(out, art + "-gasse.png"), Buffer.from(await ruf("/screenshot"), "base64"));
+  await schlaf(1500); const gasse = { ...await farben("gasse"), gl: await seite(gezeichnet) };
   const bilder = await seite("new Promise(f=>{let n=0;const e=performance.now()+2000,b=()=>{n++;performance.now()<e?requestAnimationFrame(b):f(n)};requestAnimationFrame(b)})");
-  assert.ok(region > 60 && gasse > 60, `Bild leer: ${region} und ${gasse} Farben`); assert.ok(weg[0] > 1 && weg[1] < .5, "Gehen: " + weg); assert.ok(bilder > 2, "Es entstehen keine Bilder");
-  console.log(`${art}: ${region} und ${gasse} Farben, ${weg[0].toFixed(2)} m gegangen, ${bilder} Bilder in 2 s`);
+  const farbig = `${region.gl} und ${gasse.gl} Farben gezeichnet, ${region.zahl} und ${gasse.zahl} im Foto`;
+  assert.ok(region.gl > 60 && gasse.gl > 60 && (art === "webkitgtk" || region.zahl > 60 && gasse.zahl > 60), `Bild leer: ${farbig}\n${region.skizze}\n\n${gasse.skizze}`); assert.ok(weg[0] > 1 && weg[1] < .5, "Gehen: " + weg); assert.ok(bilder > 2, "Es entstehen keine Bilder");
+  console.log(`${art}: ${farbig}, ${weg[0].toFixed(2)} m gegangen, ${bilder} Bilder in 2 s`);
 
   if (art !== "iphone") {
     // Echte Tastendrücke mit «Nur Pfeiltasten»: Das Umsetzen der Taste muss in jedem Browser greifen und beim Loslassen enden.

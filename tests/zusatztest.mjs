@@ -7,17 +7,17 @@ import assert from "node:assert/strict";
 const root = path.resolve(import.meta.dirname, "..");
 const { chromium } = createRequire(process.env.AARAU_MODULE || path.join(root, "tests/package.json"))("playwright");
 const NEU = process.env.AARAU_DATEI || path.join(root, "Aarau_Real_R8_2.html"), R8 = path.join(root, "entwicklung/Aarau_Real_R8.html");
-async function oeffne(datei) {
+async function oeffne(datei, vorab = "") {
   const browser = await chromium.launch({ args: ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"] });
   const page = await (await browser.newContext({ viewport: { width: 480, height: 320 }, offline: true })).newPage(), fehler = [];
   page.on("pageerror", e => fehler.push(String(e)));
   page.on("console", m => m.type() === "error" && fehler.push(m.text().slice(0, 300)));
-  await page.addInitScript("window.requestAnimationFrame=f=>(window.naechstesBild=f,1)");
+  await page.addInitScript("window.requestAnimationFrame=f=>(window.naechstesBild=f,1);" + vorab);
   await page.goto(pathToFileURL(datei).href);
   const ende = Date.now() + 120000;
   while (!await page.evaluate("ready")) { assert.ok(Date.now() < ende, "nicht bereit: " + fehler); await page.waitForTimeout(200); }
   // Zeichnen ist hier unwichtig und mit Softwaregrafik langsam. Die Kamera wird trotzdem gesetzt.
-  await page.evaluate("window.echtesZeichnen=renderer.render;renderer.render=()=>{};window.uhr=1e6");
+  await page.evaluate("if(renderer){window.echtesZeichnen=renderer.render;renderer.render=()=>{}}window.uhr=1e6");
   return { browser, page, fehler };
 }
 // Gehen mit Anstossen, Sprint, Drehen, Flug, Rundflug, zwei Touren und Regionalflug. Ergebnis: jede Lage auf das letzte Bit.
@@ -43,6 +43,12 @@ const takt = () => {
   });
 };
 const [alt, neu] = await Promise.all([oeffne(R8), oeffne(NEU)]);
+// Safari 27.2 konnte die Fassadentextur nicht zurücklesen. Die gemessene R8 verliert dabei die 3D-Ansicht, die Auslieferung nicht.
+for (const [datei, dreiD] of [[R8, false], [NEU, true]]) {
+  const x = await oeffne(datei, "CanvasRenderingContext2D.prototype.getImageData=()=>{throw new DOMException('The object is in an invalid state.','InvalidStateError')}");
+  try { assert.equal(await x.page.evaluate("!flat&&!noGL"), dreiD, "3D ohne lesbare Leinwand: " + path.basename(datei)); } finally { await x.browser.close(); }
+}
+console.log("3D bleibt, wenn eine Leinwand nicht lesbar ist");
 try {
   const [a, b] = await Promise.all([alt.page.evaluate(spur), neu.page.evaluate(spur)]);
   assert.ok(a.endlich && a.n > 100000); assert.deepEqual(b, a, "Bewegung weicht von R8 ab");
@@ -72,7 +78,11 @@ try {
   assert.ok(sprung.unterwegs > .001 && sprung.unterwegs <= .4 + 1e-6, "Zwischenbild fehlt: " + sprung.unterwegs);
   assert.ok(sprung.nachWechsel < 1e-9 && Math.abs(sprung.ziehen - .1) < 1e-9, "Ortswechsel oder Ziehen verzögert: " + JSON.stringify(sprung));
   assert.ok(sprung.wirbel < .05 && sprung.eco < 1e-9 && sprung.ruhe === 0, "Drehung oder Sparmodus: " + JSON.stringify(sprung));
-  console.log("Zwischenbilder: Ortswechsel und Ziehen sofort, Drehung stetig, Sparmodus ruht");
+  // «Bewegung reduzieren» im System: Die Kamera wippt beim Gehen nicht, der Weg bleibt derselbe. Übrig bleibt höchstens das Gelände eines Schritts.
+  const wippen = () => { visit(1); if (P.fly) land(); dist = acc = last = 0; keys.add("KeyW"); let m = 0, stufe = 0; for (let i = 0; i < 60; i++) { const y = P.y; naechstesBild(uhr += 1000 / 60); m = max(m, abs(camera.position.y - P.y)); stufe = max(stufe, abs(P.y - y)); } keys.clear(); return { m, stufe, x: P.x, z: P.z }; };
+  const mit = await p.evaluate(wippen); await p.emulateMedia({ reducedMotion: "reduce" }); const ohne = await p.evaluate(wippen); await p.emulateMedia({ reducedMotion: "no-preference" });
+  assert.ok(mit.m > .015 && ohne.stufe < .003 && ohne.m <= ohne.stufe + 1e-9, "Wippen: " + JSON.stringify({ mit, ohne })); assert.deepEqual([ohne.x, ohne.z], [mit.x, mit.z]);
+  console.log("Zwischenbilder: Ortswechsel und Ziehen sofort, Drehung stetig, Sparmodus ruht, kein Wippen bei reduzierter Bewegung");
 
   const g = await p.evaluate(() => {
     const knopf = i => { pad.buttons[i] = { pressed: true, value: 1 }; bild(); pad.buttons[i] = { pressed: false, value: 0 }; bild(); }, bild = (n = 1) => { for (let i = 0; i < n; i++) naechstesBild(uhr += 17); };
