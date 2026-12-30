@@ -6,7 +6,7 @@ Modell und Bewegung sind gleich wie in R10. Bedienung und Web-Ausgabe von R8.2 s
 
 - **Bekannter Link:** Die Startseite führt neu direkt in die App. Mit `#info` am Ende bleiben Beschreibung und Download sichtbar.
 - **Update ohne neuen Download:** Von R8.2 auf R10.1 ändert sich nur die Seite, die 20 MB Kartendaten bleiben gleich.
-- **Schliessen bleibt sichtbar**, auch wenn man in den Einstellungen oder bei den Orten nach unten scrollt.
+- **Schliessen bleibt sichtbar**, auch wenn man in den Einstellungen oder bei den Orten nach unten scrollt. Mit grosser oder breiter Schrift läuft auf kleinen Bildschirmen nichts mehr seitlich hinaus.
 - **Vom Startbildschirm aus** bittet die App den Browser, die Kartendaten auf Dauer zu behalten.
 
 ## R10 · 30. Dezember 2026

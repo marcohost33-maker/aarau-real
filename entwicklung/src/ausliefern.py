@@ -41,8 +41,8 @@ ersetze('L Licht · R Start · Esc schliessen</p>\n',
         'L Licht · R Start · Esc schliessen</p>\n'
         '<p><b>Nur Pfeiltasten:</b> ↑ ↓ gehen · ← → drehen · Bild ↑ ↓ Höhe · Umschalt schneller. Buchstaben sind dann ohne Wirkung.</p>\n'
         '<p><b>Gamepad:</b> links bewegen, rechts umsehen · A zu Fuss oder Flug · B zurück · X Licht · Y Orte · RB schneller · LT RT Höhe · Start Einstellungen · Steuerkreuz und A im Menü. In einer Tour: A Pause, B Ende.</p>\n')
-# Die Titelzeile der Dialoge bleibt beim Scrollen stehen, damit Schliessen immer erreichbar ist. Knöpfe brechen um, statt den Dialog zu verbreitern.
-ersetze('</style></head>', '.modal button{min-width:0;overflow-wrap:anywhere}.title{position:sticky;top:-18px;z-index:2;margin:-18px -20px 0;padding:18px 20px 4px;background:#122327}'
+# Die Titelzeile der Dialoge bleibt beim Scrollen stehen, damit Schliessen immer erreichbar ist. Knöpfe und Auswahlfelder brechen um, statt den Dialog zu verbreitern.
+ersetze('</style></head>', '.modal button{min-width:0;overflow-wrap:anywhere}.modal label{flex-wrap:wrap}.modal select{max-width:100%}.title{position:sticky;top:-18px;z-index:2;margin:-18px -20px 0;padding:18px 20px 4px;background:#122327}'
         '@media(max-width:640px),(max-height:490px){.title{top:-10px;margin:-10px -14px 0;padding:10px 14px 4px}}</style></head>')
 zusatz = (Path(__file__).parent / 'zusatz.js').read_text(encoding='utf-8')
 ersetze('\n</script></body></html>', '\n</script><script>' + zusatz + '</script></body></html>')

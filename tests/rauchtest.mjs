@@ -62,11 +62,11 @@ for (const [name, viewport, gl, touch] of [["gross", { width: 1280, height: 720 
     const wide = await page.evaluate("document.documentElement.scrollWidth-innerWidth"); assert.ok(wide <= 0, `${name}: ${wide} px zu breit`);
     assert.deepEqual(errors, [], name + ": Fehlermeldungen"); assert.deepEqual(net, [], name + ": Netzaufrufe");
     // Kleine Bildschirme, breitere und grössere Schrift: Auch ganz unten im Dialog bleibt Schliessen sichtbar und antippbar, nichts läuft quer hinaus.
-    for (const [width, height] of [[568, 320], [320, 568]]) for (const schrift of ["normal", "breit", "gross"]) {
+    for (const [width, height] of [[568, 320], [320, 568]]) for (const schrift of ["normal", "breit", "gross", "breit und gross"]) {
       await page.setViewportSize({ width, height });
       const mass = await page.evaluate(schrift => ["prefs", "dest"].map(d => {
         modal(d); const m = document.querySelector(".modal"), alle = [...m.querySelectorAll("*")], px = alle.map(e => parseFloat(getComputedStyle(e).fontSize));
-        alle.forEach((e, i) => { if (schrift === "breit") e.style.letterSpacing = ".12em"; if (schrift === "gross") e.style.fontSize = 1.3 * px[i] + "px"; });
+        alle.forEach((e, i) => { if (schrift.includes("breit")) e.style.letterSpacing = ".12em"; if (schrift.includes("gross")) e.style.fontSize = 1.3 * px[i] + "px"; });
         const frei = () => { const q = $("close").getBoundingClientRect(); return q.left >= 0 && q.top >= 0 && q.right <= innerWidth && q.bottom <= innerHeight && $("close").contains(document.elementFromPoint((q.left + q.right) / 2, (q.top + q.bottom) / 2)); };
         const oben = frei(); m.scrollTop = 1e6; const r = [oben, frei(), m.scrollWidth <= m.clientWidth]; alle.forEach(e => { e.style.letterSpacing = e.style.fontSize = ""; }); modal(); return r;
       }), schrift);
