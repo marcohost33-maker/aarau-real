@@ -6,7 +6,7 @@ import { readFile } from "node:fs/promises";
 import assert from "node:assert/strict";
 const root = path.resolve(import.meta.dirname, "..");
 const { chromium } = createRequire(process.env.AARAU_MODULE || path.join(root, "tests/package.json"))("playwright");
-const file = pathToFileURL(process.env.AARAU_DATEI || path.join(root, "Aarau_Real_R8_1.html")).href, out = process.env.AARAU_BELEGE;
+const file = pathToFileURL(process.env.AARAU_DATEI || path.join(root, "Aarau_Real_R8_2.html")).href, out = process.env.AARAU_BELEGE;
 async function open(viewport, gl, touch) {
   const browser = await chromium.launch({ args: gl ? ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"] : ["--disable-webgl", "--disable-3d-apis"] });
   const context = await browser.newContext({ viewport, hasTouch: touch, isMobile: touch, offline: true }), page = await context.newPage(), errors = [], net = [];
@@ -64,5 +64,14 @@ for (const [name, viewport, gl, touch] of [["gross", { width: 1280, height: 720 
       await new Promise(r => setTimeout(r, 100)); return { v, fremd: "fremd" in window }; });
     assert.ok(gesperrt.v.includes("connect-src") && gesperrt.v.some(d => d.startsWith("script-src")) && !gesperrt.fremd, `${name}: Richtlinie sperrt nicht: ${JSON.stringify(gesperrt)}`);
   } finally { await browser.close(); }
+}
+// Brückenprofile: öffnen, blättern, Karte umstellen. Die Richtlinie darf nichts davon sperren.
+{
+  const browser = await chromium.launch(), page = await (await browser.newContext({ viewport: { width: 900, height: 900 }, offline: true })).newPage(), fehler = [];
+  page.on("pageerror", e => fehler.push(String(e))); page.on("console", m => fehler.push(m.text().slice(0, 300)));
+  await page.goto(pathToFileURL(path.join(root, "Aarau_Real_R8_Brueckenprofile.html")).href);
+  const vorher = await page.textContent("#peak"); for (let i = 0; i < 40; i++) await page.click("#next"); await page.selectOption("#scale", "1500");
+  assert.equal(await page.evaluate("document.querySelector('#cases').options.length"), 80); assert.notEqual(await page.textContent("#peak"), vorher); assert.deepEqual(fehler, []);
+  console.log("Brückenprofile: 80 Wege, blättern und Karte in Ordnung"); await browser.close();
 }
 console.log("Rauchtest bestanden");

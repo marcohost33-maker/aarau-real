@@ -60,6 +60,38 @@ Die beiden Reihen unterscheiden sich viel stärker als die Fassungen. Ein Tempog
 - Der Ortswechseltest liess sich abbrechen und kehrte zum Ausgangspunkt zurück. Die Grenze von zehn Minuten im Gerätetest wurde mit simulierten Zeiten geprüft, nicht mit einem echten Lauf.
 - WebKit startete und bewegte sich. Den 2D-Ersatzmodus prüften Chromium und Firefox.
 
-## Auslieferung R8.1
+## Auslieferung R8.2
 
-R8 wurde aus den Dateien dieses Repositorys bytegleich nachgebaut. R8.1 ergänzt nur Sicherheitsrichtlinie, Beschreibung, Symbol und Fassungsnummer. Der Rauchtest öffnet R8.1 ohne Netz in drei Ansichten, geht ein Stück, setzt ein Dachfoto ein, sichert die Zuordnung und lädt sie wieder.
+R8 wurde aus den Dateien dieses Repositorys bytegleich nachgebaut. Die 16 079 seitlichen Wege wurden an R8.1 nochmals gemessen: gleiche Zahlen und gleiche 48 offenen Wege wie im Protokoll. R8.2 ergänzt Sicherheitsrichtlinie, Beschreibung, Symbol, Fassungsnummer und den Zusatz `zusatz.js`. Bewegung, Bildtakt, Bedienung und Web-Ausgabe prüft auch die CI.
+
+**Bewegung.** Ein fester Ablauf aus Gehen, Sprint, Flug, Rundflug, zwei Touren und Regionalflug ergibt in R8 und R8.2 dieselben 135 840 Zahlen, auf das letzte Bit.
+
+**Bildtakt.** Weg der Kamera je Bild bei gleichförmigem Flug, geteilt durch die vergangene Zeit. Die Bildzeiten sind simuliert. Gleichmässig heisst: keine Streuung.
+
+| Bildtakt | Streuung R8 | Stehende Bilder R8 | Streuung R8.2 | Stehende Bilder R8.2 |
+|---|---:|---:|---:|---:|
+| 30 Hz | 41 % | 0 % | 0 % | 0 % |
+| 60 Hz | 82 % | 33 % | 0 % | 0 % |
+| 60 Hz, um 0,3 ms schwankend | 37 % | 7 % | 0 % | 0 % |
+| 90 Hz | 71 % | 33 % | 0 % | 0 % |
+| 120 Hz | 100 % | 50 % | 0 % | 0 % |
+| 144 Hz | 119 % | 58 % | 0 % | 0 % |
+
+- Bei 60 Hz hängt das Ruckeln von R8 am genauen Takt des Bildschirms: Mit 59,94 Hz trat es in 400 Bildern nicht auf.
+- Die Zwischenstellung zeigt die Bewegung höchstens einen Schritt später, also bis zu 16,7 ms. Ziehen im Bild und Ortswechsel wirken sofort. Der Sparmodus zeigt wie bisher ganze Schritte.
+- Ob es auf einem echten Bildschirm sichtbar ruhiger wirkt, wurde nicht geprüft.
+
+**Rückstau.** Mit Softwaregrafik in Chromium wartete beim Zeichnen in einer Messung mit 151 Bildern kein früheres Bild, in einem Gerätetest mit 127 Bildern höchstens eines. Eine Begrenzung auf zwei hätte also nichts bewirkt und wurde nicht eingebaut.
+
+**Web-Ausgabe.** Gelände, Boden, Gebäude, Bäume, Luftbilder und 20 000 Bodenhöhen sind gleich wie in der einzelnen Datei. Ein beschädigter Block wird erkannt, neu geholt und nie gespeichert. Ohne Netz, bei hängendem Server, bei Abbruch mitten in der Seite und bei Fehler 503 startet die gespeicherte Fassung. Bricht ein Update ab, bleibt die alte offline nutzbar. Eine zurückgezogene Seite (404) erscheint nicht aus dem Speicher. Die Seite wird erst abgelegt, wenn alle Blöcke gespeichert sind.
+
+**Prüfung der Prüfungen.** Sieben gezielt eingebaute Programmfehler in Lader, Service Worker und Zusatz wurden von den Tests gefunden, dazu die 25 Fehler der Gegenprobe im Repository. Das Einbauen der sieben Programmfehler läuft nicht in der CI.
+
+| Zeit bis zum Start, 50 Mbit/s, zwei Läufe | Einzelne Datei | Web-Ausgabe |
+|---|---:|---:|
+| Erster Start | 5,6 und 6,3 s | 5,2 und 5,2 s |
+| Zweiter Start | 5,4 und 5,4 s | 1,8 und 1,8 s |
+
+Beim zweiten Start lud der Prüfbrowser die einzelne Datei erneut. Ein Browser mit grösserem Zwischenspeicher kann sie behalten und ist dann schneller. Der JavaScript-Speicher der laufenden App ist praktisch gleich, 58 und 56 MB.
+
+**Bedienung.** Gamepad und Menüwahl wurden mit einem simulierten Gerät geprüft, *Nur Pfeiltasten* mit echten Tastendrücken im Browser. Der Rauchtest öffnet die einzelne Datei ohne Netz in drei Ansichten, geht ein Stück, setzt ein Dachfoto ein, sichert die Zuordnung und lädt sie wieder. Geprüft wurde nur in Chromium.

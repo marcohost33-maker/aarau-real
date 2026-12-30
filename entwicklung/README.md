@@ -5,18 +5,23 @@ Alle Befehle in diesem Ordner ausführen, mit Python 3.12. Für Nachbau und Date
 | Zweck | Befehl |
 |---|---|
 | Gemessene App R8 neu bauen, ohne Netz | `python src/build.py` |
-| Daraus die Auslieferung R8.1 erzeugen | `python src/ausliefern.py` |
+| Daraus die Auslieferung R8.2 erzeugen | `python src/ausliefern.py` |
+| Daraus die Web-Ausgabe erzeugen, Ordner `web/` | `python src/web.py` |
 | Ansicht der Höhenprofile neu bauen | `python src/review.py` |
 | Messprotokolle gegen die gebaute App prüfen | `python src/audit.py` |
 | Stadtachsen und Bodenklassen prüfen | `python src/surface-audit.py` |
 | Regionsdaten prüfen | `python region/checkdata.py` |
 | Lokaler Server, nur auf diesem Gerät | `python src/serve.py` |
 
-`ausliefern.py` nimmt nur eine R8 an, deren Prüfsumme zu den Messprotokollen passt. Es ergänzt Sicherheitsrichtlinie, Beschreibung, Symbol und Fassungsnummer. R8.1 und die Höhenprofile müssen bytegleich mit den Dateien im Hauptordner sein. Das prüft auch die CI.
+`ausliefern.py` nimmt nur eine R8 an, deren Prüfsumme zu den Messprotokollen passt. Es ergänzt den Zusatz `src/zusatz.js` (Zwischenbilder, Gamepad, Nur Pfeiltasten), Sicherheitsrichtlinie, Beschreibung, Symbol und Fassungsnummer. `web.py` zerlegt genau diese Datei in Seite und Datenblöcke und ergänzt `src/web/`. R8.2, `web/` und die Höhenprofile müssen bytegleich mit den Dateien im Hauptordner sein. Das prüft auch die CI.
+
+Der Zusatz greift an fünf Stellen in den Text der gemessenen App ein, jede muss genau einmal vorkommen. Bewegung und Kollision laufen unverändert durch deren `tick()`. Für eine neue gemessene Fassung bleibt der Zusatz gleich, solange diese Stellen bestehen.
 
 ## Browserprüfungen
 
-`python -m pip install -r requirements.txt` und `python -m playwright install chromium firefox`, danach zum Beispiel `python src/qa.py`, `python src/tour-check.py`, `python src/device-test.py`, `python src/photo-test.py` oder `python src/journey-test.py`. Diese Läufe überschreiben die zugehörigen JSON-Protokolle; `audit.py` vergleicht genau diese Werte.
+Die Auslieferung prüfen `tests/rauchtest.mjs`, `tests/zusatztest.mjs` und `tests/webtest.mjs` im Hauptordner mit Node und Playwright. Der Zusatztest braucht vorher `python src/build.py`.
+
+Die gemessene R8 prüfen die Python-Skripte: `python -m pip install -r requirements.txt` und `python -m playwright install chromium firefox`, danach zum Beispiel `python src/qa.py`, `python src/tour-check.py`, `python src/device-test.py`, `python src/photo-test.py` oder `python src/journey-test.py`. Diese Läufe überschreiben die zugehörigen JSON-Protokolle; `audit.py` vergleicht genau diese Werte.
 
 Die Vergleiche mit R7 (`baseline.json`, `profiles7.json`, `sides7.json`, `prof7.json`, `hold7.json`, `validation.json`, `cost*.json`) und mit R3 bis R7 (`history.json`) sind als Messprotokolle enthalten. Die älteren Fassungen selbst gehören nicht zu diesem Ordner. `history.py`, `validation.py` und die R7-Seite der Vergleiche lassen sich hier also nicht wiederholen.
 

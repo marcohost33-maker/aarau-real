@@ -1,0 +1,16 @@
+{
+ "name": "Aarau Real",
+ "short_name": "Aarau Real",
+ "description": "Aarau und seine Nachbargemeinden in 3D, zu Fuss oder im Flug. Geodaten © swisstopo.",
+ "lang": "de-CH",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#14272e",
+ "theme_color": "#152727",
+ "icons": [
+  {"src": "symbol-192.png", "sizes": "192x192", "type": "image/png"},
+  {"src": "symbol-512.png", "sizes": "512x512", "type": "image/png"},
+  {"src": "symbol-maske-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+ ]
+}

@@ -1,5 +1,15 @@
 # Änderungen
 
+## R8.2 · 30. Dezember 2026
+
+Modell, Bewegung und Kollision sind gleich wie in R8.
+
+- **Gleichmässiges Bild:** Die App rechnet 60 Schritte je Sekunde. Je nach Bildschirm zeigte ein Bild bisher keinen, einen oder zwei davon. Bei 120 Hz stand jedes zweite Bild still, bei 60 Hz bis zu jedes dritte. Neu zeigt jedes Bild die passende Zwischenstellung.
+- **Web-Ausgabe** unter `web/`: Der erste Start lädt 20 statt 27,7 MB und zeigt den Fortschritt. Jeder Datenblock wird geprüft. Danach startet die App auch ohne Netz und lässt sich installieren. Die Adresse bleibt bei neuen Fassungen gleich. Die einzelne Datei gibt es weiterhin.
+- **Gamepad** und **Nur Pfeiltasten** als neue Bedienarten.
+- **Gerätetest** zählt neu, wie viele Bilder bei der Grafik warten.
+- Die Ansicht der Brückenprofile hat jetzt eine Sicherheitsrichtlinie.
+
 ## R8.1 · 30. Dezember 2026
 
 Modell, Steuerung und Darstellung sind gleich wie in R8. Dazu kommen wie bei R7.1 Sicherheitsrichtlinie, Beschreibung und Symbol.

@@ -26,6 +26,14 @@ def ersetze(datei, alt, neu):
     return tu
 
 
+def loesche(datei):
+    def tu(k):
+        (k / datei).unlink()
+        return datei
+    return tu
+
+
+BLOCK = "web/daten/" + sorted(p.name for p in (ROOT / "web/daten").iterdir())[0]
 FAELLE = [
     ("veränderte Datei", an("CHANGELOG.md", "x"), False, "SHA256SUMS"),
     ("fremde Datei", an("zusatz.txt", "x"), False, "SHA256SUMS"),
@@ -40,9 +48,18 @@ FAELLE = [
     ("Lizenz erfasst fremde Daten", ersetze("LICENSE.md", "nicht** für fremde Bestandteile", "auch** für alles"), True, "Ausnahme"),
     ("CSP öffnet das Netz", ersetze(pruefen.APP, "connect-src 'none'", "connect-src data:"), True, "CSP lässt Netz zu"),
     ("CSP erlaubt fremde Skripte", ersetze(pruefen.APP, "object-src 'none'", "object-src 'unsafe-inline'"), True, "unsichere Ausnahme"),
+    ("CSP erlaubt fremde Bilder", ersetze(pruefen.APP, "img-src data:", "img-src example.com data:"), True, "unsichere Ausnahme"),
+    ("CSP ohne base-uri", ersetze("index.html", "base-uri 'none'; ", ""), True, "unsichere Ausnahme"),
     ("Stil nach dem Bau geändert", ersetze("index.html", "margin:auto", "margin:0"), True, "CSP-Prüfsumme für style"),
-    ("falsche Fassung", ersetze("index.html", "R8.1", "R8"), True, "Fassung R8.1"),
+    ("falsche Fassung", ersetze("index.html", pruefen.FASSUNG, "R8"), True, "Fassung " + pruefen.FASSUNG),
     ("toter Verweis", an("README.md", "\n[x](docs/fehlt.md)"), True, "Ziel fehlt"),
+    ("Datenblock verändert", an(BLOCK, "x"), True, "Datenblock"),
+    ("Datenblock fehlt", loesche(BLOCK), True, "Liste der Datenblöcke"),
+    ("Web-Ausgabe öffnet das Netz", ersetze(pruefen.WEB, "connect-src 'self'", "connect-src 'self' data:"), True, "CSP lässt Netz zu"),
+    ("Service Worker kennt fremde Adresse", an("web/sw.js", "fetch('https:" + "//example.com')"), True, "fremde Adresse"),
+    ("Lader speichert anderswo", an("entwicklung/src/web/lader.js", "local" + "Storage.x=1"), True, "fremde Adresse oder Speicher"),
+    ("Quellenangabe fehlt in der Web-Ausgabe", ersetze(pruefen.WEB, "© swisstopo", "©"), True, "swisstopo in der Web-Ausgabe"),
+    ("Brückenprofile ohne Richtlinie", ersetze(pruefen.PROFILE, "Content-Security-Policy", "X"), True, "CSP fehlt"),
 ]
 schlecht = [f"Original: {f}" for f in pruefen.pruefe(ROOT)]
 with tempfile.TemporaryDirectory() as d:
@@ -54,12 +71,12 @@ with tempfile.TemporaryDirectory() as d:
             (kopie / "SHA256SUMS.txt").write_text(pruefen.summen(kopie), encoding="utf-8", newline="\n")
         funde = pruefen.pruefe(kopie)
         # Wer die App ändert, verletzt zu Recht auch ihre CSP-Prüfsumme.
-        gut = any(erwartet in f for f in funde) and all(erwartet in f or f.startswith(pruefen.APP + ": CSP-Prüf") for f in funde)
+        gut = any(erwartet in f for f in funde) and all(erwartet in f or f.startswith((pruefen.APP + ": CSP-Prüf", pruefen.WEB + ": CSP-Prüf")) for f in funde)
         print("gefunden   " if gut else "ÜBERSEHEN  ", name, "" if gut else funde)
         if not gut:
             schlecht.append(name)
         for n in (datei, "SHA256SUMS.txt"):
-            (kopie / n).unlink()
+            (kopie / n).unlink(missing_ok=True)
             if (ROOT / n).exists():
                 shutil.copyfile(ROOT / n, kopie / n)
     schlecht += [f"nicht zurückgesetzt: {f}" for f in pruefen.pruefe(kopie)]

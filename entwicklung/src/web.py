@@ -1,0 +1,70 @@
+"""Macht aus der Auslieferung R8.2 die Web-Ausgabe: kleine Seite, Datenblöcke einzeln, Service Worker, Manifest.
+
+Die Blöcke sind bytegleich mit den Dateien in diesem Ordner. Der Name enthält den Anfang ihres SHA-256.
+"""
+import base64
+import hashlib
+import json
+import re
+import shutil
+from pathlib import Path
+
+from richtlinie import richtlinie
+
+QUELLE = Path(__file__).parent / 'web'
+ZIEL = Path('web')
+SKRIPT = {'bankdata': 'shore.gz', 'groves': 'canopy.gz', 'rways': 'roads.gz', 'dtms': 'relief.gz', 'coverr': 'land.gz', 'buildings': 'region.gz'}
+KONSTANTE = {'COVER': ('surface', 'surface.gz', ''), 'DATA': ('city', 'city.gz', ''),
+             'PHOTO': ('ortho', 'ortho.webp', 'data:image/webp;base64,'), 'FAR': ('region', 'region.webp', 'data:image/webp;base64,')}
+s = Path('Aarau_Real_R8_2.html').read_text(encoding='utf-8')
+bloecke = []
+
+
+def ersetze(alt, neu):
+    global s
+    assert s.count(alt) == 1, (alt[:60], s.count(alt))
+    s = s.replace(alt, neu)
+
+
+def block(name, datei, eingebettet):
+    b = Path(datei).read_bytes()
+    assert base64.b64decode(eingebettet, validate=True) == b, datei + ' ist nicht der Block der App'
+    h = hashlib.sha256(b).hexdigest()
+    ziel = '%s-%s.bin' % (datei.split('.')[0] + ('-bild' if datei.endswith('webp') else ''), h[:12])
+    (ZIEL / 'daten' / ziel).write_bytes(b)
+    bloecke.append([name, ziel, len(b), h])
+
+
+if ZIEL.exists():
+    shutil.rmtree(ZIEL)
+(ZIEL / 'daten').mkdir(parents=True)
+for i, datei in SKRIPT.items():
+    a = '<script type="application/octet-stream" id="%s">' % i
+    m = re.search(re.escape(a) + '([A-Za-z0-9+/=]+)</script>', s)
+    block(i, datei, m.group(1))
+    ersetze(m.group(0), '')
+m = re.search('const COVER="([^"]+)",DATA="([^"]+)",PHOTO="([^"]+)",FAR="([^"]+)";', s)
+for (name, datei, vorsatz), wert in zip(KONSTANTE.values(), m.groups()):
+    assert wert.startswith(vorsatz)
+    block(name, datei, wert[len(vorsatz):])
+ersetze(m.group(0), "const COVER='surface',DATA='city';let PHOTO,FAR;")
+ersetze('\nstartApp()\n;', '\n;')
+ersetze('Aarau und Umgebung werden geladen …</small>', 'Kartendaten werden geladen …</small><progress id="ladung" value="0" aria-label="Kartendaten"></progress>'
+        '<button id="nochmals" hidden>Nochmals versuchen</button>')
+ersetze('</section>\n<p>Die optionale Hanggrenze', '</section>\n<section id="offline"><b>Offline auf diesem Gerät</b><small id="offlineInfo">Wird vorbereitet …</small>'
+        '<button id="offlineWeg" hidden>Gespeichertes entfernen</button></section>\n<p>Die optionale Hanggrenze')
+ersetze('</style></head>', '#ladung{display:block;width:min(70vw,260px);height:8px;margin:14px auto 0;accent-color:#9fefcf}#nochmals{margin:14px auto 0;background:#235f5b}'
+        '#offline{background:#1d383e;padding:12px;border-radius:12px;margin-top:12px}#offline small{display:block;margin:6px 0 0;line-height:1.5}'
+        '#offline button{background:#34525a;font-size:13px;margin-top:10px}</style></head>')
+ersetze('<link rel="icon"', '<link rel="manifest" href="manifest.webmanifest">\n<link rel="apple-touch-icon" href="symbol-180.png">\n<link rel="icon"')
+ersetze('zu Fuss oder im Flug. Läuft offline.', 'zu Fuss oder im Flug. Nach dem ersten Start auch offline.')
+lader = (QUELLE / 'lader.js').read_text(encoding='utf-8').replace('/*BLOECKE*/', json.dumps(bloecke, separators=(',', ':')))
+ersetze('</script></body></html>', '</script><script>' + lader + '</script></body></html>')
+s = re.sub(r'(http-equiv="Content-Security-Policy" content=")[^"]*', lambda m: m.group(1), s, count=1)
+ersetze('/*KENNUNG*/', hashlib.sha256(s.encode('utf-8')).hexdigest())
+ersetze('http-equiv="Content-Security-Policy" content="', 'http-equiv="Content-Security-Policy" content="' + richtlinie(s, web=True))
+(ZIEL / 'index.html').write_text(s, encoding='utf-8', newline='\n')
+for p in sorted(QUELLE.iterdir()):
+    if p.name != 'lader.js':
+        shutil.copyfile(p, ZIEL / p.name)
+print(len(bloecke), 'Blöcke', sum(b[2] for b in bloecke), 'Bytes, Seite', (ZIEL / 'index.html').stat().st_size)

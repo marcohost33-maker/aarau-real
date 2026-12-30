@@ -1,12 +1,13 @@
-"""Macht aus der gemessenen R8 die Auslieferung R8.1: Sicherheitsrichtlinie, Beschreibung, Symbol, Fassungsnummer.
+"""Macht aus der gemessenen R8 die Auslieferung R8.2: Zusatz (zusatz.js), Sicherheitsrichtlinie, Beschreibung, Symbol, Fassungsnummer.
 
-Modell, Steuerung und Darstellung bleiben gleich. Jede Ersetzung muss genau einmal greifen.
+Modell, Bewegung und Kollision bleiben gleich. Jede Ersetzung muss genau einmal greifen.
 """
 import base64
 import hashlib
 import json
-import re
 from pathlib import Path
+
+from richtlinie import richtlinie
 
 s = Path('Aarau_Real_R8.html').read_text(encoding='utf-8')
 gemessen = json.loads(Path('tests.json').read_text(encoding='utf-8'))['html']
@@ -19,20 +20,23 @@ def ersetze(alt, neu):
     s = s.replace(alt, neu)
 
 
-def summen(tag, text):
-    """SHA-256 aller ausgeführten Blöcke. Eingebettete Daten (type=application/octet-stream) laufen nicht."""
-    b = re.findall(r'<%s>(.*?)</%s>' % (tag, tag), text, re.S)
-    assert b
-    return ' '.join("'sha256-%s'" % base64.b64encode(hashlib.sha256(x.encode('utf-8')).digest()).decode() for x in b)
-
-
-ersetze('© swisstopo · Aarau Real R8<', '© swisstopo · Aarau Real R8.1<')
+ersetze('© swisstopo · Aarau Real R8<', '© swisstopo · Aarau Real R8.2<')
+# Die Tasten müssen vor den Zuhörern der Tour übersetzt sein, darum steht dieser Zuhörer am Anfang.
+ersetze('<script>const COVER=', '<script>for(const art of ["keydown","keyup"])window.addEventListener(art,e=>uebersetze(e),true);\nconst COVER=')
+ersetze("camera.position.set(P.x,P.y+bob,P.z);camera.rotation.set(P.pitch,-P.yaw,0,'YXZ');", 'stelleKamera(eco);')
+ersetze('<label>Hanggrenze beim Gehen · 45°<input type="checkbox" id="slope"></label>\n',
+        '<label>Hanggrenze beim Gehen · 45°<input type="checkbox" id="slope"></label>\n'
+        '<label>Tastatur<select id="tasten"><option value="alle">Buchstaben und Pfeile</option><option value="pfeile">Nur Pfeiltasten</option></select></label>\n')
+ersetze('L Licht · R Start · Esc schliessen</p>\n',
+        'L Licht · R Start · Esc schliessen</p>\n'
+        '<p><b>Nur Pfeiltasten:</b> ↑ ↓ gehen · ← → drehen · Bild ↑ ↓ Höhe · Umschalt schneller. Buchstaben sind dann ohne Wirkung.</p>\n'
+        '<p><b>Gamepad:</b> links bewegen, rechts umsehen · A zu Fuss oder Flug · B zurück · X Licht · Y Orte · RB schneller · LT RT Höhe · Start Einstellungen · Steuerkreuz und A im Menü. In einer Tour: A Pause, B Ende.</p>\n')
+zusatz = (Path(__file__).parent / 'zusatz.js').read_text(encoding='utf-8')
+ersetze('\n</script></body></html>', '\n</script><script>' + zusatz + '</script></body></html>')
 symbol = ("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='#152727'/>"
           "<path d='M8 46q12-9 24 0t24 0v8H8z' fill='#3aa6a6'/><path d='M14 42V28l9-8 9 8v14zM34 42V24l8-12 8 12v18z' fill='#f3e4c8'/>"
           "<path d='M12 29l11-10 11 10M33 25l9-14 9 14' fill='none' stroke='#c8553d' stroke-width='4'/></svg>")
-csp = ("default-src 'none'; connect-src 'none'; script-src %s; style-src %s; img-src data: blob:; object-src 'none'; "
-       "frame-src 'none'; base-uri 'none'; form-action 'none'") % (summen('script', s), summen('style', s))
 ersetze('<head><meta charset="utf-8">', '<head><meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="%s">\n'
         '<meta name="description" content="Aarau und seine Nachbargemeinden in 3D, zu Fuss oder im Flug. Läuft offline. Geodaten © swisstopo.">\n'
-        '<link rel="icon" href="data:image/svg+xml;base64,%s">' % (csp, base64.b64encode(symbol.encode()).decode()))
-Path('Aarau_Real_R8_1.html').write_text(s, encoding='utf-8', newline='\n')
+        '<link rel="icon" href="data:image/svg+xml;base64,%s">' % (richtlinie(s), base64.b64encode(symbol.encode()).decode()))
+Path('Aarau_Real_R8_2.html').write_text(s, encoding='utf-8', newline='\n')
