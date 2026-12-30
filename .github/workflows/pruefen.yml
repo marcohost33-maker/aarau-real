@@ -29,9 +29,9 @@ jobs:
           python3 -B src/ausliefern.py
           python3 -B src/web.py
           python3 -B src/review.py
-          cmp Aarau_Real_R8_2.html ../Aarau_Real_R8_2.html
+          cmp Aarau_Real_R10_1.html ../Aarau_Real_R10_1.html
           diff -r web ../web
-          cmp Aarau_Real_R8_Brueckenprofile.html ../Aarau_Real_R8_Brueckenprofile.html
+          cmp Aarau_Real_R10_Brueckenprofile.html ../Aarau_Real_R10_Brueckenprofile.html
       - name: Messprotokolle und Geodaten
         working-directory: entwicklung
         run: |
@@ -56,7 +56,7 @@ jobs:
           npx playwright install --with-deps chromium
       - name: App ohne Netz öffnen
         run: node tests/rauchtest.mjs
-      - name: Zusatz gegen die gemessene R8
+      - name: Zusatz gegen die gemessene R10
         run: |
           (cd entwicklung && python3 -B src/build.py)
           node tests/zusatztest.mjs

@@ -15,7 +15,7 @@ function endJourney(ok=false){
  sync();last=0;acc=0;samples.length=0;
  if(ok&&s.rows.length===10){
   const values=s.rows.map(r=>r.nextFrameMs).sort((a,b)=>a-b);
-  journey={version:'R8',method:'next animation callback',median:(values[4]+values[5])/2,max:values[9],mode:s.mode,rows:s.rows}
+  journey={version:'R10',method:'next animation callback',median:(values[4]+values[5])/2,max:values[9],mode:s.mode,rows:s.rows}
  }
  $('settings').focus();modal('prefs');
  $('startJourney').scrollIntoView({block:'nearest'});
@@ -52,7 +52,7 @@ $('travelling').oncancel=e=>{e.preventDefault();endJourney()};
 $('stopJourney').onclick=()=>endJourney();
 $('getJourney').onclick=()=>{
  if(!journey)return;
- const a=document.createElement('a');a.download='Aarau_Real_R8_Ortswechsel.json';
+ const a=document.createElement('a');a.download='Aarau_Real_R10_Ortswechsel.json';
  a.href=URL.createObjectURL(new Blob([JSON.stringify(journey,null,2)],{type:'application/json'}));
  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 };

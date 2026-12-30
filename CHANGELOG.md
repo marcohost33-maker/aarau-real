@@ -1,5 +1,26 @@
 # Änderungen
 
+## R10.1 · 30. Dezember 2026
+
+Modell und Bewegung sind gleich wie in R10. Bedienung und Web-Ausgabe von R8.2 sind übernommen.
+
+- **Bekannter Link:** Die Startseite führt neu direkt in die App. Mit `#info` am Ende bleiben Beschreibung und Download sichtbar.
+- **Update ohne neuen Download:** Von R8.2 auf R10.1 ändert sich nur die Seite, die 20 MB Kartendaten bleiben gleich.
+- **Schliessen bleibt sichtbar**, auch wenn man in den Einstellungen oder bei den Orten nach unten scrollt.
+- **Vom Startbildschirm aus** bittet die App den Browser, die Kartendaten auf Dauer zu behalten.
+
+## R10 · 30. Dezember 2026
+
+Interne Fassung. Auf ihr beruhen alle Messwerte in [docs/PRUEFUNG.md](docs/PRUEFUNG.md). R9 wurde nicht veröffentlicht, seine Änderungen sind enthalten.
+
+- **Brücken und Zufahrten:** Alle 16 079 seitlichen Wege liegen innerhalb der Prüfschwelle von 7 cm. In R8 waren 48 offen, in R9 noch sechs.
+- **Freies Gehen:** 31 960 von 31 990 zusätzlichen Wegen bestehen Höhenprobe, Gehen und Sprint. Kein vorher bestandener Weg fiel zurück.
+- **Schnellere Steuerung an Brücken:** im Prüfstand 1,58 statt 2,78 µs je Schritt beim Gehen und 2,90 statt 6,38 µs im Sprint gegenüber R9.
+- **Ruhige Kamera beim Gehen** als Einstellung. Die Voreinstellung folgt dem Gerät.
+- **Hanggrenze 45°:** In Brückennähe hält die Figur bei einer Sperre an, statt seitlich auszuweichen. Die Option bleibt ein Versuch und ist ausgeschaltet.
+- **Eigenes Dachfoto:** Bildmasse werden vor dem Öffnen geprüft. Die gesicherte Zuordnung enthält weniger Angaben, Dateien aus R8 bleiben lesbar.
+- **Fotos und Messungen entfernen** als Knopf in den Einstellungen.
+
 ## R8.2 · 30. Dezember 2026
 
 Modell, Bewegung und Kollision sind gleich wie in R8.

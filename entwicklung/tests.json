@@ -1,5 +1,5 @@
 {
-  "html": "c8651b6e0a526a5d9e6e097762c54595e33199687ef7eb6e6524a40ed92be24a",
+  "html": "79225da2b76b5c0e463f62c04e68ba1c2a4605bec559a4ddea575432d9de9398",
   "loopback": {
     "objects": 1759,
     "roofTriangles": 44288,
@@ -8,8 +8,8 @@
     "trees": 2012,
     "bytes": 4559392,
     "maskPixels": 1654967,
-    "version": "R8",
-    "sha256": "c8651b6e0a526a5d9e6e097762c54595e33199687ef7eb6e6524a40ed92be24a",
+    "version": "R10",
+    "sha256": "79225da2b76b5c0e463f62c04e68ba1c2a4605bec559a4ddea575432d9de9398",
     "crs": "EPSG:2056",
     "bounds": [
       2638920,
@@ -49,7 +49,7 @@
   },
   "cpu": {
     "browser": "143.0.7499.0",
-    "bootToReadySeconds": 2.129,
+    "bootToReadySeconds": 5.677,
     "controls": [
       [
         320,
@@ -171,7 +171,7 @@
   },
   "webgl": {
     "browser": "143.0.7499.0",
-    "bootToReadySeconds": 9.041,
+    "bootToReadySeconds": 16.393,
     "controls": [
       [
         320,
@@ -428,7 +428,7 @@
           255
         ],
         0,
-        2722.79
+        8863.53
       ],
       [
         "Rathausgasse",
@@ -441,7 +441,7 @@
           255
         ],
         0,
-        915.95
+        2930.83
       ],
       [
         "Kettenbrücke",
@@ -454,7 +454,7 @@
           255
         ],
         0,
-        574.65
+        2145.78
       ],
       [
         "Bahnhofplatz",
@@ -467,7 +467,7 @@
           255
         ],
         0,
-        373.8
+        1245.59
       ],
       [
         "Stadtkirche",
@@ -480,7 +480,7 @@
           255
         ],
         0,
-        332.41
+        1497.97
       ],
       [
         "Aareblick",
@@ -493,7 +493,7 @@
           255
         ],
         0,
-        548.55
+        2496.61
       ],
       [
         "Oberturm",
@@ -506,7 +506,7 @@
           255
         ],
         0,
-        801.27
+        2973.21
       ],
       [
         "Zurlindensteg",
@@ -519,7 +519,7 @@
           255
         ],
         0,
-        255.92
+        712.37
       ]
     ],
     "idleEco": [
@@ -905,7 +905,7 @@
             4744.2
           ],
           "street": "Dorfstrasse",
-          "walked": 16.80000000007734,
+          "walked": 16.799999999811437,
           "foot": [
             0,
             174,

@@ -1,12 +1,12 @@
-// Prüft den Zusatz der Auslieferung: Bewegung bitgleich mit der gemessenen R8, gleichmässiges Bild, Gamepad, nur Pfeiltasten.
-// Braucht entwicklung/Aarau_Real_R8.html aus src/build.py. Gezeichnet wird nur auf Abruf, die Bildzeiten sind simuliert.
+// Prüft den Zusatz der Auslieferung: Bewegung bitgleich mit der gemessenen R10, gleichmässiges Bild, Gamepad, nur Pfeiltasten.
+// Braucht entwicklung/Aarau_Real_R10.html aus src/build.py. Gezeichnet wird nur auf Abruf, die Bildzeiten sind simuliert.
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 import path from "node:path";
 import assert from "node:assert/strict";
 const root = path.resolve(import.meta.dirname, "..");
 const { chromium } = createRequire(process.env.AARAU_MODULE || path.join(root, "tests/package.json"))("playwright");
-const NEU = process.env.AARAU_DATEI || path.join(root, "Aarau_Real_R8_2.html"), R8 = path.join(root, "entwicklung/Aarau_Real_R8.html");
+const NEU = process.env.AARAU_DATEI || path.join(root, "Aarau_Real_R10_1.html"), R10 = path.join(root, "entwicklung/Aarau_Real_R10.html");
 async function oeffne(datei, vorab = "") {
   const browser = await chromium.launch({ args: ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"] });
   const page = await (await browser.newContext({ viewport: { width: 480, height: 320 }, offline: true })).newPage(), fehler = [];
@@ -42,27 +42,27 @@ const takt = () => {
     return { name, tempo: m, streuung: 100 * Math.sqrt(v.reduce((x, y) => x + (y - m) ** 2, 0) / v.length) / m, still: 100 * v.filter(x => x < .05 * m).length / v.length };
   });
 };
-const [alt, neu] = await Promise.all([oeffne(R8), oeffne(NEU)]);
-// Safari 27.2 konnte die Fassadentextur nicht zurücklesen. Die gemessene R8 verliert dabei die 3D-Ansicht, die Auslieferung nicht.
-for (const [datei, dreiD] of [[R8, false], [NEU, true]]) {
+const [alt, neu] = await Promise.all([oeffne(R10), oeffne(NEU)]);
+// Safari 27.2 konnte die Fassadentextur nicht zurücklesen. Die gemessene R10 verliert dabei die 3D-Ansicht, die Auslieferung nicht.
+for (const [datei, dreiD] of [[R10, false], [NEU, true]]) {
   const x = await oeffne(datei, "CanvasRenderingContext2D.prototype.getImageData=()=>{throw new DOMException('The object is in an invalid state.','InvalidStateError')}");
   try { assert.equal(await x.page.evaluate("!flat&&!noGL"), dreiD, "3D ohne lesbare Leinwand: " + path.basename(datei)); } finally { await x.browser.close(); }
 }
 console.log("3D bleibt, wenn eine Leinwand nicht lesbar ist");
 try {
   const [a, b] = await Promise.all([alt.page.evaluate(spur), neu.page.evaluate(spur)]);
-  assert.ok(a.endlich && a.n > 100000); assert.deepEqual(b, a, "Bewegung weicht von R8 ab");
-  console.log(`Bewegung: ${a.n} Werte bitgleich mit R8`);
+  assert.ok(a.endlich && a.n > 100000); assert.deepEqual(b, a, "Bewegung weicht von R10 ab");
+  console.log(`Bewegung: ${a.n} Werte bitgleich mit R10`);
 
   const [vor, nach] = await Promise.all([alt.page.evaluate(takt), neu.page.evaluate(takt)]);
   for (const [i, t] of nach.entries()) {
     assert.ok(t.streuung < 1 && Math.abs(t.tempo - 24) < .1, `${t.name}: ${t.streuung} % Streuung, ${t.tempo} m/s`);
-    console.log(`Bildtakt ${t.name}: Streuung ${vor[i].streuung.toFixed(0)} % in R8, ${t.streuung.toFixed(2)} % jetzt; stehende Bilder ${vor[i].still.toFixed(0)} % und ${t.still.toFixed(0)} %`);
+    console.log(`Bildtakt ${t.name}: Streuung ${vor[i].streuung.toFixed(0)} % in R10, ${t.streuung.toFixed(2)} % jetzt; stehende Bilder ${vor[i].still.toFixed(0)} % und ${t.still.toFixed(0)} %`);
   }
-  // Gegenprobe: Dieselbe Messung muss das Ruckeln der R8 finden.
-  assert.ok(vor.find(t => t.name === "120 Hz").streuung > 80 && vor.find(t => t.name === "60 Hz ±0,3 ms").streuung > 20, "Messung findet das Ruckeln der R8 nicht");
+  // Gegenprobe: Dieselbe Messung muss das Ruckeln der R10 finden.
+  assert.ok(vor.find(t => t.name === "120 Hz").streuung > 80 && vor.find(t => t.name === "60 Hz ±0,3 ms").streuung > 20, "Messung findet das Ruckeln der R10 nicht");
 
-  // Nach jedem Bildaufruf muss ein Bild stehen. Hier zeichnet die App wirklich. R8 zeigte beim Qualitätswechsel und nach dem Drehen bei offenem Dialog eine leere Fläche.
+  // Nach jedem Bildaufruf muss ein Bild stehen. Hier zeichnet die App wirklich. R10 zeigte beim Qualitätswechsel und nach dem Drehen bei offenem Dialog eine leere Fläche.
   const flaeche = () => {
     const g = renderer.getContext(), stumm = renderer.render, farben = c => {
       let a; if (c) a = c.getImageData(0, 0, sw, sh).data; else { const w = g.drawingBufferWidth, h = g.drawingBufferHeight; a = new Uint8Array(w * h * 4); g.readPixels(0, 0, w, h, g.RGBA, g.UNSIGNED_BYTE, a); }
@@ -73,7 +73,7 @@ try {
     $("mode").value = "cpu"; $("mode").onchange(); bild(17); aus.karte = farben(karte); modal(); $("mode").value = "auto"; $("mode").onchange(); bild(17); renderer.render = stumm; return aus;
   };
   const [leer, voll] = await Promise.all([alt.page.evaluate(flaeche), neu.page.evaluate(flaeche)]);
-  assert.ok(leer.wechsel && [leer.qualitaet, leer.gedreht, leer.sparmodus, leer.karte].every(n => n === 1), "Messung findet die leeren Bilder der R8 nicht: " + JSON.stringify(leer));
+  assert.ok(leer.wechsel && [leer.qualitaet, leer.gedreht, leer.sparmodus, leer.karte].every(n => n === 1), "Messung findet die leeren Bilder der R10 nicht: " + JSON.stringify(leer));
   assert.ok(voll.wechsel && [voll.qualitaet, voll.gedreht, voll.sparmodus, voll.karte].every(n => n > 60), "Leeres Bild: " + JSON.stringify(voll));
   console.log(`Kein leeres Bild: beim Qualitätswechsel ${voll.qualitaet} Farben statt ${leer.qualitaet}, hinter dem offenen Dialog ${voll.gedreht} statt ${leer.gedreht}`);
 
@@ -95,7 +95,12 @@ try {
   assert.ok(sprung.wirbel < .05 && sprung.eco < 1e-9 && sprung.ruhe === 0, "Drehung oder Sparmodus: " + JSON.stringify(sprung));
   // «Bewegung reduzieren» im System: Die Kamera wippt beim Gehen nicht, der Weg bleibt derselbe. Übrig bleibt höchstens das Gelände eines Schritts.
   const wippen = () => { visit(1); if (P.fly) land(); dist = acc = last = 0; keys.add("KeyW"); let m = 0, stufe = 0; for (let i = 0; i < 60; i++) { const y = P.y; naechstesBild(uhr += 1000 / 60); m = max(m, abs(camera.position.y - P.y)); stufe = max(stufe, abs(P.y - y)); } keys.clear(); return { m, stufe, x: P.x, z: P.z }; };
-  const mit = await p.evaluate(wippen); await p.emulateMedia({ reducedMotion: "reduce" }); const ohne = await p.evaluate(wippen); await p.emulateMedia({ reducedMotion: "no-preference" });
+  const mit = await p.evaluate(wippen); await p.emulateMedia({ reducedMotion: "reduce" });
+  // Die App erfährt den Wechsel über ein Ereignis, das der Browser erst mit dem nächsten Bild schickt.
+  for (let i = 0; !await p.evaluate("calm"); i++) { assert.ok(i < 100, "Vorgabe des Systems kommt nicht an"); await p.waitForTimeout(100); }
+  const ohne = await p.evaluate(wippen);
+  // Die eigene Wahl in den Einstellungen geht der Vorgabe des Systems vor.
+  await p.evaluate("$('calm').checked=false;$('calm').onchange()"); const gewollt = await p.evaluate(wippen); assert.ok(gewollt.m > .015, "Eigene Wahl wirkt nicht: " + gewollt.m); await p.emulateMedia({ reducedMotion: "no-preference" });
   assert.ok(mit.m > .015 && ohne.stufe < .003 && ohne.m <= ohne.stufe + 1e-9, "Wippen: " + JSON.stringify({ mit, ohne })); assert.deepEqual([ohne.x, ohne.z], [mit.x, mit.z]);
   console.log("Zwischenbilder: Ortswechsel und Ziehen sofort, Drehung stetig, Sparmodus ruht, kein Wippen bei reduzierter Bewegung");
 
@@ -182,7 +187,7 @@ try {
     gl.clientWaitSync = () => gl.TIMEOUT_EXPIRED; startTiming(); for (let i = 0; i < 5; i++) naechstesBild(uhr += 17); const voll = captureStats(); gl.clientWaitSync = echt;
     startTiming(); for (let i = 0; i < 3; i++) naechstesBild(uhr += 17); capture.live = false; return { voll: voll.maxFramesPending, version: voll.version, delivery: voll.delivery, fehler: gl.getError() };
   });
-  assert.deepEqual(stau, { voll: 4, version: "R8", delivery: "R8.2", fehler: 0 }); console.log("Gerätetest zählt wartende Bilder");
+  assert.deepEqual(stau, { voll: 4, version: "R10", delivery: "R10.1", fehler: 0 }); console.log("Gerätetest zählt wartende Bilder");
   assert.deepEqual(alt.fehler, []); assert.deepEqual(neu.fehler, []);
 } finally { await alt.browser.close(); await neu.browser.close(); }
 console.log("Zusatztest bestanden");

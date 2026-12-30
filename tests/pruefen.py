@@ -6,10 +6,10 @@ import re
 import sys
 from pathlib import Path
 
-APP = "Aarau_Real_R8_2.html"
+APP = "Aarau_Real_R10_1.html"
 WEB = "web/index.html"
-PROFILE = "Aarau_Real_R8_Brueckenprofile.html"
-FASSUNG = "R8.2"
+PROFILE = "Aarau_Real_R10_Brueckenprofile.html"
+FASSUNG = "R10.1"
 GROESSE = 50 * 1024 * 1024
 INTERNA = re.compile(rb"drive\.google|docs\.google|[A-Za-z]:\\+Users\\|/home/[a-z]|/Users/[a-z]|"
                      rb"gh[pousr]_[A-Za-z0-9]{30}|github_pat_|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY|"
@@ -53,6 +53,9 @@ def richtlinie(html, web=False):
                 for x in re.findall(rf"<{tag}>(.*?)</{tag}>", html, re.S)}
         if soll != set(regeln.get(tag + "-src", [])):
             fehler.append(f"CSP-Prüfsumme für {tag} passt nicht")
+    # Stilangaben direkt am Element sperrt die Richtlinie. Der Nachbau aus einer neuen Lieferung brachte sie schon einmal zurück.
+    if re.search(r"<[a-z][^<>]*\sstyle\s*=", re.sub(r"<script.*?</script>", "", html, flags=re.S), re.I):
+        fehler.append("Stil direkt am Element, die CSP sperrt ihn")
     return fehler
 
 

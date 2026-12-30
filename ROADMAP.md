@@ -3,7 +3,7 @@
 Die Reihenfolge zeigt die Priorität. Termine sind keine genannt.
 
 1. **Echte Geräte:** dieselbe Tour auf iPhone, Android und Laptop mit den eingebauten Messungen für Bildabstände, wartende Bilder und Ortswechsel prüfen. Dazu ein echtes Gamepad.
-2. **Brücken:** die 48 offenen seitlichen Wege klären, zuerst die 38 an den Achsen 329 und 362. Danach die Unterschiede zwischen Gehen und Sprint an den Achsen 66, 237 und 310.
+2. **Brücken:** die 30 offenen Wege aus `entwicklung/Abweichungen.csv` nach Ursache ordnen, zuerst die 23, bei denen alle drei Prüfungen scheitern. Danach bei der Hanggrenze 45° den Unterschied zwischen Gehen und Sprint an Achse 200.
 3. **Rückstau bei langsamer Grafik:** höchstens zwei Bilder auf einmal an die Grafik geben. Im Prüfstand wartete höchstens eines, der Nutzen ist also nicht belegt. Zuerst den Gerätetest auf echten Handys auswerten.
 4. **Frei belegbare Tasten:** Sinnvoll erst, wenn die Wahl über das Neuladen hinaus erhalten bleibt.
 5. **Dachhimmel:** Originalmotive erst übernehmen, wenn Aufnahme, Ort und Rechte geklärt sind.

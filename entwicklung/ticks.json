@@ -1,0 +1,314 @@
+[
+  {
+    "version": 9,
+    "hash": "130fef26d5c2b8e8f131f100ea71b49fee32f675ffd3c13d424a83c1871a9849",
+    "rows": [
+      {
+        "fast": false,
+        "count": 11616,
+        "bad": 0,
+        "ms": 36.19999999925494
+      },
+      {
+        "fast": true,
+        "count": 11616,
+        "bad": 0,
+        "ms": 82.40000000037253
+      },
+      {
+        "fast": false,
+        "count": 11616,
+        "bad": 0,
+        "ms": 31
+      },
+      {
+        "fast": true,
+        "count": 11616,
+        "bad": 0,
+        "ms": 67.90000000037253
+      },
+      {
+        "fast": false,
+        "count": 11616,
+        "bad": 0,
+        "ms": 31.699999999254942
+      },
+      {
+        "fast": true,
+        "count": 11616,
+        "bad": 0,
+        "ms": 63.5
+      },
+      {
+        "fast": false,
+        "count": 11616,
+        "bad": 0,
+        "ms": 30.90000000037253
+      },
+      {
+        "fast": true,
+        "count": 11616,
+        "bad": 0,
+        "ms": 65.79999999981374
+      },
+      {
+        "fast": false,
+        "count": 11616,
+        "bad": 0,
+        "ms": 32.200000000186265
+      },
+      {
+        "fast": true,
+        "count": 11616,
+        "bad": 0,
+        "ms": 114.29999999981374
+      },
+      {
+        "fast": false,
+        "count": 11616,
+        "bad": 0,
+        "ms": 36
+      },
+      {
+        "fast": true,
+        "count": 11616,
+        "bad": 0,
+        "ms": 84.90000000037253
+      }
+    ]
+  },
+  {
+    "version": 10,
+    "hash": "79225da2b76b5c0e463f62c04e68ba1c2a4605bec559a4ddea575432d9de9398",
+    "rows": [
+      {
+        "fast": false,
+        "count": 11616,
+        "bad": 0,
+        "ms": 19.899999999441206
+      },
+      {
+        "fast": true,
+        "count": 11616,
+        "bad": 0,
+        "ms": 34.700000000186265
+      },
+      {
+        "fast": false,
+        "count": 11616,
+        "bad": 0,
+        "ms": 21.199999999254942
+      },
+      {
+        "fast": true,
+        "count": 11616,
+        "bad": 0,
+        "ms": 34.5
+      },
+      {
+        "fast": false,
+        "count": 11616,
+        "bad": 0,
+        "ms": 19.200000000186265
+      },
+      {
+        "fast": true,
+        "count": 11616,
+        "bad": 0,
+        "ms": 33.90000000037253
+      },
+      {
+        "fast": false,
+        "count": 11616,
+        "bad": 0,
+        "ms": 20.200000000186265
+      },
+      {
+        "fast": true,
+        "count": 11616,
+        "bad": 0,
+        "ms": 33.39999999944121
+      },
+      {
+        "fast": false,
+        "count": 11616,
+        "bad": 0,
+        "ms": 14.100000000558794
+      },
+      {
+        "fast": true,
+        "count": 11616,
+        "bad": 0,
+        "ms": 34.39999999944121
+      },
+      {
+        "fast": false,
+        "count": 11616,
+        "bad": 0,
+        "ms": 17
+      },
+      {
+        "fast": true,
+        "count": 11616,
+        "bad": 0,
+        "ms": 33.200000000186265
+      }
+    ]
+  },
+  {
+    "version": 10,
+    "hash": "79225da2b76b5c0e463f62c04e68ba1c2a4605bec559a4ddea575432d9de9398",
+    "rows": [
+      {
+        "fast": false,
+        "count": 11616,
+        "bad": 0,
+        "ms": 22.899999999441206
+      },
+      {
+        "fast": true,
+        "count": 11616,
+        "bad": 0,
+        "ms": 41.60000000055879
+      },
+      {
+        "fast": false,
+        "count": 11616,
+        "bad": 0,
+        "ms": 18.5
+      },
+      {
+        "fast": true,
+        "count": 11616,
+        "bad": 0,
+        "ms": 33.40000000037253
+      },
+      {
+        "fast": false,
+        "count": 11616,
+        "bad": 0,
+        "ms": 17
+      },
+      {
+        "fast": true,
+        "count": 11616,
+        "bad": 0,
+        "ms": 32.19999999925494
+      },
+      {
+        "fast": false,
+        "count": 11616,
+        "bad": 0,
+        "ms": 18.300000000745058
+      },
+      {
+        "fast": true,
+        "count": 11616,
+        "bad": 0,
+        "ms": 32.89999999944121
+      },
+      {
+        "fast": false,
+        "count": 11616,
+        "bad": 0,
+        "ms": 16.799999999813735
+      },
+      {
+        "fast": true,
+        "count": 11616,
+        "bad": 0,
+        "ms": 33.90000000037253
+      },
+      {
+        "fast": false,
+        "count": 11616,
+        "bad": 0,
+        "ms": 16.59999999962747
+      },
+      {
+        "fast": true,
+        "count": 11616,
+        "bad": 0,
+        "ms": 32.5
+      }
+    ]
+  },
+  {
+    "version": 9,
+    "hash": "130fef26d5c2b8e8f131f100ea71b49fee32f675ffd3c13d424a83c1871a9849",
+    "rows": [
+      {
+        "fast": false,
+        "count": 11616,
+        "bad": 0,
+        "ms": 33.799999999813735
+      },
+      {
+        "fast": true,
+        "count": 11616,
+        "bad": 0,
+        "ms": 74.90000000037253
+      },
+      {
+        "fast": false,
+        "count": 11616,
+        "bad": 0,
+        "ms": 32.40000000037253
+      },
+      {
+        "fast": true,
+        "count": 11616,
+        "bad": 0,
+        "ms": 77.5
+      },
+      {
+        "fast": false,
+        "count": 11616,
+        "bad": 0,
+        "ms": 33.59999999962747
+      },
+      {
+        "fast": true,
+        "count": 11616,
+        "bad": 0,
+        "ms": 69.90000000037253
+      },
+      {
+        "fast": false,
+        "count": 11616,
+        "bad": 0,
+        "ms": 32.59999999962747
+      },
+      {
+        "fast": true,
+        "count": 11616,
+        "bad": 0,
+        "ms": 73.40000000037253
+      },
+      {
+        "fast": false,
+        "count": 11616,
+        "bad": 0,
+        "ms": 30.299999999813735
+      },
+      {
+        "fast": true,
+        "count": 11616,
+        "bad": 0,
+        "ms": 71.09999999962747
+      },
+      {
+        "fast": false,
+        "count": 11616,
+        "bad": 0,
+        "ms": 29.600000000558794
+      },
+      {
+        "fast": true,
+        "count": 11616,
+        "bad": 0,
+        "ms": 78.20000000018626
+      }
+    ]
+  }
+]

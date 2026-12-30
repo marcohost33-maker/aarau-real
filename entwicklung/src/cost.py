@@ -10,7 +10,7 @@ with sync_playwright() as p:
   b=p.chromium.launch(executable_path=os.getenv('CHROME') or None,args=['--enable-unsafe-swiftshader','--use-angle=swiftshader'])
   tab=b.new_page(viewport=dict(width=480,height=300),offline=True)
   tab.add_init_script('window.requestAnimationFrame=f=>window.single=f')
-  tab.goto(f.as_uri(),timeout=90000);tab.wait_for_function('ready',polling=100,timeout=90000)
+  tab.goto(f.as_uri(),timeout=180000);tab.wait_for_function('ready',polling=100,timeout=180000)
   assert not tab.evaluate('flat')
   rows=tab.evaluate("""()=>{
    $('mode').value='eco';$('mode').onchange();

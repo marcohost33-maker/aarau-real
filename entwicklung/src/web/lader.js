@@ -73,6 +73,8 @@ async function behalte(){
     const gueltig=new Set(BLOECKE.map(url));
     for(const r of await lager.keys())if(!gueltig.has(r.url))await lager.delete(r);
     await navigator.serviceWorker.register('sw.js');
+    // Vom Startbildschirm aus darf der Browser die Daten auf Dauer behalten. In einem Tab nicht: Firefox fragt dort nach.
+    if(navigator.standalone||matchMedia('(display-mode:standalone)').matches)await navigator.storage?.persist?.().catch(()=>0);
     text='Die App startet hier auch ohne Netz. Sie belegt '+mb(BLOECKE.reduce((s,b)=>s+b[2],0))+'\u00a0MB. Bilder und Standorte werden nicht gespeichert.'
    }
   }

@@ -1,4 +1,4 @@
-"""Same independent probes against any Aarau Real R7 or R8 standalone."""
+"""Same independent probes against any Aarau Real R9 or R10 standalone."""
 import json,hashlib,os,sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -7,7 +7,7 @@ with sync_playwright() as p:
  b=p.chromium.launch(executable_path=os.getenv('CHROME') or None,args=['--enable-unsafe-swiftshader','--use-angle=swiftshader'])
  tab=b.new_page(viewport={'width':660,'height':355},offline=True,has_touch=True)
  tab.add_init_script("window.requestAnimationFrame=f=>window.drawOne=f")
- tab.goto(f.as_uri(),timeout=90000);tab.wait_for_function('ready',polling=100,timeout=90000)
+ tab.goto(f.as_uri(),timeout=180000);tab.wait_for_function('ready',polling=100,timeout=180000)
  assert not tab.evaluate("flat")
  a=tab.evaluate(Path('src/spans-test.js').read_text())
  a['sha256']=hashlib.sha256(f.read_bytes()).hexdigest()

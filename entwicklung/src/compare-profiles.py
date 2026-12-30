@@ -2,13 +2,13 @@
 import json,os,hashlib
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-html=Path("Aarau_Real_R8.html").resolve()
-old=json.load(open("profiles7.json"))
+html=Path("Aarau_Real_R10.html").resolve()
+old=json.load(open("comparison9.json"))
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path=os.getenv('CHROME')or None,args=['--enable-unsafe-swiftshader','--use-angle=swiftshader'])
  tab=b.new_page(offline=True,viewport=dict(width=480,height=300))
  tab.add_init_script('window.requestAnimationFrame=f=>window.step=f')
- tab.goto(html.as_uri(),timeout=90000);tab.wait_for_function('ready',polling=100,timeout=90000)
+ tab.goto(html.as_uri(),timeout=180000);tab.wait_for_function('ready',polling=100,timeout=180000)
  assert not tab.evaluate('flat')
  params=[[r[k]for k in ['angle','id','side','dir','f','maxJump','at']]for r in old['rows']]
  rows=tab.evaluate("""cases=>cases.map(([angle,id,side,dir,f,step,at])=>{
@@ -30,7 +30,8 @@ for r,v in zip(rows,old['rows']):
  assert len(v['profile'])==len(r['profile'])
  assert all([p[0],p[1],p[3]]==[q[0],q[1],q[3]] for p,q in zip(v['profile'],r['profile']))
  r['was']=[p[2] for p in v['profile']]
+ r['first']=v['was'];r['initial']=v['prev']
 actual=json.load(open("profiles.json"))
-assert [{k:v for k,v in r.items()if k not in ['prev','was']}for r in rows if r['maxJump']>.07]==actual['rows']
+assert [{k:v for k,v in r.items()if k not in ['prev','was','first','initial']}for r in rows if r['maxJump']>.07]==actual['rows']
 print(len(rows),sum(r['maxJump']<=.07 for r in rows))
 Path('comparison.json').write_text(json.dumps(dict(hash=hashlib.sha256(html.read_bytes()).hexdigest(),rows=rows),separators=(',',':')))

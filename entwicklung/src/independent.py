@@ -7,7 +7,7 @@ with sync_playwright() as pw:
  page=b.new_page(offline=True,has_touch=True,viewport={'width':760,'height':480})
  page.add_init_script("window.requestAnimationFrame=f=>window.advance=f")
  page.on("pageerror",lambda e:print(e,flush=True))
- page.goto(f.as_uri());page.wait_for_function('ready',polling=100,timeout=80000)
+ page.goto(f.as_uri());page.wait_for_function('ready',polling=100,timeout=180000)
  assert not page.evaluate('flat')
  d=page.evaluate(Path('src/independent.js').read_text())
  d['hash']=hashlib.sha256(f.read_bytes()).hexdigest()

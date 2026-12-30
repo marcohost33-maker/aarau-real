@@ -1,13 +1,11 @@
 // Zusatz der Auslieferung: ruhigeres Bild ohne schwarzes Aufblitzen, Gamepad, Bedienung nur mit Pfeiltasten, Rückstau im Gerätetest.
-// Modell, Bewegung und Kollision bleiben die gemessene R8: Jeder Schritt läuft durch deren tick().
+// Modell, Bewegung und Kollision bleiben die gemessene R10: Jeder Schritt läuft durch deren tick().
 
 // --- Bild zwischen zwei Schritten ---
 // Die App rechnet in festen Schritten von 1/60 s. Ohne Zwischenstellung zeigt ein Bild null, einen oder zwei Schritte.
-const r8Tick=tick,r8Render=render,r8Record=recordTiming,r8Stats=captureStats;
+const r10Tick=tick,r10Render=render,r10Record=recordTiming,r10Stats=captureStats;
 const lage=()=>[P.x,P.y,P.z,P.yaw,P.pitch,bob];
 let vorher=lage(),nachher=vorher;
-// Wer im System «Bewegung reduzieren» wählt, geht ohne Wippen der Kamera.
-const ruhig=matchMedia('(prefers-reduced-motion:reduce)');
 function stelleKamera(eco){
  leer=false;
  const jetzt=lage();
@@ -18,15 +16,15 @@ function stelleKamera(eco){
   if(i===3)d-=2*PI*Math.round(d/(2*PI));
   return v-rest*d
  });
- camera.position.set(x,ruhig.matches?y:y+b,z);camera.rotation.set(pitch,-yaw,0,'YXZ')
+ camera.position.set(x,y+b,z);camera.rotation.set(pitch,-yaw,0,'YXZ')
 }
 
 // --- Kein leeres Bild ---
-// Eine neue Auflösung löscht die Leinwand. R8 zeichnete danach erst beim nächsten Bild und bei offenem Dialog gar nicht:
+// Eine neue Auflösung löscht die Leinwand. R10 zeichnete danach erst beim nächsten Bild und bei offenem Dialog gar nicht:
 // Bei jedem Wechsel der automatischen Qualität blitzte es schwarz, nach dem Drehen des Geräts blieb der Hintergrund leer.
 let leer=false;
-const r8Resize=resize;
-resize=onresize=()=>{r8Resize();leer=true};
+const r10Resize=resize;
+resize=onresize=()=>{r10Resize();leer=true};
 function fuelle(){
  leer=false;
  if(flat)drawFlat();
@@ -69,12 +67,12 @@ tick=dt=>{
   const m=pads.move,l=pads.look,alt=[m.x,m.z,l.x,l.z],[ax=0,az=0,bx=0,bz=0]=pad.axes,a=steer(ax,az,.15),b=steer(bx,bz,.15);
   const dazu=padTasten.flatMap(([i,k])=>padAn(i)&&!keys.has(k)?[k]:[]);
   m.x+=a.x;m.z+=a.z;l.x=clamp(l.x+b.x,-1,1);l.z=clamp(l.z+b.z,-1,1);dazu.forEach(k=>keys.add(k));
-  r8Tick(dt);
+  r10Tick(dt);
   [m.x,m.z,l.x,l.z]=alt;dazu.forEach(k=>keys.delete(k))
- }else r8Tick(dt);
+ }else r10Tick(dt);
  nachher=lage()
 };
-render=now=>{lesePad();r8Render(now);if(leer)fuelle()};
+render=now=>{lesePad();r10Render(now);if(leer)fuelle()};
 
 // --- Nur Pfeiltasten: einhändig und ohne Kürzel aus einzelnen Buchstaben (WCAG 2.1.4) ---
 const nurPfeile={ArrowUp:'KeyW',ArrowDown:'KeyS',PageUp:'KeyE',PageDown:'KeyQ'},flachPfeile={ArrowLeft:'KeyA',ArrowRight:'KeyD'};
@@ -95,13 +93,13 @@ function uebersetze(e){
  e.preventDefault();keys.delete(e.code);uebersetzt.set(e.code,c);Object.defineProperty(e,'code',{value:c})
 }
 // Nicht in clearInputs: Das läuft auch mitten in einem Tastendruck, der eine Tour beendet, und die Taste bliebe hängen.
-const r8Blur=onblur;
-onblur=e=>{r8Blur(e);uebersetzt.clear()};
+const r10Blur=onblur;
+onblur=e=>{r10Blur(e);uebersetzt.clear()};
 $('tasten').onchange=()=>{clearInputs();uebersetzt.clear()};
 
 // --- Rückstau: Wie viele Bilder liegen bei der Grafik, wenn das nächste gezeichnet wird? Fragt nur nach, wartet nie. ---
 recordTiming=now=>{
- r8Record(now);
+ r10Record(now);
  const c=capture,gl=renderer.getContext();
  if(!c?.live||!gl.fenceSync||ctxLost)return;
  c.zaeune=(c.zaeune||[]).filter(z=>{
@@ -111,4 +109,4 @@ recordTiming=now=>{
  c.stau=max(c.stau||0,c.zaeune.length);
  const z=c.zaeune.length<8&&gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);if(z)c.zaeune.push(z)
 };
-captureStats=()=>{const r=r8Stats();return r&&{...r,delivery:'R8.2',maxFramesPending:capture.stau??null}};
+captureStats=()=>{const r=r10Stats();return r&&{...r,delivery:'R10.1',maxFramesPending:capture.stau??null}};

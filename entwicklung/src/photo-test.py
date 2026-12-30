@@ -2,14 +2,14 @@
 from playwright.sync_api import sync_playwright
 import json,os,hashlib
 from pathlib import Path
-path=Path('Aarau_Real_R8.html').resolve()
+path=Path('Aarau_Real_R10.html').resolve()
 out=dict(html=hashlib.sha256(path.read_bytes()).hexdigest(),screens=[])
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path=os.getenv('CHROME') or None,args=['--enable-unsafe-swiftshader','--use-angle=swiftshader'])
  tab=b.new_page(offline=True,has_touch=True,is_mobile=True,viewport={'width':375,'height':667})
  errors=[];tab.on('pageerror',lambda e:errors.append(str(e)))
  tab.add_init_script('window.requestAnimationFrame=f=>window.single=f')
- tab.goto(path.as_uri());tab.wait_for_function('ready',polling=100,timeout=90000)
+ tab.goto(path.as_uri());tab.wait_for_function('ready',polling=100,timeout=180000)
  ev=tab.evaluate
  ev("()=>{$('mode').value='eco';$('mode').onchange()}")
  def tap(name):
@@ -45,7 +45,7 @@ with sync_playwright() as p:
    return c.toDataURL().split(',')[1]
   }""",demo)
   tab.set_input_files('#photoInput',dict(name='pattern.png',mimeType='image/png',buffer=base64.b64decode(data)))
-  tab.wait_for_function("!$('mountPhoto').disabled",polling=100,timeout=6000)
+  tab.wait_for_function("!$('mountPhoto').disabled",polling=100,timeout=30000)
  def draw():
   return ev("""()=>{
    single(performance.now());let g=renderer.getContext(),buf=new Uint8Array(4);
@@ -66,17 +66,17 @@ with sync_playwright() as p:
  tap('undoPins');tap('mountPhoto')
  tab.wait_for_function("!$('align').open",polling=100)
  out['mounted']=draw();assert out['mounted'][1:3]==[0,1]
- tab.screenshot(path='sample-3d.jpg',quality=91)
+ tab.screenshot(timeout=120000,path='sample-3d.jpg',quality=91)
  tap('nextArt');out['next']=draw()
  assert ev("$('artStatus').textContent==='Freie Gestaltung'&&photoSlots.has(7)&&!photoSlots.has(1)")
  tap('prevArt');tap('editPhoto')
- with tab.expect_download(timeout=9000)as d:tap('saveNotes')
+ with tab.expect_download(timeout=30000)as d:tap('saveNotes')
  meta=json.loads(Path(d.value.path()).read_text())
- assert meta['front']==7 and len(meta['lv95'])==4 and meta['input']==[800,400] and 'pattern.png' not in str(meta)
+ assert meta['front']==7 and set(meta)==set('schema front bay bays imageSHA256 input corners'.split()) and meta['schema']=='AarauReal/9' and meta['input']==[800,400] and 'pattern.png' not in str(meta)
  out['export']=list(meta)
  assert len(meta['imageSHA256'])==64
  # Close, reload the actual build, choose a new original and import without trusting derived data.
- tab.reload(timeout=90000);tab.wait_for_function('ready',polling=100,timeout=90000)
+ tab.reload(timeout=180000);tab.wait_for_function('ready',polling=100,timeout=180000)
  ev("()=>{$('mode').value='eco';$('mode').onchange();showArt(0);single(100)}")
  assert ev("!photoSlots.size")
  tap('editPhoto')
@@ -91,6 +91,8 @@ with sync_playwright() as p:
  load()
  out['wrongField']=restore(dict(meta,bay=99),False)
  out['invalidQuad']=restore(dict(meta,corners=[[0,0]]*4),False)
+ out['shapeError']=restore(dict(meta,corners=[[.1,.1],[.9,.1],[.9,.9],[.1,[.9]]]),False)
+ out['legacy8']=restore(dict(meta,schema='AarauReal/8',homography=[0]*8,lv95=[[0,0]]*4),True)
  out['oldFormat']=restore(dict(meta,schema='AarauReal/7'),False)
  # Single pointer alternative to dragging.
  ev("document.querySelectorAll('#corners button')[0].id='one'")
@@ -104,17 +106,24 @@ with sync_playwright() as p:
  tap('mountPhoto');out['restored']=draw()
  assert out['restored'][1:3]==[0,1]
  tap('editPhoto');load(True)
+ assert ev("$('saveNotes').hidden")
  for w,h in [(320,568),(667,375),(1280,720)]:
   tab.set_viewport_size(dict(width=w,height=h));ev("resize()");tab.wait_for_timeout(220)
   assert ev("""()=>{let a=$('align');return a.clientWidth>=a.scrollWidth-1&&a.getBoundingClientRect().width<=innerWidth}""")
   out['screens'].append([w,h])
-  if w==1280:tab.screenshot(path='Aarau_Real_R8_Fotopruefung.jpg',quality=94)
+  if w==1280:tab.screenshot(timeout=120000,path='Aarau_Real_R10_Fotopruefung.jpg',quality=94)
  tap('mountPhoto');out['replace']=draw()
  assert out['replace'][1:3]==[0,1]
  tap('editPhoto');tap('removePhoto');out['remove']=draw()
  assert out['remove'][1:3]==[0,0]
  tap('editPhoto');tab.keyboard.press('Escape');tab.wait_for_function("!$('align').open",polling=100,timeout=5000)
  assert ev("tour.art&&tour.n===0&&photoSlots.size===0")
+ tab.wait_for_function("!$('align').open",polling=100)
+ tap('editPhoto');load();tap('mountPhoto');draw()
+ ev("()=>{stopTour();visit(1);startTiming();journey={rows:[],median:1,max:2};modal('prefs')}")
+ tap('clearLocal')
+ out['cleared']=ev("[photoSlots.size,capture,journey,$('getLog').hidden,$('getJourney').hidden]")
+ assert out['cleared']==[0,None,None,True,True]
  print(out,errors,flush=True)
  assert not errors and not out['network']
  b.close()

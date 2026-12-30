@@ -70,8 +70,18 @@ for(let id of ['move','look','view','up','down','flat']){
  if(pads[id]){pads[id].x=pads[id].z=0;el.firstElementChild.style.transform=''}
  }
 }
+const motionPref=matchMedia('(prefers-reduced-motion: reduce)');
+let calm=motionPref.matches,manualMotion=false;
+function setCalm(v){
+ calm=$('calm').checked=v;
+ if(v)bob=0;
+ changed=true
+}
+setCalm(calm);
+motionPref.addEventListener?.('change',e=>{if(!manualMotion)setCalm(e.matches)});
+$('calm').onchange=()=>{manualMotion=true;setCalm($('calm').checked)};
 function tick(dt){
- if(tour){if(tour.north)northStep(dt);else if(tour.regional)flyRegion(dt);else tourFrame(dt);return}
+ if(tour){if(tour.north)northStep(dt);else if(tour.regional)flyRegion(dt);else tourFrame(dt);if(calm)bob=0;return}
  let test=k=>+keys.has(k),input=steer(pads.move.x+test('KeyD')-test('KeyA'),pads.move.z+test('KeyS')-test('KeyW'),0);
  let run=P.fast||test('ShiftLeft')||test('ShiftRight'),rate=flat?(run?800:210):P.fly?(run?112:24):(run?4.6:1.68);
  let r=dt*rate;
@@ -84,22 +94,51 @@ function tick(dt){
  P.x=nx;P.z=nz;P.y=clamp(P.y+dt*(test('up')+test('KeyE')-test('down')-test('KeyQ'))*(run?49:19)*(flat?-6:1),flat?28:max(ground(nx,nz)+2,roof(nx,nz)),1050);
  }else{
  let prev=ground(x,z,P.y-P.height);const slopeLimit=$('slope').checked?1:2.5;
+ const contact={direct:false};
  function moveTo(X,Z){
-  if(!valid(X,Z))return false;
-  let h=ground(X,Z,prev);
-  // Preserve the 7 cm discontinuity gate. A shorter substep must not buy a steeper climb.
-  const allowed=min(.07,hypot(X-P.x,Z-P.z)*slopeLimit+1e-8);
-  if(!Number.isFinite(h)||abs(h-prev)>allowed)return false;
+  let h;
+  if(core(X,Z)){
+   if(!valid(X,Z))return false;
+   h=ground(X,Z,prev)
+  }else{
+   contact.direct=false;
+   h=spanAt(X,Z,prev,true,contact);
+   if(!valid(X,Z,contact.direct))return false;
+   if(h===null)h=regionHeight(X,Z)
+  }
+  // Preserve the 7 cm discontinuity gate. Test the local grade first.
+  const allowed=allowedStep(X-P.x,Z-P.z,slopeLimit);
+  if(!Number.isFinite(h)||abs(h-prev)>.07)return false;
+  if(abs(h-prev)>allowed){
+   // Compare short steps over a fixed 28 mm footprint in normal bridge mode.
+   // Never step across a >70 mm height change. Strict slopes stay pointwise.
+   const d=hypot(X-P.x,Z-P.z);
+   if(slopeLimit===1||!nearDeck||d<1e-7)return false;
+   const dx=(X-P.x)*(.028-d)/(2*d),dz=(Z-P.z)*(.028-d)/(2*d);
+   const L=ground(P.x-dx,P.z-dz,prev),R=ground(X+dx,Z+dz,h);
+   if(!Number.isFinite(L+R)||max(L,R,h,prev)-min(L,R,h,prev)>.07)return false
+  }
+  // A coarse chord can hide a sharp crest. Recheck the near-limit portion
+  // before committing either coordinate. A rejected trial leaves P unchanged.
+  if(nearDeck&&slopeLimit===1&&allowed>.001&&abs(h-prev)>.50*allowed){
+   let lastH=prev;const count=Math.ceil(allowed/.0005);
+   for(let i=1;i<=count;i++){
+    const H=i===count?h:ground(P.x+(X-P.x)*i/count,P.z+(Z-P.z)*i/count,lastH);
+    if(!Number.isFinite(H)||abs(H-lastH)>allowed/count+1e-9)return false;
+    lastH=H
+   }
+  }
   prev=h;P.x=X;P.z=Z;return true
  }
- const n=Math.ceil(hypot(nx-x,nz-z)/.029);
+ const nearDeck=bridgeBins.has(cell32(x,z))||bridgeBins.has(cell32(nx,nz));
+ const n=Math.ceil(hypot(nx-x,nz-z)/(nearDeck ? .0094 : .029));
  for(let i=1;i<=n;i++){
   let u=P.x+(nx-x)/n,v=P.z+(nz-z)/n;
-  if(!moveTo(u,v)){moveTo(u,P.z);moveTo(P.x,v)}
+  if(!moveTo(u,v)){if(slopeLimit===1&&nearDeck)break;moveTo(u,P.z);moveTo(P.x,v)}
  }
  P.y+=(prev+P.height-P.y)*.24
  }
- let len=hypot(P.x-x,P.z-z);dist+=len;bob+=((len>0&&!P.fly&&!flat?.026*sin(dist*8):0)-bob)*.27;steps++
+ let len=hypot(P.x-x,P.z-z);dist+=len;bob+=((!calm&&len>0&&!P.fly&&!flat?.026*sin(dist*8):0)-bob)*.27;steps++
 }
 function drawCity(){
  let c=$('map').getContext('2d');c.drawImage(air,0,0,960,720);c.fillStyle='#081f2990';c.fillRect(0,0,960,720);
@@ -146,16 +185,17 @@ onkeydown=e=>{
  if(['KeyM','KeyF','KeyL','KeyR'].includes(e.code)){if(!e.repeat)({KeyM:()=>modal('dest'),KeyF:land,KeyL:toggleLight,KeyR:()=>visit(0)})[e.code]();return}
  if(e.code.startsWith('Arrow'))e.preventDefault();keys.add(e.code)
 };
-onkeyup=e=>keys.delete(e.code);onresize=resize;onblur=clearInputs;
-document.addEventListener('visibilitychange',()=>{clearInputs();last=0;samples.length=0});
+onkeyup=e=>keys.delete(e.code);onresize=resize;onblur=()=>{clearInputs();acc=last=0;pauseTiming()};
+window.addEventListener('pagehide',()=>{clearInputs();acc=last=0;pauseTiming()});
+document.addEventListener('visibilitychange',()=>{clearInputs();acc=last=0;samples.length=0});
 let last=0,acc=0,stat=0;
 function render(now){
  requestAnimationFrame(render);
- let ms=last?now-last:0;last=now;
+ let ms=last?max(0,now-last):0;last=now;
  if(document.hidden||!$('shade').hidden||$('align').open||ctxLost&&!flat){pauseTiming();return}
  if(travel){travelFrame(now);if(!travel)return}
  else{acc+=min(.1,ms/1000);while(acc>=1/60){tick(1/60);acc-=1/60}}
- if(abs(bob)<.00001)bob=0;
+ if(calm||abs(bob)<.00001)bob=0;
  let state=[P.x,P.z,P.y,P.yaw,P.pitch,bob,flat,day].join('|');
  let eco=$('mode').value==='eco';
  if((flat||eco||tour?.paused)&&!changed&&lastDraw===state){

@@ -9,7 +9,7 @@ function captureStats(){
   let k=Math.ceil(q*c.n);
   for(let i=0;i<c.hist.length;i++)if((k-=c.hist[i])<=0)return i
  }
- return {version:'R8',running:c.live,activeSeconds:Math.round(c.elapsed)/1000,intervals:c.n,
+ return {version:'R10',running:c.live,activeSeconds:Math.round(c.elapsed)/1000,intervals:c.n,
   medianMs:quantile(.5),p95Ms:quantile(.95),over50Ms:c.slow,over2000Ms:c.stalls,maxMs:Math.round(c.max),
   modes:[...c.modes],maxTriangles:c.tri,maxCalls:c.calls,maxGeometries:c.geo,maxTextures:c.tex,
   minPixels:c.minPix||0,maxPixels:c.maxPix,backgroundEvents:c.background,contextLosses:c.loss}
@@ -45,7 +45,7 @@ $('beginLog').onclick=()=>{
  startTiming();modal();toast('Gerätetest läuft · Stopp in Einstellungen')
 };
 $('getLog').onclick=()=>{
- const a=document.createElement('a');a.download='Aarau_Real_R8_Geraetetest.json';
+ const a=document.createElement('a');a.download='Aarau_Real_R10_Geraetetest.json';
  a.href=URL.createObjectURL(new Blob([JSON.stringify(captureStats(),null,2)],{type:'application/json'}));
  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 };

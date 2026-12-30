@@ -1,16 +1,3 @@
-// Project the unit square into a clockwise, convex quadrilateral (screen y increases down).
-function squareProject(p){
- if(p.length!==4||!p.flat().every(n=>Number.isFinite(n)&&n>=0&&n<=1))return null;
- for(let i=0;i<4;i++){
-  const [a,b]=p[i],[c,d]=p[(i+1)%4],[e,f]=p[(i+2)%4];
-  if((c-a)*(f-b)-(d-b)*(e-a)<.0025)return null
- }
- const [[x,y],[r,s],[a,b],[l,t]]=p;
- const dx=r-a,dy=s-b,ex=l-a,ey=t-b,rx=x-r+a-l,ry=y-s+b-t,det=dx*ey-ex*dy;
- const g=(rx*ey-ex*ry)/det,h=(dx*ry-rx*dy)/det;
- if(min(1+g,1+h,1+g+h)<.001)return null;
- return [r-x+g*r,l-x+h*l,x,s-y+g*s,t-y+h*t,y,g,h]
-}
 // Bilinear inverse mapping at pixel centres, bounded by the reduced source buffer.
 function rectify(source,coeff,canvas){
  const {width:w,height:h,data:s}=source,[a,b,c,d,e,f,g,k]=coeff;
@@ -46,7 +33,7 @@ function mountField(id,canvas,meta){
  g.setAttribute('uv',new T.Float32BufferAttribute([0,1,1,1,1,0,0,0],2));g.setIndex([0,1,2,0,2,3]);g.computeBoundingSphere();
  const obj=new T.Mesh(g,new T.MeshBasicMaterial({side:T.DoubleSide,map:tex,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));
  obj.userData.customPhoto=true;
- dropField(id);scene.add(obj);photoSlots.set(id,{obj,meta:{...meta,lv95:vertices.map(([x,y,z])=>[2645200+x,1249900-z,350+y])}});changed=true
+ dropField(id);scene.add(obj);photoSlots.set(id,{obj,meta:alignmentRecord(meta)});changed=true
 }
 {
  const dlg=$('align'),plane=$('aplane'),src=$('asource'),sample=$('asample'),input=$('photoInput'),status=$('acheck');
@@ -81,7 +68,7 @@ function mountField(id,canvas,meta){
    if(seq!==reading||!dlg.open)return;
    const {j,count}=artFields.get(id);
    if(data?.schema==='AarauReal/7')return fail('R7 enthält keinen Bildabgleich. Bitte die Ecken einmal neu setzen.');
-   if(data?.schema!=='AarauReal/8')throw Error();
+   if(!['AarauReal/8','AarauReal/9'].includes(data?.schema))throw Error();
    if(data.front!==id||data.bay!==j+1||data.bays!==count)return fail('Die Datei gehört zu einem anderen Dachfeld.');
    if(!identity||data.imageSHA256!==identity||!Array.isArray(data.input)||data.input.length!==2||!dims.every((n,i)=>n===data.input[i]))
     return fail('Das Bild stimmt nicht überein. Bitte die ursprüngliche Datei wählen.');
@@ -143,7 +130,7 @@ function mountField(id,canvas,meta){
  }
  function clean(){
   invalidate();identity=null;notes.value='';$('restorePhoto').hidden=$('corners').hidden=true;
-  status.dataset.error='false';active=source=coeff=null;points=[];input.value='';src.width=src.height=1;
+  status.dataset.error='false';dims=null;active=source=coeff=null;points=[];input.value='';src.width=src.height=1;
   sample.getContext('2d').clearRect(0,0,512,256);
   plane.hidden=$('proof').hidden=$('undoPins').hidden=true;$('aempty').hidden=false;
   $('mountPhoto').disabled=true;status.textContent='';
@@ -162,38 +149,46 @@ function mountField(id,canvas,meta){
  $('loadPhoto').onclick=()=>input.click();
  input.onchange=async()=>{
   const file=input.files[0];if(!file)return;
-  const job=++serial;clean();
+  const job=++serial;clean();$('saveNotes').hidden=true;
   if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>20000000){status.textContent='Bitte ein JPG, PNG oder WebP bis 20 MB wählen.';return}
   const url=URL.createObjectURL(file),img=new Image();
   try{
    status.textContent='Foto wird eingelesen …';
+   const shape=photoInfo(await file.slice(0,1048576).arrayBuffer(),file.type);
+   if(job!==serial||!dlg.open)return;
+   if(!shape)throw Error();
    const digest=await identify(file);
    if(job!==serial||!dlg.open)return;
    identity=digest;img.src=url;await img.decode();
    if(job!==serial||!dlg.open)return;
    const w=img.naturalWidth,h=img.naturalHeight,scale=min(1,1600/max(w,h));
-   if(min(w,h)<64||w*h>36000000||max(w/h,h/w)>8)throw Error();
+   if(!dimensionsOK(w,h)||Math.min(w,h)!==Math.min(...shape)||Math.max(w,h)!==Math.max(...shape))throw Error();
    dims=[w,h];src.width=Math.round(w*scale);src.height=Math.round(h*scale);
    const ctx=src.getContext('2d',{willReadFrequently:true});ctx.fillStyle='#eee7d8';ctx.fillRect(0,0,src.width,src.height);
    ctx.drawImage(img,0,0,src.width,src.height);source=ctx.getImageData(0,0,src.width,src.height);
    $('restorePhoto').hidden=!identity;$('corners').hidden=plane.hidden=$('undoPins').hidden=false;$('aempty').hidden=true;
    $('guidance').textContent='Punkte ziehen oder Nummer wählen und ins Bild tippen. Oben links beginnen, dann im Uhrzeigersinn. Die Dachkante liegt oben.';
    layout();reset();if(!identity)status.textContent='Bildabgleich nicht verfügbar. Vorschau nur in dieser Sitzung.';dlg.scrollTop=0
-  }catch(e){if(job===serial){clean();status.textContent='Foto nicht lesbar. Wähle ein Bild ab 64 px und bis 36 Megapixel.'}}
+  }catch(e){if(job===serial){clean();status.textContent='Foto nicht lesbar. Einzelbild mit 64 px je Seite bis 36 MP, Seitenverhältnis höchstens 8 zu 1. Bei grossen Metadaten neu exportieren.'}}
   finally{URL.revokeObjectURL(url)}
  };
  $('mountPhoto').onclick=()=>{
   if(!source||!coeff||active||!tour?.art||ctxLost)return;
   const {j,count}=artFields.get(id);
-  mountField(id,sample,{schema:'AarauReal/8',imageSHA256:identity,front:id,bay:j+1,bays:count,view:views[tour.n][1],input:dims,working:[src.width,src.height],output:[512,256],corners:points.map(p=>p.slice()),homography:coeff.slice(),yawRadians:P.yaw,pitchRadians:P.pitch,rights:'ungeprüft',verification:'zweite Aufnahme ausstehend'});
+  mountField(id,sample,{imageSHA256:identity,front:id,bay:j+1,bays:count,input:dims,corners:points});
   $('artStatus').textContent='Lokales Foto';dlg.close()
  };
  $('saveNotes').onclick=()=>{
-  const record=photoSlots.get(id);if(!record)return;
+  const record=photoSlots.get(id);if(!record?.meta.imageSHA256||source)return;
   const a=document.createElement('a');a.download='Aarau_Feld_'+id+'.json';
   a.href=URL.createObjectURL(new Blob([JSON.stringify(record.meta,null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
  };
  $('removePhoto').onclick=()=>{dropField(id);$('artStatus').textContent='Freie Gestaltung';dlg.close()};
+ $('clearLocal').onclick=()=>{
+  for(const key of [...photoSlots.keys()])dropField(key);
+  capture=null;journey=null;reportTiming();$('artStatus').textContent='Freie Gestaltung';
+  toast('Fotos und Messungen aus der Sitzung entfernt')
+ };
  $('dismissAlign').onclick=()=>dlg.close();$('undoPins').onclick=reset;
  dlg.onclose=()=>{serial++;clean();clearInputs();$('editPhoto').focus()};
  new ResizeObserver(layout).observe($('astage'))

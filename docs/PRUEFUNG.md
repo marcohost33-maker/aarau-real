@@ -1,26 +1,26 @@
-# Aarau Real R8 · Messprotokoll
+# Aarau Real R10 · Messprotokoll
 
-30. Dezember 2026 · Vergleich von R7 und R8 in derselben Umgebung, Chromium 143 mit Softwaregrafik. Die Rohwerte liegen in [`entwicklung/`](../entwicklung/README.md) und werden von `src/audit.py` geprüft. Auf echten Handys wurde nicht gemessen.
+30. Dezember 2026 · Vergleich von R9 und R10 in derselben Umgebung, Chromium mit Softwaregrafik. Die Rohwerte liegen in [`entwicklung/`](../entwicklung/README.md) und werden von `src/audit.py` geprüft. Auf echten Handys wurde nicht gemessen. R9 war eine interne Fassung.
 
 ## Seitliche Wege an Brücken
 
-| Richtung | R7 bestanden | R8 bestanden | Auswertbar | R8 offen |
+| Richtung | R8 bestanden | R9 bestanden | R10 bestanden | Auswertbar |
 |---|---:|---:|---:|---:|
-| Senkrecht | 5 370 | 5 370 | 5 380 | 10 |
-| Schräg zurück | 5 285 | 5 305 | 5 324 | 19 |
-| Schräg vorwärts | 5 344 | 5 356 | 5 375 | 19 |
-| Gesamt | 15 999 | 16 031 | 16 079 | 48 |
+| Senkrecht | 5 370 | 5 380 | 5 380 | 5 380 |
+| Schräg zurück | 5 305 | 5 320 | 5 324 | 5 324 |
+| Schräg vorwärts | 5 356 | 5 373 | 5 375 | 5 375 |
+| Gesamt | 16 031 | 16 073 | 16 079 | 16 079 |
 
-- Ein Weg besteht, wenn kein Höhensprung zwischen zwei Messpunkten über 7 cm liegt. Die Punkte liegen höchstens 2,8 cm auseinander. Kein in R7 bestandener Weg fiel zurück.
-- 38 der 48 offenen Wege liegen an den Achsen 329 und 362, 40 an geschätzten Zufahrten. Die Gruppen überschneiden sich. Der grösste Sprung misst 1,447 m.
-- Die Ansicht `Aarau_Real_R8_Brueckenprofile.html` zeigt alle 80 in R7 offenen Wege im Vergleich.
-- Bestehen heisst: im Modell begehbar. Über echte Wege sagt das nichts aus.
+- Ein Weg besteht, wenn kein Höhensprung zwischen zwei Messpunkten über 7 cm liegt. Die Punkte liegen höchstens 2,8 cm auseinander. Kein in R9 bestandener Weg fiel zurück.
+- Die sechs in R9 offenen Wege liegen an den Achsen 300 und 329. Der grösste Sprung sank von 43,72 auf 1,87 cm. Grösster Sprung der sechs in R10: 6,62 cm.
+- Die Ansicht `Aarau_Real_R10_Brueckenprofile.html` zeigt alle 48 in R8 offenen Wege mit R8, R9 und R10.
+- Bestehen heisst: im Modell begehbar. Über echte Wege sagt das nichts aus. Die Böschung an geschätzten Zufahrten ist eine Annahme.
 
 ## Achsen und Touren
 
-| Prüfung | R7 | R8 |
+| Prüfung | R9 | R10 |
 |---|---:|---:|
-| Geradlinig verlängerte Achsen bestanden | 329 von 377 | 346 von 377 |
+| Geradlinig verlängerte Achsen bestanden | 350 von 377 | 350 von 377 |
 | Achsen mit Steuerung begangen, Gehen und Sprint, beide Richtungen | 377 von 377 | 377 von 377 |
 | Modellierte Zufahrten in Längsrichtung, 39 davon geschätzt | 717 von 717 | 717 von 717 |
 
@@ -28,43 +28,40 @@ Alle 16 Touren liefen in beide Richtungen durch, zusammen 69,166 km einfache Weg
 
 ## Gegenprobe mit der Steuerung
 
-Zusätzliche Wege wurden als Höhenprofil, im Gehen und im Sprint geprüft. Reihe A half bei der Wahl der Übergangsbreite. Reihe B wurde erst nach dem Festlegen von R8 gewählt.
+Sechs zusätzliche Reihen von Wegen wurden als Höhenprofil, im Gehen und im Sprint geprüft. Reihe F wurde erst am festgelegten Endstand gemessen.
 
-| Reihe | Höhenprofil | Gehen | Sprint | Alle drei | Gehen und Sprint verschieden |
-|---|---:|---:|---:|---:|---:|
-| A · R7, 5 343 Wege | 5 166 | 5 168 | 5 170 | 5 166 | 2 |
-| A · R8 | 5 298 | 5 298 | 5 298 | 5 298 | 0 |
-| A · R8 mit Hanggrenze 45° | 5 298 | 5 204 | 5 202 | 5 202 | 2 |
-| B · R7, 5 305 Wege | 5 251 | 5 253 | 5 253 | 5 251 | 0 |
-| B · R8 | 5 272 | 5 273 | 5 272 | 5 271 | 1 |
+| Reihen | Wege | R9, alle drei bestanden | R10 | Neu bestanden | Entfallen | Gehen und Sprint verschieden in R10 |
+|---|---:|---:|---:|---:|---:|---:|
+| A bis F, normale Einstellung | 31 990 | 31 926 | 31 960 | 34 | 0 | 0 |
+| A, B, E und F mit Hanggrenze 45° | 21 301 | 20 917 | 20 920 | 80 | 77 | 1 |
 
-- In Reihe B bleibt der Sprint an Achse 66 um 24,47 mm neben dem Ziel, Gehen gelingt. An Achse 362 erreichen beide das Ziel trotz eines Sprungs von 75,05 mm. Profil, Gehen und Sprint liefern also nicht immer dasselbe Ergebnis.
-- An Achse 329 entfielen in Reihe A ein Gehziel und drei Sprintziele, die in R7 trotz zu steiler Stelle erreichbar waren.
-- Die Hanggrenze 45° ist ein Versuch: An den Achsen 237 und 310 weichen Gehen und Sprint voneinander ab.
+- Von den 30 offenen Wegen scheitern 23 an allen drei Prüfungen. Vier erreichen das Ziel trotz zu grosser Stufe, drei verfehlen es trotz gültigem Profil. Jeder steht in `entwicklung/Abweichungen.csv`.
+- Die Hanggrenze 45° bleibt ein Versuch und ist ausgeschaltet: 77 früher begehbare Wege entfielen. An Achse 200 erreicht Gehen das Ziel, beim Sprint fehlen rund 0,84 m.
 
-## Ortswechsel
+## Tempo
 
-Zwei Reihen mit vertauschter Reihenfolge, je Fassung 20 Wechsel zu fünf festen Zielen, Sparmodus, 345 × 216 Renderpixel, mit erzwungenem Auslesen eines Pixels.
-
-| Zeit in Millisekunden | R7 | R8 |
+| Messung | R9 | R10 |
 |---|---:|---:|
-| Median Reihe R7, R8, R8, R7 | 291,75 | 265,80 |
-| Median Reihe R8, R7, R7, R8 | 186,20 | 182,15 |
-| Median aller 20 Wechsel | 220,35 | 211,25 |
+| Gehen an Brücken, Median je Schritt | 2,78 µs | 1,58 µs |
+| Sprint an Brücken, Median je Schritt | 6,38 µs | 2,90 µs |
+| Ortswechsel, Reihe R9, R10, R10, R9 | 178,65 ms | 193,35 ms |
+| Ortswechsel, Reihe R10, R9, R9, R10 | 246,50 ms | 182,20 ms |
 
-Die beiden Reihen unterscheiden sich viel stärker als die Fassungen. Ein Tempogewinn ist damit **nicht** belegt. Der eingebaute Test misst etwas anderes, nämlich die Zeit bis zum nächsten Bildaufruf: hier 146,3 ms im Median und 216,5 ms im Maximum.
+Die Steuerung wurde schneller. Bei den Ortswechseln widersprechen sich die beiden Reihen, ein Gewinn ist dort **nicht** belegt. Der eingebaute Test misst die Zeit bis zum nächsten Bildaufruf: 186,45 ms im Median, höchstens 240,80 ms.
 
 ## Dachfoto und Bedienung
 
-- Ausrichtung, Ersetzen und Entfernen wurden mit einem Prüfbild aus vier Farben kontrolliert. Falsches Bild, falsches Dachfeld, ungültiges Viereck und altes Format wurden abgewiesen. Mit dem richtigen Original liess sich die Zuordnung nach dem Neuladen wieder verwenden.
-- Der Ortswechseltest liess sich abbrechen und kehrte zum Ausgangspunkt zurück. Die Grenze von zehn Minuten im Gerätetest wurde mit simulierten Zeiten geprüft, nicht mit einem echten Lauf.
-- WebKit startete und bewegte sich. Den 2D-Ersatzmodus prüften Chromium und Firefox.
+- Ausrichtung, Ersetzen und Entfernen wurden mit einem Prüfbild aus vier Farben kontrolliert. Falsches Bild, falsches Dachfeld, ungültiges Viereck und das Format von R7 wurden abgewiesen. Zuordnungen aus R8 bleiben lesbar.
+- *Ruhige Kamera beim Gehen:* gleicher Weg von 1,68 m in 60 Schritten, die Bewegung des Kopfs sank von höchstens 2,11 cm auf null.
+- WebKit startete und bewegte sich. Den 2D-Ersatzmodus prüften Chromium und WebKit.
 
-## Auslieferung R8.2
+## Auslieferung R10.1
 
-R8 wurde aus den Dateien dieses Repositorys bytegleich nachgebaut. Die 16 079 seitlichen Wege wurden an R8.1 nochmals gemessen: gleiche Zahlen und gleiche 48 offenen Wege wie im Protokoll. R8.2 ergänzt Sicherheitsrichtlinie, Beschreibung, Symbol, Fassungsnummer und den Zusatz `zusatz.js`. Bewegung, Bildtakt, Bedienung und Web-Ausgabe prüft auch die CI, dazu den Start in Firefox, WebKit, Safari und im iPhone-Simulator.
+R10 wurde aus den Dateien dieses Repositorys bytegleich nachgebaut. R10.1 ergänzt Sicherheitsrichtlinie, Beschreibung, Symbol, Fassungsnummer und den Zusatz `zusatz.js`. Bewegung, Bildtakt, Bedienung und Web-Ausgabe prüft auch die CI, dazu den Start in Firefox, WebKit, Safari und im iPhone-Simulator. Tabellen mit R8 und R8.2 wurden an jenen Fassungen gemessen; der Code dahinter ist unverändert, die Tests laufen auch an R10.1.
 
-**Bewegung.** Ein fester Ablauf aus Gehen, Sprint, Flug, Rundflug, zwei Touren und Regionalflug ergibt in R8 und R8.2 dieselben 135 840 Zahlen, auf das letzte Bit.
+**Wechsel von R8.2 auf R10.1.** In Chromium mit der echten R8.2 geprüft: gespeicherte App, zwei Fenster, Abbruch mitten im Update, danach Start ohne Netz. Beim Abbruch startet R8.2 weiter. Das Update holt nur die Seite, kein Datenblock ändert sich. Ein offenes Fenster mit R8.2 läuft weiter.
+
+**Bewegung.** Ein fester Ablauf aus Gehen, Sprint, Flug, Rundflug, zwei Touren und Regionalflug ergibt in R10 und R10.1 dieselben 135 840 Zahlen, auf das letzte Bit.
 
 **Bildtakt.** Weg der Kamera je Bild bei gleichförmigem Flug, geteilt durch die vergangene Zeit. Die Bildzeiten sind simuliert. Gleichmässig heisst: keine Streuung.
 
@@ -94,7 +91,7 @@ Am Bildschirm von WebKitGTK waren vor der Korrektur 4 von 160 Aufnahmen leer, da
 
 **Web-Ausgabe.** Gelände, Boden, Gebäude, Bäume, Luftbilder und 20 000 Bodenhöhen sind gleich wie in der einzelnen Datei. Ein beschädigter Block wird erkannt, neu geholt und nie gespeichert. Ohne Netz, bei hängendem Server, bei Abbruch mitten in der Seite und bei Fehler 503 startet die gespeicherte Fassung. Bricht ein Update ab, bleibt die alte offline nutzbar. Eine zurückgezogene Seite (404) erscheint nicht aus dem Speicher. Die Seite wird erst abgelegt, wenn alle Blöcke gespeichert sind.
 
-**Prüfung der Prüfungen.** Sieben gezielt eingebaute Programmfehler in Lader, Service Worker und Zusatz wurden von den Tests gefunden, dazu acht weitere in den Korrekturen für leere Bilder, Textur, Wippen und Absturzschutz und die 27 Fehler der Gegenprobe im Repository. Das Einbauen dieser fünfzehn Programmfehler läuft nicht in der CI. Unentdeckt blieb, das Ereignis `pagehide` im Absturzschutz wegzulassen: Es sichert nur ältere Browser ab, die beim Verlassen kein `visibilitychange` melden. Bildtakt, leere Bilder und die nicht lesbare Leinwand misst der Zusatztest auch an R8 und verlangt, dass er die Fehler dort findet.
+**Prüfung der Prüfungen.** Sieben gezielt eingebaute Programmfehler in Lader, Service Worker und Zusatz wurden von den Tests gefunden, dazu acht weitere in den Korrekturen für leere Bilder, Textur, Wippen und Absturzschutz und die 28 Fehler der Gegenprobe im Repository. Das Einbauen dieser fünfzehn Programmfehler läuft nicht in der CI. Unentdeckt blieb, das Ereignis `pagehide` im Absturzschutz wegzulassen: Es sichert nur ältere Browser ab, die beim Verlassen kein `visibilitychange` melden. Bildtakt, leere Bilder und die nicht lesbare Leinwand misst der Zusatztest auch an R8 und verlangt, dass er die Fehler dort findet.
 
 | Zeit bis zum Start, 50 Mbit/s, zwei Läufe | Einzelne Datei | Web-Ausgabe |
 |---|---:|---:|
@@ -107,7 +104,7 @@ Beim zweiten Start lud der Prüfbrowser die einzelne Datei erneut. Ein Browser m
 
 **Bedienung.** Gamepad und Menüwahl wurden mit einem simulierten Gerät geprüft, *Nur Pfeiltasten* mit echten Tastendrücken im Browser. Der Rauchtest öffnet die einzelne Datei ohne Netz in drei Ansichten, geht ein Stück, setzt ein Dachfoto ein, sichert die Zuordnung und lädt sie wieder. Gamepad und Dachfoto wurden nur in Chromium geprüft.
 
-**Weitere Browser.** Je Browser ein vollständiger Ablauf in der CI: Start aus dem Netz, Gehen, zweiter Start aus dem Speicher, fünfmal neu laden, Start ohne Server, alles entfernen, danach die einzelne Datei. Das Modell muss dreimal gleich sein: aus dem Netz, ohne Server und in der einzelnen Datei.
+**Weitere Browser.** An R8.2 gemessen. Je Browser ein vollständiger Ablauf in der CI: Start aus dem Netz, Gehen, zweiter Start aus dem Speicher, fünfmal neu laden, Start ohne Server, alles entfernen, danach die einzelne Datei. Das Modell muss dreimal gleich sein: aus dem Netz, ohne Server und in der einzelnen Datei.
 
 | Browser | 3D | Farben im Foto, Region und Gasse | Ablauf |
 |---|---|---:|---|
@@ -120,4 +117,4 @@ Beim zweiten Start lud der Prüfbrowser die einzelne Datei erneut. Ein Browser m
 - Einzelne GitHub-Rechner mit macOS zeigen in Safari gar kein WebGL an, auch keine einfache Testseite. Der Test erkennt das an einer Kontrollseite und verlässt sich dann auf das von WebGL berechnete Bild.
 - Der Simulator nutzt die Grafik und den Speicher des Macs. Tempo, Speichergrenze und Wärme eines echten iPhones zeigt er nicht.
 
-**Zugänglichkeit.** axe-core 4.14.1 findet auf der Startseite nichts. In der App bleiben zwei Hinweise mittlerer Stufe: Der Seitenzoom ist gesperrt, und die Bedienelemente liegen ausserhalb von Seitenbereichen.
+**Zugänglichkeit.** An R8.2 gemessen: axe-core 4.14.1 findet auf der Startseite nichts. In der App bleiben zwei Hinweise mittlerer Stufe: Der Seitenzoom ist gesperrt, und die Bedienelemente liegen ausserhalb von Seitenbereichen.

@@ -1,4 +1,4 @@
-"""Macht aus der Auslieferung R8.2 die Web-Ausgabe: kleine Seite, Datenblöcke einzeln, Service Worker, Manifest.
+"""Macht aus der Auslieferung R10.1 die Web-Ausgabe: kleine Seite, Datenblöcke einzeln, Service Worker, Manifest.
 
 Die Blöcke sind bytegleich mit den Dateien in diesem Ordner. Der Name enthält den Anfang ihres SHA-256.
 """
@@ -16,7 +16,7 @@ ZIEL = Path('web')
 SKRIPT = {'bankdata': 'shore.gz', 'groves': 'canopy.gz', 'rways': 'roads.gz', 'dtms': 'relief.gz', 'coverr': 'land.gz', 'buildings': 'region.gz'}
 KONSTANTE = {'COVER': ('surface', 'surface.gz', ''), 'DATA': ('city', 'city.gz', ''),
              'PHOTO': ('ortho', 'ortho.webp', 'data:image/webp;base64,'), 'FAR': ('region', 'region.webp', 'data:image/webp;base64,')}
-s = Path('Aarau_Real_R8_2.html').read_text(encoding='utf-8')
+s = Path('Aarau_Real_R10_1.html').read_text(encoding='utf-8')
 bloecke = []
 
 
@@ -51,8 +51,8 @@ ersetze(m.group(0), "const COVER='surface',DATA='city';let PHOTO,FAR;")
 ersetze('\nstartApp()\n;', '\n;')
 ersetze('Aarau und Umgebung werden geladen …</small>', 'Kartendaten werden geladen …</small><progress id="ladung" value="0" aria-label="Kartendaten"></progress>'
         '<button id="nochmals" hidden>Nochmals versuchen</button>')
-ersetze('</section>\n<p>Die optionale Hanggrenze', '</section>\n<section id="offline"><b>Offline auf diesem Gerät</b><small id="offlineInfo">Wird vorbereitet …</small>'
-        '<button id="offlineWeg" hidden>Gespeichertes entfernen</button></section>\n<p>Die optionale Hanggrenze')
+ersetze('<section id="privateData">', '<section id="offline"><b>Offline auf diesem Gerät</b><small id="offlineInfo">Wird vorbereitet …</small>'
+        '<button id="offlineWeg" hidden>Gespeichertes entfernen</button></section>\n<section id="privateData">')
 ersetze('</style></head>', '#ladung{display:block;width:min(70vw,260px);height:8px;margin:14px auto 0;accent-color:#9fefcf}#nochmals{margin:14px auto 0;background:#235f5b}'
         '#offline{background:#1d383e;padding:12px;border-radius:12px;margin-top:12px}#offline small{display:block;margin:6px 0 0;line-height:1.5}'
         '#offline button{background:#34525a;font-size:13px;margin-top:10px}</style></head>')

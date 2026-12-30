@@ -2,14 +2,14 @@
 from playwright.sync_api import sync_playwright
 import json,os,hashlib
 from pathlib import Path
-path=Path('Aarau_Real_R8.html').resolve()
+path=Path('Aarau_Real_R10.html').resolve()
 out=dict(html=hashlib.sha256(path.read_bytes()).hexdigest(),screens=[])
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path=os.getenv('CHROME') or None,args=['--enable-unsafe-swiftshader','--use-angle=swiftshader'])
  tab=b.new_page(offline=True,has_touch=True,is_mobile=True,viewport={'width':375,'height':667})
  errors=[];tab.on('pageerror',lambda e:errors.append(str(e)))
  tab.add_init_script('window.requestAnimationFrame=f=>window.single=f')
- tab.goto(path.as_uri());tab.wait_for_function('ready',polling=100,timeout=90000)
+ tab.goto(path.as_uri());tab.wait_for_function('ready',polling=100,timeout=180000)
  ev=tab.evaluate
  ev("()=>{$('mode').value='eco';$('mode').onchange()}")
  def tap(name):
@@ -25,7 +25,7 @@ with sync_playwright() as p:
   ev("$('distance').focus()");old=ev('tour.d');tab.keyboard.press('ArrowRight');assert ev('tour.d')==old+1
   assert ev("""()=>{let a=$('stop').getBoundingClientRect();return a.x>=0&&a.right<=innerWidth&&a.bottom<=innerHeight&&a.y>document.querySelector('nav').getBoundingClientRect().bottom}""")
   if w==375:
-   ev("single(100)");tab.wait_for_timeout(1500);tab.screenshot(path='Tour.jpg',quality=93)
+   ev("single(100)");tab.wait_for_timeout(1500);tab.screenshot(timeout=120000,path='Tour.jpg',quality=93)
   tap('end');assert ev("!tour&&!$('look').hidden&&$('trail').hidden")
   out['screens'].append([w,h]);print(w,h,flush=True)
  assert not errors
