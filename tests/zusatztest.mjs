@@ -147,6 +147,34 @@ try {
   await taste("keydown", "KeyW"); assert.deepEqual(await taste("keydown", "ArrowUp"), ["KeyW", "ArrowUp"]); assert.deepEqual(await taste("keyup", "ArrowUp"), ["KeyW"], "Taste hängt nach dem Wechsel der Belegung"); assert.deepEqual(await taste("keyup", "KeyW"), []); await wahl("pfeile");
   await p.evaluate("$('mode').value='cpu';$('mode').onchange()"); const karte = [await p.evaluate("P.x"), (await druck("ArrowRight")).weg, await p.evaluate("P.x"), (await druck("ArrowLeft")).weg];
   assert.ok(karte[1] > 10 && karte[2] > karte[0] && karte[3] > 10, "Karte lässt sich nicht seitlich schieben: " + karte); await p.evaluate("$('mode').value='auto';$('mode').onchange()"); await p.evaluate("$('tasten').value='alle';$('tasten').onchange()");
+  // Geht das Loslassen verloren oder wechselt die Belegung dazwischen, darf danach keine Taste hängen.
+  const haenger = await p.evaluate(() => {
+    const taste = (art, code, ctrlKey = false) => document.body.dispatchEvent(new KeyboardEvent(art, { code, ctrlKey, bubbles: true, cancelable: true }));
+    const ab = c => taste("keydown", c), auf = c => taste("keyup", c), weg = () => window.dispatchEvent(new Event("blur"));
+    const stelle = (id, wert) => { $(id).value = wert; $(id).onchange(); }, aus = {}, frisch = () => { stelle("mode", "auto"); stelle("tasten", "pfeile"); visit(1); if (P.fly) land(); };
+    const ende = name => { aus[name] = [...keys]; keys.clear(); };
+    frisch(); ab("ArrowUp"); weg(); stelle("tasten", "alle"); ab("ArrowUp"); auf("ArrowUp"); const neigung = P.pitch; for (let i = 0; i < 30; i++) tick(1 / 60); aus.kippt = P.pitch - neigung; ende("fokusverlust");
+    frisch(); ab("ArrowUp"); stelle("tasten", "alle"); ab("ArrowUp"); auf("ArrowUp"); ende("wechselBeimHalten");
+    frisch(); stelle("mode", "cpu"); ab("ArrowLeft"); weg(); stelle("mode", "auto"); ab("ArrowLeft"); auf("ArrowLeft"); ende("karteDann3D");
+    frisch(); begin(false); ab("ArrowUp"); aus.geht = keys.has("KeyW") && !tour; auf("ArrowUp"); ende("tourende");
+    // Zufällige Folgen aus Drücken, Loslassen, Fokusverlust, Belegung, Ansicht und Gamepad. Wer alles loslässt, hält nichts mehr.
+    let z = 1, faelle = 0; const w = n => (z = z * 48271 % 2147483647) % n, codes = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "PageUp", "PageDown", "KeyW", "KeyE", "ShiftLeft"], unten = new Set(), folge = [];
+    frisch(); aus.zufall = [];
+    for (let i = 0; i < 4000 && !aus.zufall.length; i++) {
+      const c = codes[w(codes.length)], was = w(40); let tat;
+      if (was < 18) { const strg = w(6) === 0; tat = "ab " + c + (strg ? "+Strg" : ""); taste("keydown", c, strg); unten.add(c); }
+      else if (was < 32) { tat = "auf " + c; auf(c); unten.delete(c); }
+      else if (was < 34) { tat = "blur"; weg(); unten.clear(); }
+      else if (was < 36) { tat = "tasten"; stelle("tasten", $("tasten").value === "alle" ? "pfeile" : "alle"); }
+      else if (was < 37) { tat = "ansicht"; stelle("mode", flat ? "auto" : "cpu"); }
+      else { tat = "gamepad"; pad = { buttons: Array.from({ length: 17 }, (_, k) => ({ pressed: k > 4 && k < 8 && w(2) === 0, value: 0 })), axes: [0, 0, 0, 0] }; tick(1 / 60); pad = null; }
+      folge.push(tat);
+      if (w(12) === 0) { unten.forEach(auf); unten.clear(); faelle++; folge.push("alle auf"); if (keys.size) aus.zufall = [...keys, "nach", ...folge.slice(-12)]; }
+    }
+    aus.genug = faelle > 200 || aus.zufall.length > 0; frisch(); return aus;
+  });
+  assert.deepEqual(haenger, { kippt: 0, fokusverlust: [], wechselBeimHalten: [], karteDann3D: [], geht: true, tourende: [], zufall: [], genug: true }, "Taste hängt nach verlorenem Loslassen");
+  await p.evaluate("$('tasten').value='alle';$('tasten').onchange()");
   console.log("Nur Pfeiltasten: gehen, drehen, Höhe, Karte schieben; Buchstaben ohne Wirkung, keine Taste hängt");
 
   const stau = await p.evaluate(() => {

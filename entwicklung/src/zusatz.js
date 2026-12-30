@@ -80,20 +80,24 @@ render=now=>{lesePad();r8Render(now);if(leer)fuelle()};
 const nurPfeile={ArrowUp:'KeyW',ArrowDown:'KeyS',PageUp:'KeyE',PageDown:'KeyQ'},flachPfeile={ArrowLeft:'KeyA',ArrowRight:'KeyD'};
 const uebersetzt=new Map();
 function uebersetze(e){
+ // Jede Taste löst genau das, was ihr letzter Druck gesetzt hat. Geht das Loslassen verloren, etwa in einem anderen Fenster, zählt erst der nächste Druck.
+ const alt=uebersetzt.get(e.code);uebersetzt.delete(e.code);
  if(e.type==='keyup'){
   // Loslassen gilt immer, auch wenn inzwischen Ctrl gedrückt oder ein Menü offen ist. Sonst hängt die Taste.
-  const c=uebersetzt.get(e.code);if(c){uebersetzt.delete(e.code);Object.defineProperty(e,'code',{value:c})}
+  if(alt)Object.defineProperty(e,'code',{value:alt});
   return
  }
+ if(alt)keys.delete(alt);
  if($('tasten').value!=='pfeile'||e.altKey||e.ctrlKey||e.metaKey)return;
  if(/^(Key|Digit)/.test(e.code)){e.stopImmediatePropagation();return}
  const c=nurPfeile[e.code]||flat&&flachPfeile[e.code];
  if(!c||tour?.art||$('align').open||!$('shade').hidden||e.target.matches?.('input,select'))return;
- e.preventDefault();uebersetzt.set(e.code,c);Object.defineProperty(e,'code',{value:c})
+ e.preventDefault();keys.delete(e.code);uebersetzt.set(e.code,c);Object.defineProperty(e,'code',{value:c})
 }
-// Mit den Eingaben verfällt auch die gemerkte Übersetzung. Sonst gilt sie nach einem Loslassen ausserhalb des Fensters weiter, und die nächste Taste hängt.
-const r8Clear=clearInputs;
-clearInputs=onblur=$('tasten').onchange=()=>{r8Clear();uebersetzt.clear()};
+// Nicht in clearInputs: Das läuft auch mitten in einem Tastendruck, der eine Tour beendet, und die Taste bliebe hängen.
+const r8Blur=onblur;
+onblur=e=>{r8Blur(e);uebersetzt.clear()};
+$('tasten').onchange=()=>{clearInputs();uebersetzt.clear()};
 
 // --- Rückstau: Wie viele Bilder liegen bei der Grafik, wenn das nächste gezeichnet wird? Fragt nur nach, wartet nie. ---
 recordTiming=now=>{
