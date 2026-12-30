@@ -28,7 +28,7 @@ export async function server() {
 export const abdruck = async () => {
   const f = async b => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", b)), x => x.toString(16).padStart(2, "0")).join("").slice(0, 16), h = new Float64Array(20000);
   for (let i = 0; i < h.length; i++) h[i] = ground(minX + 9 + i * 7919 % 16140, minZ + 9 + i * 104729 % 11080);
-  const bild = b => { const c = document.createElement("canvas"); c.width = c.height = 256; const x = c.getContext("2d"); x.drawImage(b, 0, 0, 256, 256); return x.getImageData(0, 0, 256, 256).data; };
+  const bild = b => { const c = document.createElement("canvas"); c.width = c.height = 256; const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(b, 0, 0, 256, 256); return x.getImageData(0, 0, 256, 256).data; };
   return { gelaende: await f(heights), boden: await f(landMask), stadt: await f(surface), haeuser: await f(pack3), kronen: await f(crowns), hoehen: await f(h), luftbild: await f(bild(air)), region: await f(bild(horizon)), zu: BLOCKFREI() };
   function BLOCKFREI() { return typeof geladen === "undefined" ? 0 : geladen.size; }
 };

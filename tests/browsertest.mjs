@@ -1,7 +1,7 @@
 // Prüft Web-Ausgabe und einzelne Datei in weiteren Browsern über deren eigenen WebDriver, ohne zusätzliche Pakete.
 // Aufruf: node tests/browsertest.mjs firefox | webkitgtk | safari | iphone
 // AARAU_TREIBER=<Pfad> und AARAU_BROWSER=<Pfad> wählen andere Programme, AARAU_BELEGE=<Ordner> speichert Bilder.
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { readFile, writeFile } from "node:fs/promises";
 import { createServer } from "node:net";
 import path from "node:path";
@@ -17,6 +17,13 @@ const arten = {
 assert.ok(arten[art], "Browser angeben: " + Object.keys(arten).join(", "));
 const { treiber, port: schalter, wunsch } = arten[art], port = await new Promise(r => { const s = createServer().listen(0, "127.0.0.1", () => { const p = s.address().port; s.close(() => r(p)); }); });
 const t0 = Date.now(), zeit = () => ((Date.now() - t0) / 1000).toFixed(0) + " s";
+if (art === "iphone") {
+  // Der Simulator braucht Minuten zum Hochfahren, länger als safaridriver wartet. Darum zuerst starten und Safari öffnen.
+  const simctl = (...a) => execFileSync("xcrun", ["simctl", ...a], { encoding: "utf8", timeout: 420000 }), alle = Object.entries(JSON.parse(simctl("list", "devices", "available", "-j")).devices);
+  const [system, geraet] = alle.filter(([n]) => n.includes("iOS")).flatMap(([n, g]) => g.filter(x => x.name.startsWith("iPhone")).map(x => [n.split(".").pop(), x])).at(-1);
+  if (geraet.state !== "Booted") simctl("boot", geraet.udid); simctl("bootstatus", geraet.udid, "-b"); simctl("launch", geraet.udid, "com.apple.mobilesafari"); await schlaf(8000);
+  wunsch["safari:deviceUDID"] = geraet.udid; delete wunsch["safari:deviceType"]; console.log(`iphone: ${geraet.name}, ${system}, bereit nach ${zeit()}`);
+}
 const prozess = spawn(process.env.AARAU_TREIBER || treiber, schalter(port), { stdio: ["ignore", "ignore", "inherit"] });
 prozess.on("error", e => { console.error("Treiber startet nicht: " + e.message); process.exit(1); });
 let sitzung = "", bidi = null;
@@ -56,7 +63,7 @@ async function grund() {
 const s = await server(); s.dateien.set("/aarau-real/eine.html", await readFile(process.env.AARAU_DATEI || path.join(root, "Aarau_Real_R8_2.html")));
 try {
   for (let i = 0; ; i++) try { await ruf("/status", undefined, 5000); break; } catch (e) { if (i > 50) throw e; await schlaf(200); }
-  const k = await ruf("/session", { capabilities: { alwaysMatch: wunsch } }, 300000); sitzung = "/session/" + k.sessionId; if (k.capabilities.webSocketUrl) bidi = await verbinde(k.capabilities.webSocketUrl);
+  let k; for (let i = 0; !k; i++) try { k = await ruf("/session", { capabilities: { alwaysMatch: wunsch } }, 300000); } catch (e) { if (i > 2) throw e; console.log("Sitzung kam nicht zustande, neuer Versuch: " + e.message.slice(0, 120)); await schlaf(10000); } sitzung = "/session/" + k.sessionId; if (k.capabilities.webSocketUrl) bidi = await verbinde(k.capabilities.webSocketUrl);
   await ruf("/timeouts", { script: 90000, pageLoad: 90000 });
   console.log(`${art}: ${k.capabilities.browserName} ${k.capabilities.browserVersion} ${k.capabilities.platformName || ""} · Sitzung nach ${zeit()}`);
 
@@ -67,7 +74,7 @@ try {
   console.log(`${art}: 3D mit WebGL ${g.gl ? 2 : 1}, Texturen bis ${g.groesste} · Erststart nach ${zeit()} · ${g.info}`);
 
   // Gezeichnetes Bild, laufende Bilder und ein Stück zu Fuss.
-  const farben = "(()=>{renderer.render(scene,camera);const c=document.createElement('canvas');c.width=64;c.height=48;const x=c.getContext('2d');x.drawImage(renderer.domElement,0,0,64,48);const d=x.getImageData(0,0,64,48).data,s=new Set();for(let i=0;i<d.length;i+=4)s.add(d[i]>>3<<10|d[i+1]>>3<<5|d[i+2]>>3);return s.size})()";
+  const farben = "(()=>{renderer.render(scene,camera);const c=document.createElement('canvas');c.width=64;c.height=48;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(renderer.domElement,0,0,64,48);const d=x.getImageData(0,0,64,48).data,s=new Set();for(let i=0;i<d.length;i+=4)s.add(d[i]>>3<<10|d[i+1]>>3<<5|d[i+2]>>3);return s.size})()";
   await seite("arrive(3)"); await schlaf(1500); const region = await seite(farben); if (out) await writeFile(path.join(out, art + "-region.png"), Buffer.from(await ruf("/screenshot"), "base64"));
   const weg = await seite("(()=>{visit(1);if(P.fly)land();const x=P.x,z=P.z;keys.add('KeyW');let l=0;for(let i=0;i<90;i++){tick(1/60);l=Math.max(l,Math.abs(P.y-ground(P.x,P.z)-1.7))}keys.clear();return[Math.hypot(P.x-x,P.z-z),l]})()");
   await schlaf(1500); const gasse = await seite(farben); if (out) await writeFile(path.join(out, art + "-gasse.png"), Buffer.from(await ruf("/screenshot"), "base64"));
