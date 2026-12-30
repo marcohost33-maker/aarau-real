@@ -1,4 +1,4 @@
-// Zusatz der Auslieferung: ruhigeres Bild, Gamepad, Bedienung nur mit Pfeiltasten, Rückstau im Gerätetest.
+// Zusatz der Auslieferung: ruhigeres Bild ohne schwarzes Aufblitzen, Gamepad, Bedienung nur mit Pfeiltasten, Rückstau im Gerätetest.
 // Modell, Bewegung und Kollision bleiben die gemessene R8: Jeder Schritt läuft durch deren tick().
 
 // --- Bild zwischen zwei Schritten ---
@@ -9,6 +9,7 @@ let vorher=lage(),nachher=vorher;
 // Wer im System «Bewegung reduzieren» wählt, geht ohne Wippen der Kamera.
 const ruhig=matchMedia('(prefers-reduced-motion:reduce)');
 function stelleKamera(eco){
+ leer=false;
  const jetzt=lage();
  // Nur der Weg des letzten Schritts wird verteilt. Ein Ortswechsel ausserhalb davon und Ziehen im Bild wirken sofort.
  const ruht=eco||tour?.paused||jetzt.some((v,i)=>i<3&&v!==nachher[i]),rest=ruht?0:1-clamp(acc*60);
@@ -18,6 +19,18 @@ function stelleKamera(eco){
   return v-rest*d
  });
  camera.position.set(x,ruhig.matches?y:y+b,z);camera.rotation.set(pitch,-yaw,0,'YXZ')
+}
+
+// --- Kein leeres Bild ---
+// Eine neue Auflösung löscht die Leinwand. R8 zeichnete danach erst beim nächsten Bild und bei offenem Dialog gar nicht:
+// Bei jedem Wechsel der automatischen Qualität blitzte es schwarz, nach dem Drehen des Geräts blieb der Hintergrund leer.
+let leer=false;
+const r8Resize=resize;
+resize=onresize=()=>{r8Resize();leer=true};
+function fuelle(){
+ leer=false;
+ if(flat)drawFlat();
+ else if(renderer&&!ctxLost){const eco=$('mode').value==='eco';stelleKamera(eco);uniforms.eco.value=eco?1:0;renderer.render(scene,camera)}
 }
 
 // --- Gamepad mit Standardbelegung ---
@@ -61,7 +74,7 @@ tick=dt=>{
  }else r8Tick(dt);
  nachher=lage()
 };
-render=now=>{lesePad();r8Render(now)};
+render=now=>{lesePad();r8Render(now);if(leer)fuelle()};
 
 // --- Nur Pfeiltasten: einhändig und ohne Kürzel aus einzelnen Buchstaben (WCAG 2.1.4) ---
 const nurPfeile={ArrowUp:'KeyW',ArrowDown:'KeyS',PageUp:'KeyE',PageDown:'KeyQ'},flachPfeile={ArrowLeft:'KeyA',ArrowRight:'KeyD'};

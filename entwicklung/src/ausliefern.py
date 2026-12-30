@@ -24,6 +24,8 @@ ersetze('© swisstopo · Aarau Real R8<', '© swisstopo · Aarau Real R8.2<')
 # Die Tasten müssen vor den Zuhörern der Tour übersetzt sein, darum steht dieser Zuhörer am Anfang.
 ersetze('<script>const COVER=', '<script>for(const art of ["keydown","keyup"])window.addEventListener(art,e=>uebersetze(e),true);\nconst COVER=')
 ersetze("camera.position.set(P.x,P.y+bob,P.z);camera.rotation.set(P.pitch,-P.yaw,0,'YXZ');", 'stelleKamera(eco);')
+# Die automatische Qualität ändert die Auflösung nach dem Zeichnen und löscht damit das fertige Bild. Der Zusatz zeichnet es neu.
+ersetze('renderer.setPixelRatio(scale)}', 'renderer.setPixelRatio(scale);leer=true}')
 # Fehlt Speicher, kann Safari eine von der Grafik gezeichnete Leinwand nicht zurücklesen (WebKit 259676). Dann ging die ganze 3D-Ansicht verloren.
 # Darum im Hauptspeicher zeichnen. Die Körnung der Fassaden kommt zuletzt: Scheitert sie, bleibt die Fassade ohne Körnung.
 ersetze("draw(c.getContext('2d'));let t=new T.CanvasTexture(c)",

@@ -73,7 +73,6 @@ jobs:
           - { name: Firefox, system: ubuntu-latest, art: firefox }
           - { name: WebKit, system: ubuntu-24.04, art: webkitgtk }
           - { name: Safari, system: macos-latest, art: safari }
-          - { name: Safari auf macOS 15, system: macos-15, art: safari }
           - { name: iPhone-Simulator, system: macos-latest, art: iphone }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

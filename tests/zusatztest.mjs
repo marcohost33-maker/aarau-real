@@ -62,6 +62,21 @@ try {
   // Gegenprobe: Dieselbe Messung muss das Ruckeln der R8 finden.
   assert.ok(vor.find(t => t.name === "120 Hz").streuung > 80 && vor.find(t => t.name === "60 Hz ±0,3 ms").streuung > 20, "Messung findet das Ruckeln der R8 nicht");
 
+  // Nach jedem Bildaufruf muss ein Bild stehen. Hier zeichnet die App wirklich. R8 zeigte beim Qualitätswechsel und nach dem Drehen bei offenem Dialog eine leere Fläche.
+  const flaeche = () => {
+    const g = renderer.getContext(), stumm = renderer.render, farben = c => {
+      let a; if (c) a = c.getImageData(0, 0, sw, sh).data; else { const w = g.drawingBufferWidth, h = g.drawingBufferHeight; a = new Uint8Array(w * h * 4); g.readPixels(0, 0, w, h, g.RGBA, g.UNSIGNED_BYTE, a); }
+      const s = new Set(); for (let i = 0; i < a.length; i += 388) s.add(a[i] >> 3 << 10 | a[i + 1] >> 3 << 5 | a[i + 2] >> 3); return s.size; };
+    renderer.render = echtesZeichnen; const aus = {}, bild = ms => naechstesBild(uhr += ms), karte = $("flat").getContext("2d", { willReadFrequently: true });
+    visit(1); if (P.fly) land(); lastQuality = 0; const q = quality; let n = 0; while (quality === q && n++ < 60) bild(60); aus.wechsel = quality < q; aus.qualitaet = farben();
+    modal("prefs"); onresize(); bild(17); aus.gedreht = farben(); $("mode").value = "eco"; $("mode").onchange(); bild(17); aus.sparmodus = farben();
+    $("mode").value = "cpu"; $("mode").onchange(); bild(17); aus.karte = farben(karte); modal(); $("mode").value = "auto"; $("mode").onchange(); bild(17); renderer.render = stumm; return aus;
+  };
+  const [leer, voll] = await Promise.all([alt.page.evaluate(flaeche), neu.page.evaluate(flaeche)]);
+  assert.ok(leer.wechsel && [leer.qualitaet, leer.gedreht, leer.sparmodus, leer.karte].every(n => n === 1), "Messung findet die leeren Bilder der R8 nicht: " + JSON.stringify(leer));
+  assert.ok(voll.wechsel && [voll.qualitaet, voll.gedreht, voll.sparmodus, voll.karte].every(n => n > 60), "Leeres Bild: " + JSON.stringify(voll));
+  console.log(`Kein leeres Bild: beim Qualitätswechsel ${voll.qualitaet} Farben statt ${leer.qualitaet}, hinter dem offenen Dialog ${voll.gedreht} statt ${leer.gedreht}`);
+
   const p = neu.page;
   const sprung = await p.evaluate(() => {
     const bild = ms => naechstesBild(uhr += ms), ab = () => hypot(camera.position.x - P.x, camera.position.y - P.y - bob, camera.position.z - P.z);

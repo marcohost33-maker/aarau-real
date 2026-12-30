@@ -1,15 +1,17 @@
 // Prüft Web-Ausgabe und einzelne Datei in weiteren Browsern über deren eigenen WebDriver, ohne zusätzliche Pakete.
 // Aufruf: node tests/browsertest.mjs firefox | webkitgtk | safari | iphone
 // AARAU_TREIBER=<Pfad> und AARAU_BROWSER=<Pfad> wählen andere Programme, AARAU_BELEGE=<Ordner> speichert Bilder.
-import { execFileSync, spawn } from "node:child_process";
+import { execFile, execFileSync, spawn } from "node:child_process";
 import { readFile, writeFile } from "node:fs/promises";
+import { request } from "node:http";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { promisify } from "node:util";
 import { inflateSync } from "node:zlib";
 import assert from "node:assert/strict";
 import { ablage, abdruck, root, server } from "./webserver.mjs";
-const art = process.argv[2], out = process.env.AARAU_BELEGE, programm = process.env.AARAU_BROWSER, schlaf = ms => new Promise(r => setTimeout(r, ms));
+const art = process.argv[2], out = process.env.AARAU_BELEGE, programm = process.env.AARAU_BROWSER, lauf = promisify(execFile), schlaf = ms => new Promise(r => setTimeout(r, ms));
 const arten = {
   firefox: { treiber: "geckodriver", port: p => ["--port", String(p), "--websocket-port", String(p + 1)], wunsch: { browserName: "firefox", webSocketUrl: true, "moz:firefoxOptions": { ...programm && { binary: programm }, args: [...process.env.DISPLAY ? [] : ["-headless"], "-width", "640", "-height", "400"], prefs: { "webgl.force-enabled": true } } } },
   webkitgtk: { treiber: "WebKitWebDriver", port: p => ["--port=" + p], wunsch: { "webkitgtk:browserOptions": { binary: programm || "/usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/MiniBrowser", args: ["--automation"] } } },
@@ -30,9 +32,13 @@ if (art === "iphone") {
 const prozess = spawn(process.env.AARAU_TREIBER || treiber, schalter(port), { stdio: ["ignore", "ignore", "inherit"] });
 prozess.on("error", e => { console.error("Treiber startet nicht: " + e.message); process.exit(1); });
 let sitzung = "", bidi = null;
+// Jeder Aufruf hat seine eigene Verbindung: Der Treiber schliesst ruhende, während ein langsames Foto entsteht.
 async function ruf(weg, inhalt, ms = 120000) {
-  const a = await fetch(`http://127.0.0.1:${port}${sitzung}${weg}`, { method: inhalt === undefined ? "GET" : inhalt === null ? "DELETE" : "POST", headers: { "content-type": "application/json" }, body: inhalt ? JSON.stringify(inhalt) : undefined, signal: AbortSignal.timeout(ms) }), j = await a.json();
-  if (!a.ok) throw Error(`${weg}: ${j.value?.error} ${String(j.value?.message).slice(0, 300)}`); return j.value;
+  const { ok, text } = await new Promise((r, e) => {
+    const a = request({ host: "127.0.0.1", port, path: sitzung + weg || "/", agent: false, timeout: ms, method: inhalt === undefined ? "GET" : inhalt === null ? "DELETE" : "POST", headers: { "content-type": "application/json" } }, x => { const t = []; x.on("data", d => t.push(d)); x.on("error", e); x.on("end", () => r({ ok: x.statusCode < 300, text: Buffer.concat(t).toString() })); });
+    a.on("timeout", () => a.destroy(Error(`${weg}: keine Antwort nach ${ms / 1000} s`))); a.on("error", x => e(Error(`${weg}: ${x.message}${prozess.exitCode ?? prozess.signalCode ? `, Treiber beendet (${prozess.exitCode ?? prozess.signalCode})` : ""}`))); a.end(inhalt ? JSON.stringify(inhalt) : undefined);
+  }), v = JSON.parse(text).value;
+  if (!ok) throw Error(`${weg}: ${v?.error} ${String(v?.message).slice(0, 300)}`); return v;
 }
 // Firefox führt klassische WebDriver-Skripte in einer Sandbox aus, die let und const der Seite nicht sieht. BiDi rechnet in der Seite selbst.
 async function verbinde(url) {
@@ -61,7 +67,7 @@ const gezeichnet = "(()=>{renderer.render(scene,camera);const g=renderer.getCont
 // Dasselbe in einem Foto, also in dem, was man sieht. Nicht jedes Foto kann WebGL zeigen, darum gibt es zwei Quellen und eine Kontrollseite.
 async function foto(name) {
   const quellen = { browser: async () => Buffer.from(await ruf("/screenshot"), "base64"), schirm: async () => {
-    const datei = path.join(out || tmpdir(), `${art}-${name}-schirm.png`); if (art === "safari") execFileSync("screencapture", ["-x", datei], { timeout: 30000 }); else if (geraet) execFileSync("xcrun", ["simctl", "io", geraet.udid, "screenshot", datei], { timeout: 60000, stdio: "ignore" }); else return null; return readFile(datei); } };
+    const datei = path.join(out || tmpdir(), `${art}-${name}-schirm.png`); if (art === "safari") await lauf("screencapture", ["-x", datei], { timeout: 30000 }); else if (geraet) await lauf("xcrun", ["simctl", "io", geraet.udid, "screenshot", datei], { timeout: 60000 }); else return null; return readFile(datei); } };
   const r = { text: "", zahl: 0, skizze: "" };
   for (const [q, f] of Object.entries(quellen)) { let b; try { const png = await f(); if (!png) continue; if (out) await writeFile(path.join(out, `${art}-${name}-${q}.png`), png); b = farben(png); } catch (e) { b = { zahl: 0, skizze: String(e).slice(0, 300) }; } r.text += `${r.text && ", "}${q} ${b.zahl}`; if (b.zahl >= r.zahl) Object.assign(r, b); }
   return r;

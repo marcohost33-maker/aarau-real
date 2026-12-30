@@ -8,6 +8,9 @@ Modell, Bewegung und Kollision sind gleich wie in R8.
 - **Web-Ausgabe** unter `web/`: Der erste Start lädt 20 statt 27,7 MB und zeigt den Fortschritt. Jeder Datenblock wird geprüft. Danach startet die App auch ohne Netz und lässt sich installieren. Die Adresse bleibt bei neuen Fassungen gleich. Die einzelne Datei gibt es weiterhin.
 - **Gamepad** und **Nur Pfeiltasten** als neue Bedienarten.
 - **Gerätetest** zählt neu, wie viele Bilder bei der Grafik warten.
+- **3D bleibt erhalten**, wenn der Browser wegen Speichermangels eine Textur nicht zurücklesen kann. Bisher blieb dann nur das Luftbild.
+- **Schutz vor Absturzschleifen** in der Web-Ausgabe: Bricht der Browser die Seite kurz nach dem Start ab, startet sie im Sparmodus, nach zwei Abbrüchen mit dem Luftbild.
+- **Zugänglichkeit:** Wer im System *Bewegung reduzieren* wählt, geht ohne Wippen der Kamera. Vorlesehilfen erkennen die beiden Steuerflächen.
 - Die Ansicht der Brückenprofile hat jetzt eine Sicherheitsrichtlinie.
 
 ## R8.1 · 30. Dezember 2026

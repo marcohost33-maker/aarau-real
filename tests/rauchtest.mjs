@@ -42,16 +42,18 @@ for (const [name, viewport, gl, touch] of [["gross", { width: 1280, height: 720 
       console.log(`${name}: ${walk.way.toFixed(2)} m gegangen, Augenhöhe auf ${walk.gap.toFixed(3)} m genau, ${region}/${street} Farben`);
       // Eigenes Dachfoto: Bild laden, einsetzen, Zuordnung sichern und wieder laden. Die Sicherheitsrichtlinie muss das zulassen.
       const bild = Buffer.from(await page.evaluate(() => { showArt(0); naechstesBild(performance.now()); const c = document.createElement("canvas"); c.width = 400; c.height = 200; const x = c.getContext("2d"); x.fillStyle = "#c33"; x.fillRect(0, 0, 200, 200); x.fillStyle = "#3a6"; x.fillRect(200, 0, 200, 200); return c.toDataURL().split(",")[1]; }), "base64");
+      // Das Ereignis «close» kommt nach dem Schliessen verzögert. Öffnet der Test vorher wieder, räumt es die neue Auswahl ab.
+      const zu = knopf => page.evaluate(k => new Promise(r => { $("align").addEventListener("close", () => r(), { once: true }); k ? $(k).click() : $("align").close(); }), knopf);
       const waehle = async () => { await page.evaluate(() => $("editPhoto").click()); await page.setInputFiles("#photoInput", { name: "privat.png", mimeType: "image/png", buffer: bild }); await page.waitForFunction(() => !$("mountPhoto").disabled, null, { polling: 100, timeout: 20000 }); };
-      await waehle(); await page.evaluate(() => $("mountPhoto").click());
+      await waehle(); await zu("mountPhoto");
       await page.evaluate(() => $("editPhoto").click());
       const [d] = await Promise.all([page.waitForEvent("download", { timeout: 20000 }), page.evaluate(() => $("saveNotes").click())]);
       const json = await readFile(await d.path()), daten = JSON.parse(json);
       assert.match(daten.imageSHA256, /^[0-9a-f]{64}$/, name + ": Bildprüfwert fehlt"); assert.ok(!json.includes("privat.png") && !json.includes("data:"), name + ": JSON verrät Bild oder Dateinamen");
-      await page.evaluate(() => $("align").close()); await waehle();
+      await zu(); await waehle();
       await page.setInputFiles("#jsonInput", { name: "zuordnung.json", mimeType: "application/json", buffer: json });
       await page.waitForFunction(() => $("acheck").textContent.includes("stimmen überein"), null, { polling: 100, timeout: 20000 });
-      await page.evaluate(() => $("align").close());
+      await zu();
       console.log(`${name}: Dachfoto eingesetzt, Zuordnung gesichert und wieder geladen`);
     } else console.log(`${name}: Luftbildkarte mit ${region} Farben`);
     await page.evaluate("$('places').click()"); assert.ok(await page.isVisible("#list button, #dest button"), name + ": Ortswahl fehlt"); await shot(page, name + "-orte");
