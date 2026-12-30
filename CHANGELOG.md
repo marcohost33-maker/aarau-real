@@ -5,6 +5,7 @@
 Modell, Bewegung und Kollision sind gleich wie in R8.
 
 - **Gleichmässiges Bild:** Die App rechnet 60 Schritte je Sekunde. Je nach Bildschirm zeigte ein Bild bisher keinen, einen oder zwei davon. Bei 120 Hz stand jedes zweite Bild still, bei 60 Hz bis zu jedes dritte. Neu zeigt jedes Bild die passende Zwischenstellung.
+- **Kein schwarzes Aufblitzen:** Passte die App die Bildqualität an, erschien bisher jedes Mal ein leeres Bild. Drehte man das Gerät bei offenen Einstellungen, blieb der Hintergrund leer. Beides ist behoben.
 - **Web-Ausgabe** unter `web/`: Der erste Start lädt 20 statt 27,7 MB und zeigt den Fortschritt. Jeder Datenblock wird geprüft. Danach startet die App auch ohne Netz und lässt sich installieren. Die Adresse bleibt bei neuen Fassungen gleich. Die einzelne Datei gibt es weiterhin.
 - **Gamepad** und **Nur Pfeiltasten** als neue Bedienarten.
 - **Gerätetest** zählt neu, wie viele Bilder bei der Grafik warten.

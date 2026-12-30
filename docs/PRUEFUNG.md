@@ -62,7 +62,7 @@ Die beiden Reihen unterscheiden sich viel stärker als die Fassungen. Ein Tempog
 
 ## Auslieferung R8.2
 
-R8 wurde aus den Dateien dieses Repositorys bytegleich nachgebaut. Die 16 079 seitlichen Wege wurden an R8.1 nochmals gemessen: gleiche Zahlen und gleiche 48 offenen Wege wie im Protokoll. R8.2 ergänzt Sicherheitsrichtlinie, Beschreibung, Symbol, Fassungsnummer und den Zusatz `zusatz.js`. Bewegung, Bildtakt, Bedienung und Web-Ausgabe prüft auch die CI.
+R8 wurde aus den Dateien dieses Repositorys bytegleich nachgebaut. Die 16 079 seitlichen Wege wurden an R8.1 nochmals gemessen: gleiche Zahlen und gleiche 48 offenen Wege wie im Protokoll. R8.2 ergänzt Sicherheitsrichtlinie, Beschreibung, Symbol, Fassungsnummer und den Zusatz `zusatz.js`. Bewegung, Bildtakt, Bedienung und Web-Ausgabe prüft auch die CI, dazu den Start in Firefox, WebKit, Safari und im iPhone-Simulator.
 
 **Bewegung.** Ein fester Ablauf aus Gehen, Sprint, Flug, Rundflug, zwei Touren und Regionalflug ergibt in R8 und R8.2 dieselben 135 840 Zahlen, auf das letzte Bit.
 
@@ -81,17 +81,43 @@ R8 wurde aus den Dateien dieses Repositorys bytegleich nachgebaut. Die 16 079 se
 - Die Zwischenstellung zeigt die Bewegung höchstens einen Schritt später, also bis zu 16,7 ms. Ziehen im Bild und Ortswechsel wirken sofort. Der Sparmodus zeigt wie bisher ganze Schritte.
 - Ob es auf einem echten Bildschirm sichtbar ruhiger wirkt, wurde nicht geprüft.
 
+**Leere Bilder.** Eine neue Auflösung löscht die Leinwand. R8 ändert sie nach dem Zeichnen und zeichnet bei offenem Dialog nicht nach. Gezählt sind die Farben im fertigen Bild, eine leere Fläche hat eine.
+
+| Nach diesem Ereignis | Farben R8 | Farben R8.2 |
+|---|---:|---:|
+| Wechsel der automatischen Bildqualität | 1 | 417 |
+| Neue Fenstergrösse bei offenen Einstellungen | 1 | 417 |
+
+Am Bildschirm von WebKitGTK waren vor der Korrektur 4 von 160 Aufnahmen leer, danach keine von 160.
+
 **Rückstau.** Mit Softwaregrafik in Chromium wartete beim Zeichnen in einer Messung mit 151 Bildern kein früheres Bild, in einem Gerätetest mit 127 Bildern höchstens eines. Eine Begrenzung auf zwei hätte also nichts bewirkt und wurde nicht eingebaut.
 
 **Web-Ausgabe.** Gelände, Boden, Gebäude, Bäume, Luftbilder und 20 000 Bodenhöhen sind gleich wie in der einzelnen Datei. Ein beschädigter Block wird erkannt, neu geholt und nie gespeichert. Ohne Netz, bei hängendem Server, bei Abbruch mitten in der Seite und bei Fehler 503 startet die gespeicherte Fassung. Bricht ein Update ab, bleibt die alte offline nutzbar. Eine zurückgezogene Seite (404) erscheint nicht aus dem Speicher. Die Seite wird erst abgelegt, wenn alle Blöcke gespeichert sind.
 
-**Prüfung der Prüfungen.** Sieben gezielt eingebaute Programmfehler in Lader, Service Worker und Zusatz wurden von den Tests gefunden, dazu die 25 Fehler der Gegenprobe im Repository. Das Einbauen der sieben Programmfehler läuft nicht in der CI.
+**Prüfung der Prüfungen.** Sieben gezielt eingebaute Programmfehler in Lader, Service Worker und Zusatz wurden von den Tests gefunden, dazu acht weitere in den Korrekturen für leere Bilder, Textur, Wippen und Absturzschutz und die 27 Fehler der Gegenprobe im Repository. Das Einbauen dieser fünfzehn Programmfehler läuft nicht in der CI. Unentdeckt blieb, das Ereignis `pagehide` im Absturzschutz wegzulassen: Es sichert nur ältere Browser ab, die beim Verlassen kein `visibilitychange` melden. Bildtakt, leere Bilder und die nicht lesbare Leinwand misst der Zusatztest auch an R8 und verlangt, dass er die Fehler dort findet.
 
 | Zeit bis zum Start, 50 Mbit/s, zwei Läufe | Einzelne Datei | Web-Ausgabe |
 |---|---:|---:|
 | Erster Start | 5,6 und 6,3 s | 5,2 und 5,2 s |
 | Zweiter Start | 5,4 und 5,4 s | 1,8 und 1,8 s |
 
-Beim zweiten Start lud der Prüfbrowser die einzelne Datei erneut. Ein Browser mit grösserem Zwischenspeicher kann sie behalten und ist dann schneller. Der JavaScript-Speicher der laufenden App ist praktisch gleich, 58 und 56 MB.
+Beim zweiten Start lud der Prüfbrowser die einzelne Datei erneut. Ein Browser mit grösserem Zwischenspeicher kann sie behalten und ist dann schneller.
 
-**Bedienung.** Gamepad und Menüwahl wurden mit einem simulierten Gerät geprüft, *Nur Pfeiltasten* mit echten Tastendrücken im Browser. Der Rauchtest öffnet die einzelne Datei ohne Netz in drei Ansichten, geht ein Stück, setzt ein Dachfoto ein, sichert die Zuordnung und lädt sie wieder. Geprüft wurde nur in Chromium.
+**Speicher.** Chromium mit Softwaregrafik, 390 × 664 Punkte, fünf Läufe je Ausgabe. Der Seitenprozess brauchte beim Start höchstens 687 bis 770 MB mit der einzelnen Datei und 691 bis 740 MB mit der Web-Ausgabe; ein Unterschied ist damit nicht belegt. Dazu kommen rund 220 MB für Texturen und Geometrie. Auf Handys mit wenig Speicher kann der Browser die Seite deshalb abbrechen. Dafür gibt es den Schutz vor Absturzschleifen: In WebKit wurde der Seitenprozess hart beendet, der nächste Start lief im Sparmodus, der übernächste mit dem Luftbild.
+
+**Bedienung.** Gamepad und Menüwahl wurden mit einem simulierten Gerät geprüft, *Nur Pfeiltasten* mit echten Tastendrücken im Browser. Der Rauchtest öffnet die einzelne Datei ohne Netz in drei Ansichten, geht ein Stück, setzt ein Dachfoto ein, sichert die Zuordnung und lädt sie wieder. Gamepad und Dachfoto wurden nur in Chromium geprüft.
+
+**Weitere Browser.** Je Browser ein vollständiger Ablauf in der CI: Start aus dem Netz, Gehen, zweiter Start aus dem Speicher, fünfmal neu laden, Start ohne Server, alles entfernen, danach die einzelne Datei. Das Modell muss dreimal gleich sein: aus dem Netz, ohne Server und in der einzelnen Datei.
+
+| Browser | 3D | Farben im Foto, Region und Gasse | Ablauf |
+|---|---|---:|---|
+| Firefox 162, Linux | ja | 458 und 360 | bestanden |
+| WebKitGTK 2.52.6, Linux | ja | 512 und 380 | bestanden |
+| Safari 27.2, macOS 26 | ja | 475 und 379 | bestanden |
+| Safari 26.2, iPhone-16e-Simulator mit iOS 26.2 | ja | 425 und 361 | bestanden |
+
+- Dabei fielen zwei Fehler auf, die Chromium nie zeigte. Nach dem Neuladen blieb die Seite in WebKit zeitweise weiss, weil der Service Worker mit einem Blob antwortete. In Safari ging die 3D-Ansicht verloren, wenn sich die Fassadentextur nicht zurücklesen liess. Beides ist behoben.
+- Einzelne GitHub-Rechner mit macOS zeigen in Safari gar kein WebGL an, auch keine einfache Testseite. Der Test erkennt das an einer Kontrollseite und verlässt sich dann auf das von WebGL berechnete Bild.
+- Der Simulator nutzt die Grafik und den Speicher des Macs. Tempo, Speichergrenze und Wärme eines echten iPhones zeigt er nicht.
+
+**Zugänglichkeit.** axe-core 4.14.1 findet auf der Startseite nichts. In der App bleiben zwei Hinweise mittlerer Stufe: Der Seitenzoom ist gesperrt, und die Bedienelemente liegen ausserhalb von Seitenbereichen.

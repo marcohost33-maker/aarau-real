@@ -58,12 +58,12 @@ Mit *Tastatur: Nur Pfeiltasten* in den Einstellungen geht alles einhändig: **�
 - Aarau Real ist eine virtuelle Erkundung, **keine Navigationshilfe**. Die Touren folgen Strassenachsen und können über Fahrbahnen führen.
 - Fassaden, Vegetation, Licht, Strassenbreiten und Brückenbauten sind Annäherungen. Innenräume gibt es nicht.
 - 48 von 16 079 geprüften seitlichen Wegen an Brückenzufahrten sind noch nicht begehbar.
-- Geprüft wurde in Browsern am Rechner. Tests auf echten Handys und mit echten Gamepads stehen aus.
+- Geprüft wurde in Chromium, Firefox und Safari am Rechner und im iPhone-Simulator. Tests auf echten Handys und mit echten Gamepads stehen aus.
 - Das Projekt ist privat und kein Angebot der Stadt Aarau, eines Kantons, des Bundes oder von swisstopo.
 
 ## Nachbauen und prüfen
 
-Die App entsteht ohne Netz aus den Dateien in [`entwicklung/`](entwicklung/README.md) und ist bytegleich nachbaubar. Bei jeder Änderung prüft die CI den Nachbau, die Prüfsummen, die Messprotokolle, die Geodaten, den Start in Chromium und die Web-Ausgabe samt Offline-Start und Update. Eine Gegenprobe baut siebenundzwanzig Fehler ein und verlangt, dass jeder gefunden wird. Messwerte und Grenzen stehen in [docs/PRUEFUNG.md](docs/PRUEFUNG.md), Neuerungen in [CHANGELOG.md](CHANGELOG.md), die nächsten Schritte in [ROADMAP.md](ROADMAP.md).
+Die App entsteht ohne Netz aus den Dateien in [`entwicklung/`](entwicklung/README.md) und ist bytegleich nachbaubar. Bei jeder Änderung prüft die CI den Nachbau, die Prüfsummen, die Messprotokolle, die Geodaten, den Start in Chromium, Firefox, WebKit, Safari und im iPhone-Simulator und die Web-Ausgabe samt Offline-Start und Update. Eine Gegenprobe baut siebenundzwanzig Fehler ein und verlangt, dass jeder gefunden wird. Messwerte und Grenzen stehen in [docs/PRUEFUNG.md](docs/PRUEFUNG.md), Neuerungen in [CHANGELOG.md](CHANGELOG.md), die nächsten Schritte in [ROADMAP.md](ROADMAP.md).
 
 ## Rechte
 
