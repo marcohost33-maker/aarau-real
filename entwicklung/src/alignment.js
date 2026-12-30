@@ -51,13 +51,59 @@ function mountField(id,canvas,meta){
 {
  const dlg=$('align'),plane=$('aplane'),src=$('asource'),sample=$('asample'),input=$('photoInput'),status=$('acheck');
  let source=null,points=[],dims,serial=0,id,coeff,active=null;
- const pins=[];
+ const pins=[],cornerKeys=[];
+ let chosen=0,identity=null,reading=0;
+ const notes=$('jsonInput');
+ function selectCorner(i){
+  chosen=i;for(let j=0;j<4;j++){
+   pins[j]?.setAttribute('aria-pressed',i===j);
+   cornerKeys[j]?.setAttribute('aria-pressed',i===j)
+  }
+ }
+ // Re-identify the original bytes only. No image data, filename or EXIF in the exported record.
+ async function identify(file){
+  if(!globalThis.crypto?.subtle)return null;
+  try{
+   const digest=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());
+   return Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('')
+  }catch{return null}
+ }
+ function invalidate(){reading++}
+ function fail(reason){status.dataset.error='true';status.textContent=reason}
+ $('restorePhoto').onclick=()=>notes.click();
+ notes.onchange=async()=>{
+  const file=notes.files[0];notes.value='';
+  if(!file||!source||active)return;
+  const seq=++reading;
+  try{
+   if(file.size>32768)throw Error();
+   const data=JSON.parse(await file.text());
+   if(seq!==reading||!dlg.open)return;
+   const {j,count}=artFields.get(id);
+   if(data?.schema==='AarauReal/7')return fail('R7 enthält keinen Bildabgleich. Bitte die Ecken einmal neu setzen.');
+   if(data?.schema!=='AarauReal/8')throw Error();
+   if(data.front!==id||data.bay!==j+1||data.bays!==count)return fail('Die Datei gehört zu einem anderen Dachfeld.');
+   if(!identity||data.imageSHA256!==identity||!Array.isArray(data.input)||data.input.length!==2||!dims.every((n,i)=>n===data.input[i]))
+    return fail('Das Bild stimmt nicht überein. Bitte die ursprüngliche Datei wählen.');
+   const q=data.corners;
+   if(!Array.isArray(q)||q.length!==4||!q.every(v=>Array.isArray(v)&&v.length===2)||!squareProject(q))throw Error();
+   // Never import precomputed matrices or geometry, only the four validated pairs.
+   points=q.map(([x,y])=>[x,y]);selectCorner(0);preview();
+   status.textContent='Bild und Feld stimmen überein. Vorschau vor der Übernahme prüfen.'
+  }catch{if(seq===reading)fail('Keine gültige Zuordnung. Die bisherige Auswahl bleibt erhalten.')}
+ };
+ plane.addEventListener('click',e=>{
+  if(!source||active||e.target.closest('button'))return;
+  const b=plane.getBoundingClientRect();invalidate();
+  points[chosen]=[clamp((e.clientX-b.left)/b.width),clamp((e.clientY-b.top)/b.height)];preview()
+ });
  function layout(){
   if(!source)return;
   const area=$('astage'),scale=min((area.clientWidth-48)/src.width,(area.clientHeight-48)/src.height);
   plane.style.width=src.width*scale+'px';plane.style.height=src.height*scale+'px'
  }
  function preview(final=true){
+  status.dataset.error='false';
   points.forEach(([x,y],i)=>{pins[i].style.left=x*100+'%';pins[i].style.top=y*100+'%'});
   $('atrace').firstElementChild.setAttribute('points',points.map(([x,y])=>[x*100,y*100].join(',')).join(' '));
   coeff=squareProject(points);$('mountPhoto').disabled=!coeff||!final;$('proof').hidden=!coeff;
@@ -65,14 +111,17 @@ function mountField(id,canvas,meta){
   status.textContent=final?'Vorschau bereit · 512 × 256 px':'Beim Loslassen wird die Vorschau aktualisiert.';
   if(final)rectify(source,coeff,sample)
  }
- function reset(){points=[[.1,.1],[.9,.1],[.9,.9],[.1,.9]];preview()}
+ function reset(){invalidate();selectCorner(0);points=[[.1,.1],[.9,.1],[.9,.9],[.1,.9]];preview()}
  for(let i=0;i<4;i++){
   const pin=document.createElement('button');pin.className='pin';pin.innerHTML='<span>'+(i+1)+'</span>';
   pin.setAttribute('aria-label','Ecke '+(i+1)+' '+['oben links','oben rechts','unten rechts','unten links'][i]);
   pins.push(pin);plane.append(pin);
+  const key=document.createElement('button');key.textContent=i+1;key.setAttribute('aria-label',pin.getAttribute('aria-label'));
+  key.onclick=()=>selectCorner(i);pin.onclick=()=>selectCorner(i);
+  cornerKeys.push(key);$('corners').append(key);
   pin.onpointerdown=e=>{
    if(active||e.button!==0)return;
-   pin.setPointerCapture(e.pointerId);
+   invalidate();selectCorner(i);pin.setPointerCapture(e.pointerId);
    active={pointer:e.pointerId,x:e.clientX,y:e.clientY,start:points[i].slice()}
   };
   pin.onpointermove=e=>{
@@ -89,15 +138,16 @@ function mountField(id,canvas,meta){
   pin.onkeydown=e=>{
    const step={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
    if(!step)return;
-   e.preventDefault();points[i]=points[i].map((n,j)=>clamp(n+step[j]*(e.shiftKey?10:1)/(j?src.height:src.width)));preview()
+   invalidate();selectCorner(i);e.preventDefault();points[i]=points[i].map((n,j)=>clamp(n+step[j]*(e.shiftKey?10:1)/(j?src.height:src.width)));preview()
   }
  }
  function clean(){
-  active=source=coeff=null;points=[];input.value='';src.width=src.height=1;
+  invalidate();identity=null;notes.value='';$('restorePhoto').hidden=$('corners').hidden=true;
+  status.dataset.error='false';active=source=coeff=null;points=[];input.value='';src.width=src.height=1;
   sample.getContext('2d').clearRect(0,0,512,256);
   plane.hidden=$('proof').hidden=$('undoPins').hidden=true;$('aempty').hidden=false;
   $('mountPhoto').disabled=true;status.textContent='';
-  $('guidance').textContent='Nur eigene oder freigegebene Aufnahmen verwenden. Das Bild bleibt bis zum Neuladen in dieser Sitzung.'
+  $('guidance').textContent='Nur eigene oder freigegebene Fotos verwenden. Für gespeicherte Ecken zuerst das Originalbild wählen. Alles bleibt lokal.'
  }
  $('editPhoto').onclick=()=>{
   if(!tour?.art)return;
@@ -105,7 +155,7 @@ function mountField(id,canvas,meta){
   const field=artFields.get(id),[x,,z]=field.points[0];
   clean();clearInputs();pauseTiming();$('alignPlace').textContent='Rathausgasse · '+name;
   $('alocation').textContent='Feld '+(field.j+1)+' von '+field.count+' · LV95 '+Math.round(2645200+x)+' / '+Math.round(1249900-z);
-  $('removePhoto').hidden=$('saveNotes').hidden=!photoSlots.has(id);
+  $('removePhoto').hidden=!photoSlots.has(id);$('saveNotes').hidden=!photoSlots.get(id)?.meta.imageSHA256;
   if(photoSlots.has(id))status.textContent='Ein lokales Foto ist eingesetzt. Du kannst es hier ersetzen oder entfernen.';
   dlg.showModal();dlg.scrollTop=0
  };
@@ -116,23 +166,26 @@ function mountField(id,canvas,meta){
   if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>20000000){status.textContent='Bitte ein JPG, PNG oder WebP bis 20 MB wählen.';return}
   const url=URL.createObjectURL(file),img=new Image();
   try{
-   status.textContent='Foto wird eingelesen …';img.src=url;await img.decode();
+   status.textContent='Foto wird eingelesen …';
+   const digest=await identify(file);
+   if(job!==serial||!dlg.open)return;
+   identity=digest;img.src=url;await img.decode();
    if(job!==serial||!dlg.open)return;
    const w=img.naturalWidth,h=img.naturalHeight,scale=min(1,1600/max(w,h));
    if(min(w,h)<64||w*h>36000000||max(w/h,h/w)>8)throw Error();
    dims=[w,h];src.width=Math.round(w*scale);src.height=Math.round(h*scale);
    const ctx=src.getContext('2d',{willReadFrequently:true});ctx.fillStyle='#eee7d8';ctx.fillRect(0,0,src.width,src.height);
    ctx.drawImage(img,0,0,src.width,src.height);source=ctx.getImageData(0,0,src.width,src.height);
-   plane.hidden=$('undoPins').hidden=false;$('aempty').hidden=true;
-   $('guidance').textContent='Ziehe die Punkte auf die vier Ecken eines Feldes. Beginne oben links und folge dem Uhrzeigersinn. Oben liegt die Dachkante, unten die Hauswand.';
-   layout();reset();dlg.scrollTop=0
+   $('restorePhoto').hidden=!identity;$('corners').hidden=plane.hidden=$('undoPins').hidden=false;$('aempty').hidden=true;
+   $('guidance').textContent='Punkte ziehen oder Nummer wählen und ins Bild tippen. Oben links beginnen, dann im Uhrzeigersinn. Die Dachkante liegt oben.';
+   layout();reset();if(!identity)status.textContent='Bildabgleich nicht verfügbar. Vorschau nur in dieser Sitzung.';dlg.scrollTop=0
   }catch(e){if(job===serial){clean();status.textContent='Foto nicht lesbar. Wähle ein Bild ab 64 px und bis 36 Megapixel.'}}
   finally{URL.revokeObjectURL(url)}
  };
  $('mountPhoto').onclick=()=>{
   if(!source||!coeff||active||!tour?.art||ctxLost)return;
   const {j,count}=artFields.get(id);
-  mountField(id,sample,{schema:'AarauReal/7',front:id,bay:j+1,bays:count,view:views[tour.n][1],input:dims,working:[src.width,src.height],output:[512,256],corners:points.map(p=>p.slice()),homography:coeff.slice(),yawRadians:P.yaw,pitchRadians:P.pitch,rights:'ungeprüft',verification:'zweite Aufnahme ausstehend'});
+  mountField(id,sample,{schema:'AarauReal/8',imageSHA256:identity,front:id,bay:j+1,bays:count,view:views[tour.n][1],input:dims,working:[src.width,src.height],output:[512,256],corners:points.map(p=>p.slice()),homography:coeff.slice(),yawRadians:P.yaw,pitchRadians:P.pitch,rights:'ungeprüft',verification:'zweite Aufnahme ausstehend'});
   $('artStatus').textContent='Lokales Foto';dlg.close()
  };
  $('saveNotes').onclick=()=>{

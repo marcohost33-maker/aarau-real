@@ -9,17 +9,18 @@ function captureStats(){
   let k=Math.ceil(q*c.n);
   for(let i=0;i<c.hist.length;i++)if((k-=c.hist[i])<=0)return i
  }
- return {version:'R7',running:c.live,activeSeconds:Math.round(c.elapsed)/1000,intervals:c.n,
+ return {version:'R8',running:c.live,activeSeconds:Math.round(c.elapsed)/1000,intervals:c.n,
   medianMs:quantile(.5),p95Ms:quantile(.95),over50Ms:c.slow,over2000Ms:c.stalls,maxMs:Math.round(c.max),
   modes:[...c.modes],maxTriangles:c.tri,maxCalls:c.calls,maxGeometries:c.geo,maxTextures:c.tex,
   minPixels:c.minPix||0,maxPixels:c.maxPix,backgroundEvents:c.background,contextLosses:c.loss}
 }
 function reportTiming(){
+ travelReport();
  const r=captureStats(),live=r?.running;
  $('beginLog').textContent=live?'Beenden':r?'Neu messen':'Messung starten';
  $('beginLog').disabled=flat&&!live;$('getLog').hidden=!r;
  $('logText').textContent=!r?(flat?'Für den Gerätetest 3D wählen.':'Bis zu 10 Minuten in 3D. Menüs und ruhende Bilder pausieren die Messung.'):
-  (live?'Läuft':'Beendet')+' · '+r.activeSeconds.toFixed(1)+' s · '+r.intervals+' Intervalle'+(r.intervals?' · Median '+r.medianMs+' ms · P95 '+r.p95Ms+' ms · '+r.over50Ms+' über 50 ms':'')
+  (live?'Läuft':'Beendet')+' · '+r.activeSeconds.toFixed(1)+' s · '+r.intervals+' Intervalle'+(r.intervals?' · Median '+r.medianMs+' ms · P95 '+(r.p95Ms===2000?'≥ ':'')+r.p95Ms+' ms · '+r.over50Ms+' über 50 ms':'')
 }
 function startTiming(){
  capture={live:true,prev:null,hist:new Uint32Array(2001),elapsed:0,n:0,slow:0,stalls:0,max:0,tri:0,calls:0,geo:0,tex:0,maxPix:0,minPix:0,modes:new Set(),background:0,loss:0}
@@ -44,7 +45,7 @@ $('beginLog').onclick=()=>{
  startTiming();modal();toast('Gerätetest läuft · Stopp in Einstellungen')
 };
 $('getLog').onclick=()=>{
- const a=document.createElement('a');a.download='Aarau_Real_R7_Geraetetest.json';
+ const a=document.createElement('a');a.download='Aarau_Real_R8_Geraetetest.json';
  a.href=URL.createObjectURL(new Blob([JSON.stringify(captureStats(),null,2)],{type:'application/json'}));
  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 };

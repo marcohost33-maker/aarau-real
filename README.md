@@ -1,6 +1,6 @@
 <h1 align="center">Aarau Real</h1>
 
-<p align="center"><b><a href="https://marcohost33-maker.github.io/aarau-real/">▶ Im Browser öffnen</a></b> &nbsp;·&nbsp; Fassung R7.1 &nbsp;·&nbsp; Geodaten bearbeitet, © swisstopo</p>
+<p align="center"><b><a href="https://marcohost33-maker.github.io/aarau-real/">▶ Im Browser öffnen</a></b> &nbsp;·&nbsp; Fassung R8.1 &nbsp;·&nbsp; Geodaten bearbeitet, © swisstopo</p>
 <p align="center"><sub>Aarau und Umgebung in 3D · eine Datei · läuft offline · ohne Konto · sendet keine Daten</sub></p>
 
 <p align="center"><img src="docs/region.jpg" width="760" alt="Bildschirmfoto: schräger Blick von oben auf Buchs bei Aarau mit Häusern, Bäumen, Strassen und einem türkisfarbenen Bach. Unten liegen zwei runde Steuerfelder und die Knöpfe Zu Fuss und Flug."></p>
@@ -13,11 +13,11 @@ Geh zu Fuss durch die Rathausgasse, flieg über die Aare oder wandere von Aarau 
 
 ## So startest du
 
-Am einfachsten im Browser: **https://marcohost33-maker.github.io/aarau-real/** Der erste Start lädt 27,6 MB.
+Am einfachsten im Browser: **https://marcohost33-maker.github.io/aarau-real/** Der erste Start lädt 27,7 MB.
 
 Ohne Netz:
 
-1. [Aarau_Real_R7_1.html](Aarau_Real_R7_1.html) öffnen und *Download raw file* drücken. Die Datei ist 27,6 MB gross.
+1. [Aarau_Real_R8_1.html](Aarau_Real_R8_1.html) öffnen und *Download raw file* drücken. Die Datei ist 27,7 MB gross.
 2. Die Datei mit einem aktuellen Browser öffnen. JavaScript muss aktiv sein. Der Start braucht einen Moment.
    - Die Vorschau der Dateien-App auf iPhone und iPad führt kein JavaScript aus. Die Datei dort in einem Browser öffnen.
 
@@ -44,8 +44,8 @@ Die meisten anderen Tasten und ein Tipp ins Bild beenden eine laufende Tour. In 
 
 - **Aarau Stadt:** acht Ansichten, ein Spaziergang von der Kettenbrücke zur Rathausgasse und ein Rundflug von 52 Sekunden.
 - **Region:** Aarau und alle neun Nachbargemeinden, dazu drei Ortsteile und vier weitere Orte. 16 Touren ab der Rathausgasse, in beide Richtungen, von 1,2 bis 8,3 km.
-- **Bemalte Dachhimmel:** fünf Nahansichten in der Rathausgasse. Die Malereien sind freie Entwürfe. Du kannst ein eigenes Foto auf ein Dachfeld legen; es bleibt auf deinem Gerät.
-- **Höhenprofile der Brücken:** [Aarau_Real_R7_Brueckenprofile.html](Aarau_Real_R7_Brueckenprofile.html) zeigt die Stellen, an denen Brücke und Gelände noch nicht zusammenpassen.
+- **Bemalte Dachhimmel:** fünf Nahansichten in der Rathausgasse. Die Malereien sind freie Entwürfe. Du kannst ein eigenes Foto auf ein Dachfeld legen; es bleibt auf deinem Gerät. Die Zuordnung lässt sich als JSON sichern und mit demselben Originalbild wieder laden.
+- **Höhenprofile der Brücken:** [Aarau_Real_R8_Brueckenprofile.html](Aarau_Real_R8_Brueckenprofile.html) vergleicht R7 und R8 an 80 Stellen, an denen Brücke und Gelände nicht zusammenpassten. 48 davon sind noch offen.
 
 <p align="center"><img src="docs/orte.jpg" width="760" alt="Bildschirmfoto: das Menü Orte in Aarau mit einer Luftbildkarte, acht nummerierten Zielen und den Knöpfen Spaziergang, Rundflug und Bemalte Dachhimmel."></p>
 
@@ -53,7 +53,7 @@ Die meisten anderen Tasten und ein Tipp ins Bild beenden eine laufende Tour. In 
 
 - Aarau Real ist eine virtuelle Erkundung, **keine Navigationshilfe**. Die Touren folgen Strassenachsen und können über Fahrbahnen führen.
 - Fassaden, Vegetation, Licht, Strassenbreiten und Brückenbauten sind Annäherungen. Innenräume gibt es nicht.
-- 80 von 16 079 geprüften seitlichen Wegen an Brückenzufahrten sind noch nicht begehbar.
+- 48 von 16 079 geprüften seitlichen Wegen an Brückenzufahrten sind noch nicht begehbar.
 - Geprüft wurde in Browsern am Rechner. Tests auf echten Handys stehen aus.
 - Das Projekt ist privat und kein Angebot der Stadt Aarau, eines Kantons, des Bundes oder von swisstopo.
 

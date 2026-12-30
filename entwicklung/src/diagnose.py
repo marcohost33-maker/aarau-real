@@ -1,4 +1,4 @@
-"""Same independent probes against any Aarau Real R6 or R7 standalone."""
+"""Same independent probes against any Aarau Real R7 or R8 standalone."""
 import json,hashlib,os,sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright

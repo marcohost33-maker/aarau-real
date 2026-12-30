@@ -1,0 +1,112 @@
+{
+ "version": "R8",
+ "method": "next animation callback",
+ "median": 146.3000000002794,
+ "max": 216.5,
+ "mode": "eco",
+ "rows": [
+  {
+   "index": 1,
+   "nextFrameMs": 52.40000000037253,
+   "calls": 34,
+   "triangles": 67495,
+   "pixels": [
+    270,
+    480
+   ]
+  },
+  {
+   "index": 3,
+   "nextFrameMs": 166.39999999990687,
+   "calls": 43,
+   "triangles": 63619,
+   "pixels": [
+    270,
+    480
+   ]
+  },
+  {
+   "index": 9,
+   "nextFrameMs": 177.10000000009313,
+   "calls": 33,
+   "triangles": 40517,
+   "pixels": [
+    270,
+    480
+   ]
+  },
+  {
+   "index": 7,
+   "nextFrameMs": 216.5,
+   "calls": 34,
+   "triangles": 39191,
+   "pixels": [
+    270,
+    480
+   ]
+  },
+  {
+   "index": 11,
+   "nextFrameMs": 84.40000000037253,
+   "calls": 32,
+   "triangles": 36831,
+   "pixels": [
+    270,
+    480
+   ]
+  },
+  {
+   "index": 1,
+   "nextFrameMs": 90.40000000037253,
+   "calls": 34,
+   "triangles": 67495,
+   "pixels": [
+    270,
+    480
+   ]
+  },
+  {
+   "index": 3,
+   "nextFrameMs": 151.40000000037253,
+   "calls": 43,
+   "triangles": 63619,
+   "pixels": [
+    270,
+    480
+   ]
+  },
+  {
+   "index": 9,
+   "nextFrameMs": 141.20000000018626,
+   "calls": 33,
+   "triangles": 40517,
+   "pixels": [
+    270,
+    480
+   ]
+  },
+  {
+   "index": 7,
+   "nextFrameMs": 112.39999999990687,
+   "calls": 34,
+   "triangles": 39191,
+   "pixels": [
+    270,
+    480
+   ]
+  },
+  {
+   "index": 11,
+   "nextFrameMs": 159.8000000002794,
+   "calls": 32,
+   "triangles": 36831,
+   "pixels": [
+    270,
+    480
+   ]
+  }
+ ],
+ "hash": "c8651b6e0a526a5d9e6e097762c54595e33199687ef7eb6e6524a40ed92be24a",
+ "cancelledAndRestored": true,
+ "engine": "143.0.7499.0"
+}

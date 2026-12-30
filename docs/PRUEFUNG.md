@@ -1,43 +1,65 @@
-# Aarau Real R7 · Messprotokoll
+# Aarau Real R8 · Messprotokoll
 
-30. Dezember 2026 · Vergleich der ausgelieferten R6 mit R7 in derselben Umgebung. Die Messungen gelten für den Browserprüfstand.
+30. Dezember 2026 · Vergleich von R7 und R8 in derselben Umgebung, Chromium 143 mit Softwaregrafik. Die Rohwerte liegen in [`entwicklung/`](../entwicklung/README.md) und werden von `src/audit.py` geprüft. Auf echten Handys wurde nicht gemessen.
 
-## Wechsel zwischen Gemeinden
+## Seitliche Wege an Brücken
 
-Je Vergleich wurden die beiden Fassungen einmal in der Reihenfolge R6, R7, R7, R6 und einmal in umgekehrter Reihenfolge gestartet. Nach einem Aufwärmbild wechselte jede Browserinstanz zu denselben fünf Zielen. Die Zeit umfasst Szenenaufbau, Rendern und synchrones Auslesen eines Pixels. Chromium 143 mit SwiftShader, Sparmodus, 345 × 216 Renderpixel. Die App selbst liest im normalen Zeichenablauf keine Testpixel aus.
-
-| Zeit in Millisekunden | R6 | R7 |
-|---|---:|---:|
-| Median der ersten 10 Wechsel | 461,5 | 235,2 |
-| Median der zweiten 10 Wechsel | 447,6 | 200,7 |
-| Median aller 20 Wechsel | 448,6 | 220,8 |
-| Kleinster Einzelwert | 280,0 | 150,2 |
-| Grösster Einzelwert | 816,4 | 273,2 |
-
-Die Medianzeit sank in diesem Test um 50,8 %. Beide Fassungen erreichten im Median 60 Zeichenaufrufe, 76 145 Dreiecke und 222 Geometrien. Die neue Einzeldatei ist 18 023 Byte grösser. Der frühere R6-Messwert von 555 ms stammt aus einer anderen Messreihe. Für den Vergleich wurden beide Artefakte neu gemessen.
-
-In einem separaten Diagnoseversuch dauerte ein R6-Wechsel im Median 337,5 ms. Ohne den Ornamentzweig waren es 318,5 ms, ohne diesen Zweig und ohne Aktualisierung des Strassenplans 94,0 ms. Aus dem letzten Versuch fehlt ein Teil der Darstellung. Er dient nur zur Eingrenzung. Die Ergebnisse isolieren keine einzelne GPU-Operation. Die Teilzeitmessung enthält Browserwarteschlangen. Mediane einzelner Phasen addieren sich nicht zwingend zum Gesamtmedian. Die Dateien prof6.json und prof7.json enthalten alle Rohwerte.
-
-## Querwege und Brücken
-
-| Richtung | R6 bestanden | R7 bestanden | Auswertbar | R7 offen |
+| Richtung | R7 bestanden | R8 bestanden | Auswertbar | R8 offen |
 |---|---:|---:|---:|---:|
-| Senkrecht | 5 367 | 5 370 | 5 380 | 10 |
-| Schräg zurück | 4 780 | 5 285 | 5 324 | 39 |
-| Schräg vorwärts | 5 256 | 5 344 | 5 375 | 31 |
-| Gesamt | 15 403 | 15 999 | 16 079 | 80 |
+| Senkrecht | 5 370 | 5 370 | 5 380 | 10 |
+| Schräg zurück | 5 285 | 5 305 | 5 324 | 19 |
+| Schräg vorwärts | 5 344 | 5 356 | 5 375 | 19 |
+| Gesamt | 15 999 | 16 031 | 16 079 | 48 |
 
-Die Proben nutzen vier Längspositionen je Zufahrt und zwei Seiten. Die schräge Linie verschiebt sich je Meter quer zusätzlich um 25 cm in Längsrichtung. Pro Richtung starteten 5 624 Kandidaten. Wasser, Gebäude, sonstige Blockaden und Endpunkte auf weiteren Brückenflächen werden getrennt gezählt und aus dieser Stichprobe herausgenommen. Die Auswertung vergleicht die Identität sämtlicher Fälle. Kein zuvor bestandener Seitenweg fiel aus. Der seitliche Prüfschritt blieb höchstens 2,8 cm lang. Die Steuerung sperrt weiterhin Höhensprünge über 7 cm je Bewegungsteilschritt. Bestehen bedeutet hier simulierte Durchgängigkeit. Eine realistische Steigung oder ein öffentlich benutzbarer Fussweg wird damit nicht nachgewiesen.
+- Ein Weg besteht, wenn kein Höhensprung zwischen zwei Messpunkten über 7 cm liegt. Die Punkte liegen höchstens 2,8 cm auseinander. Kein in R7 bestandener Weg fiel zurück.
+- 38 der 48 offenen Wege liegen an den Achsen 329 und 362, 40 an geschätzten Zufahrten. Die Gruppen überschneiden sich. Der grösste Sprung misst 1,447 m.
+- Die Ansicht `Aarau_Real_R8_Brueckenprofile.html` zeigt alle 80 in R7 offenen Wege im Vergleich.
+- Bestehen heisst: im Modell begehbar. Über echte Wege sagt das nichts aus.
 
-- Die senkrechten Problemstellen der Achsen 262 und 330 bestehen. Die zehn übrigen senkrechten Fehler liegen an den Achsen 329 und 362. Auf den geschätzten Verlängerungen erreichen die Abweichungen mehrere Meter. Alle 80 offenen Fälle sind unter Aarau_Real_R7_Brueckenprofile.html einzeln auswertbar. 73 betreffen die Gruppe mit hohem Geländeversatz, 40 geschätzte Zufahrten. Die Gruppen überschneiden sich.
-- Alle 377 Achsen gelangen beim Gehen und Sprinten in beiden Richtungen ans Ziel. Bei 342 davon liegen auf beiden Seiten eigene Anschlussketten vor. Alle 717 modellierten Zufahrten bestehen die Längsprobe, 39 bleiben Schätzungen.
-- Bei bekanntem vorherigem Niveau bestehen 377 von 377 Deckachsen mit 327 448 Höhenproben. Ohne Referenz sind es 376. Der gemeinsame Kartenpunkt von 51 und 282 in Buchs bleibt ohne Ebene mehrdeutig. Die simulierten Starts über beide Menütasten wurden auf vier Bildschirmgrössen geprüft.
-- Bei geradliniger Verlängerung der Deckachsen bestehen 329 von 377 gegenüber 310 in R6. Dieses Verfahren folgt keinen abbiegenden Wegen und hat keine Information zur vorherigen Höhe.
+## Achsen und Touren
 
-## Bilder, Bedienung und Daten
+| Prüfung | R7 | R8 |
+|---|---:|---:|
+| Geradlinig verlängerte Achsen bestanden | 329 von 377 | 346 von 377 |
+| Achsen mit Steuerung begangen, Gehen und Sprint, beide Richtungen | 377 von 377 | 377 von 377 |
+| Modellierte Zufahrten in Längsrichtung, 39 davon geschätzt | 717 von 717 | 717 von 717 |
 
-- Die neue Vorauswahl für Strassen lieferte im Vergleich mit derselben Zeichenroutine ohne Vorauswahl auf zehn Kartenflächen keine abweichenden Farbkanäle. Bei 395 364 Dreiecken in 151 Kachelbeobachtungen lag die grösste Komponentenabweichung gegenüber den Standardnormalen von Three.js unter 0,00000006.
-- Die Projektionsprüfung verglich die vier Ecken von 100 Vierecken und verwarf drei ungültige Eingaben. Ein Vierfarbbild bestätigte die Orientierung. Ersetzen und Entfernen änderten die Texturzahl wie erwartet. Der Test kontrollierte Dateiimport, fehlerhafte Datei, Maus, Tastatur, Vorschau, getrennte Motivzuordnung und JSON-Export. Die Beispielansicht zeigt ein programmgeneriertes Ornament, keine verifizierte Originalaufnahme.
-- Die Zeitmessung wurde mit kontrollierten Bildintervallen von 20, 60 und 30 ms geprüft. Der Median betrug 30 ms, P95 lag bei 60 ms. Ein künstlicher Zeitverlauf bestätigte das Ende nach 600 erfassten Sekunden. Es lief kein zehnminütiger physischer Gerätetest. Es wurden weder Temperatur noch maximaler Systemspeicher gemessen.
-- Chromium prüfte 3D, 2D, zwei gleichzeitige Berührungen, Kontextverlust und Wiederherstellung. WebKit 26.5 prüfte den Ortswechsel von Buchs nach Rupperswil und die Bewegung. Firefox 153 und Chromium prüften den 2D-Ersatzmodus mit und ohne Dekompressionsfunktion. Alle 16 Touren wurden in beiden Richtungen simuliert. Die neue Fotofunktion wurde unter Chromium geprüft.
-- Die separate Profilansicht wurde über alle Fälle und Filterkombinationen bei 320, 375 und 1 280 Pixeln Breite geprüft. Die browserbasierten Tests ersetzen keine Prüfung auf iPhone SE, Android und Laptop.
+Alle 16 Touren liefen in beide Richtungen durch, zusammen 69,166 km einfache Weglänge. Alle 17 Ziele wurden in 3D und 2D geöffnet.
+
+## Gegenprobe mit der Steuerung
+
+Zusätzliche Wege wurden als Höhenprofil, im Gehen und im Sprint geprüft. Reihe A half bei der Wahl der Übergangsbreite. Reihe B wurde erst nach dem Festlegen von R8 gewählt.
+
+| Reihe | Höhenprofil | Gehen | Sprint | Alle drei | Gehen und Sprint verschieden |
+|---|---:|---:|---:|---:|---:|
+| A · R7, 5 343 Wege | 5 166 | 5 168 | 5 170 | 5 166 | 2 |
+| A · R8 | 5 298 | 5 298 | 5 298 | 5 298 | 0 |
+| A · R8 mit Hanggrenze 45° | 5 298 | 5 204 | 5 202 | 5 202 | 2 |
+| B · R7, 5 305 Wege | 5 251 | 5 253 | 5 253 | 5 251 | 0 |
+| B · R8 | 5 272 | 5 273 | 5 272 | 5 271 | 1 |
+
+- In Reihe B bleibt der Sprint an Achse 66 um 24,47 mm neben dem Ziel, Gehen gelingt. An Achse 362 erreichen beide das Ziel trotz eines Sprungs von 75,05 mm. Profil, Gehen und Sprint liefern also nicht immer dasselbe Ergebnis.
+- An Achse 329 entfielen in Reihe A ein Gehziel und drei Sprintziele, die in R7 trotz zu steiler Stelle erreichbar waren.
+- Die Hanggrenze 45° ist ein Versuch: An den Achsen 237 und 310 weichen Gehen und Sprint voneinander ab.
+
+## Ortswechsel
+
+Zwei Reihen mit vertauschter Reihenfolge, je Fassung 20 Wechsel zu fünf festen Zielen, Sparmodus, 345 × 216 Renderpixel, mit erzwungenem Auslesen eines Pixels.
+
+| Zeit in Millisekunden | R7 | R8 |
+|---|---:|---:|
+| Median Reihe R7, R8, R8, R7 | 291,75 | 265,80 |
+| Median Reihe R8, R7, R7, R8 | 186,20 | 182,15 |
+| Median aller 20 Wechsel | 220,35 | 211,25 |
+
+Die beiden Reihen unterscheiden sich viel stärker als die Fassungen. Ein Tempogewinn ist damit **nicht** belegt. Der eingebaute Test misst etwas anderes, nämlich die Zeit bis zum nächsten Bildaufruf: hier 146,3 ms im Median und 216,5 ms im Maximum.
+
+## Dachfoto und Bedienung
+
+- Ausrichtung, Ersetzen und Entfernen wurden mit einem Prüfbild aus vier Farben kontrolliert. Falsches Bild, falsches Dachfeld, ungültiges Viereck und altes Format wurden abgewiesen. Mit dem richtigen Original liess sich die Zuordnung nach dem Neuladen wieder verwenden.
+- Der Ortswechseltest liess sich abbrechen und kehrte zum Ausgangspunkt zurück. Die Grenze von zehn Minuten im Gerätetest wurde mit simulierten Zeiten geprüft, nicht mit einem echten Lauf.
+- WebKit startete und bewegte sich. Den 2D-Ersatzmodus prüften Chromium und Firefox.
+
+## Auslieferung R8.1
+
+R8 wurde aus den Dateien dieses Repositorys bytegleich nachgebaut. R8.1 ergänzt nur Sicherheitsrichtlinie, Beschreibung, Symbol und Fassungsnummer. Der Rauchtest öffnet R8.1 ohne Netz in drei Ansichten, geht ein Stück, setzt ein Dachfoto ein, sichert die Zuordnung und lädt sie wieder.

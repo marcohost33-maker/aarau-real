@@ -5,14 +5,14 @@ from pathlib import Path
 from hashlib import sha256
 import json,webbrowser,threading,sys
 root=Path(__file__).resolve().parent.parent
-data=(root/'Aarau_Real_R7.html').read_bytes()
+data=(root/'Aarau_Real_R8.html').read_bytes()
 digest=sha256(data).hexdigest()
 stats=json.loads((root/'stats.json').read_bytes())
 class App(BaseHTTPRequestHandler):
  def do_GET(self):
   path=urlsplit(self.path).path
-  if path in ('/','/index.html','/Aarau_Real_R7.html'): body,mime=data,'text/html; charset=utf-8'
-  elif path=='/api/model':body,mime=json.dumps(dict(stats,version='R7',sha256=digest,crs='EPSG:2056',bounds=[2638920,1243900,2655080,1255000],region=json.loads((root/"inventory.json").read_text()),coreBounds=[2645200,1248700,2646800,1249900])).encode(),'application/json'
+  if path in ('/','/index.html','/Aarau_Real_R8.html'): body,mime=data,'text/html; charset=utf-8'
+  elif path=='/api/model':body,mime=json.dumps(dict(stats,version='R8',sha256=digest,crs='EPSG:2056',bounds=[2638920,1243900,2655080,1255000],region=json.loads((root/"inventory.json").read_text()),coreBounds=[2645200,1248700,2646800,1249900])).encode(),'application/json'
   else:return self.send_error(404)
   self.send_response(200);self.send_header('Content-Type',mime);self.send_header('Content-Length',str(len(body)))
   self.send_header('Cache-Control','no-store');self.send_header('X-Content-Type-Options','nosniff');self.end_headers()

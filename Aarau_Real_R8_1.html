@@ -1,5 +1,5 @@
 <!doctype html><html lang="de-CH"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'sha256-pOKzirIop+FChVbLsEKjKWoty4FquHXpFCNJAnzmRj8=' 'sha256-2ZxlCxDLcyYw6nEW2T5vk6/q1bYudl0awjtMYlbtUgI='; style-src 'sha256-o+ZL2fiYpMShGVRsNRMaklKW8pSD+d8XKF3iwC8EDyg='; img-src data: blob:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'sha256-pOKzirIop+FChVbLsEKjKWoty4FquHXpFCNJAnzmRj8=' 'sha256-XDIgsGwKKTuDdm1DZ+8qY/XO5TW0LaDXBK+1QpjD9VY='; style-src 'sha256-uT0doDlEewRp/ltDfxMQlEgnn5LJNJe8ODOeesbG8fo='; img-src data: blob:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="description" content="Aarau und seine Nachbargemeinden in 3D, zu Fuss oder im Flug. Läuft offline. Geodaten © swisstopo.">
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCA2NCA2NCc+PHJlY3Qgd2lkdGg9JzY0JyBoZWlnaHQ9JzY0JyByeD0nMTQnIGZpbGw9JyMxNTI3MjcnLz48cGF0aCBkPSdNOCA0NnExMi05IDI0IDB0MjQgMHY4SDh6JyBmaWxsPScjM2FhNmE2Jy8+PHBhdGggZD0nTTE0IDQyVjI4bDktOCA5IDh2MTR6TTM0IDQyVjI0bDgtMTIgOCAxMnYxOHonIGZpbGw9JyNmM2U0YzgnLz48cGF0aCBkPSdNMTIgMjlsMTEtMTAgMTEgMTBNMzMgMjVsOS0xNCA5IDE0JyBmaWxsPSdub25lJyBzdHJva2U9JyNjODU1M2QnIHN0cm9rZS13aWR0aD0nNCcvPjwvc3ZnPg==">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
@@ -75,6 +75,15 @@ p{font-size:14px;line-height:1.5;color:#e4eded;margin:10px 0}small{font-size:12p
 #levels button{background:#eed7a5;color:#302e24;font-size:13px;min-height:44px}
 #levels small{grid-column:1/-1}
 #probe{background:#1d383e;padding:12px;border-radius:12px;margin-top:12px}#probe small{display:block;margin:6px 0 10px;line-height:1.5}#probe div{display:flex;gap:6px}#probe button{background:#34525a;flex:1;font-size:13px;padding:6px}#probe #beginLog{background:#abe4d6;color:#102727}#probe #beginLog:disabled{opacity:.5}
+#travelling{width:min(95vw,420px);position:fixed;top:auto;bottom:calc(var(--b) + 12px);background:#0e232aed;color:white;border:1px solid #597074;border-radius:17px;padding:14px;box-shadow:0 4px 14px #0005}
+#travelling::backdrop{background:transparent}
+#travelling form{display:grid;grid-template-columns:1fr auto;gap:7px 10px;align-items:center}
+#travelling b{font-size:14px}#travelling button{grid-column:2;grid-row:1/3;background:#284950;font-size:13px}
+#travelling progress{width:100%;height:9px;accent-color:#9fefcf}
+#probe #startJourney{background:#eed6a8;color:#1c3537}
+#probe button:disabled{opacity:.5}
+#probe hr{border:none;border-top:1px solid #48626b;margin:12px 0}
+body:has(#travelling[open]) :is(#move,#look,#bar,#height,#dot,#stats,nav){visibility:hidden}
 #gallery #editPhoto{color:#a7f3dc;width:45px}
 #gallery #editPhoto svg{width:22px;height:22px}
 @media(max-width:390px){#gallery div{width:104px;font-size:12px}#gallery #endArt{width:51px;font-size:12px}#gallery{gap:1px;padding:4px}#gallery small{font-size:10px}}
@@ -107,6 +116,15 @@ p{font-size:14px;line-height:1.5;color:#e4eded;margin:10px 0}small{font-size:12p
 #asample{display:block;width:100%;max-height:142px;object-fit:contain;margin-top:5px}
 @media(max-width:650px){#align{padding:12px;width:96vw}.alignGrid{grid-template-columns:1fr;gap:10px}.astage{height:min(38dvh,330px);min-height:164px}#align .aside{gap:7px}#align #asample{max-height:104px}#align #proof{text-align:center}}
 @media(max-height:450px) and (min-width:530px){#align{padding:9px 12px}.alignGrid{grid-template-columns:minmax(0,1fr) 205px;gap:10px}.astage{height:68dvh;position:sticky;top:0}#align #asample{max-height:70px}}
+
+#corners{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+#align #corners button[aria-pressed=true]{background:#ffdf99;color:#12282e}
+#aplane .pin[aria-pressed=true] span{box-shadow:0 0 0 3px #fff,0 1px 10px #000c}
+#align #restorePhoto{border:1px solid #8cc6ba}
+#align #acheck[data-error=true]{color:#ffce99}
+#align .aside{gap:7px}
+#align #saveNotes,#align #restorePhoto{min-height:44px}
+@media(min-width:651px){#align .astage{position:sticky;top:0}}
 </style></head>
 <body>
 <canvas id="view"></canvas><canvas id="flat" hidden></canvas>
@@ -115,7 +133,7 @@ p{font-size:14px;line-height:1.5;color:#e4eded;margin:10px 0}small{font-size:12p
 <div class="pad" id="move" aria-label="Gehen"><div class="knob"></div></div><div class="pad" id="look" aria-label="Blick"><div class="knob"></div></div>
 <div class="panel" id="height"><button id="up" title="Höher · E" aria-label="Höher"></button><button id="down" title="Tiefer · Q" aria-label="Tiefer"></button></div>
 <div id="bar" class="panel"><button id="walk" title="Zu Fuss · F" aria-label="Zu Fuss"><span>Zu Fuss</span></button><button id="fly" class="on" title="Flug · F" aria-label="Flug"><span>Flug</span></button><button id="speed" title="Schneller · Umschalttaste" aria-label="Schneller"></button></div>
-<div id="stop" class="panel" hidden><div id="trail" hidden><div><b id="toPlace"></b><span id="elevation"></span></div><div id="elevWrap"><canvas width="620" height="64" id="profile" aria-hidden="true"></canvas><input type="range" id="distance" min="0" value="0" step="1" aria-label="Position auf der Strecke"></div></div><span id="progress"></span><button id="pause">Pause</button><button id="rate" title="Tempo">1×</button><button id="end" aria-label="Tour beenden">✕</button></div><div id="credits">© swisstopo · Aarau Real R7.1</div><div id="dot" hidden></div><div id="stats" hidden></div><div id="toast" hidden></div>
+<div id="stop" class="panel" hidden><div id="trail" hidden><div><b id="toPlace"></b><span id="elevation"></span></div><div id="elevWrap"><canvas width="620" height="64" id="profile" aria-hidden="true"></canvas><input type="range" id="distance" min="0" value="0" step="1" aria-label="Position auf der Strecke"></div></div><span id="progress"></span><button id="pause">Pause</button><button id="rate" title="Tempo">1×</button><button id="end" aria-label="Tour beenden">✕</button></div><div id="credits">© swisstopo · Aarau Real R8.1</div><div id="dot" hidden></div><div id="stats" hidden></div><div id="toast" hidden></div>
 <div class="panel" id="gallery" hidden role="group" aria-label="Dachhimmel"><button id="prevArt" aria-label="Vorheriges Motiv">‹</button><div aria-live="polite"><b id="artName"></b><small id="artStatus">Freie Gestaltung</small></div><button id="nextArt" aria-label="Nächstes Motiv">›</button><button id="editPhoto" aria-label="Dachfoto ausrichten" title="Dachfoto ausrichten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h4l2-3h6l2 3h4v15H3z"/><circle cx="12" cy="13" r="4"/></svg></button><button id="endArt">Zurück</button></div>
 <div id="shade" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="caption">
 <div class="title"><span id="caption"></span><button id="close" aria-label="Schliessen"></button></div>
@@ -123,12 +141,15 @@ p{font-size:14px;line-height:1.5;color:#e4eded;margin:10px 0}small{font-size:12p
 <div id="prefs"><label>Grafik<select id="mode"><option value="auto">Automatisch</option><option value="eco">Sparsam</option><option value="max">Hoch</option><option value="cpu">2D · CPU</option></select></label>
 <label>Blicktempo<input id="sense" type="range" min=".3" max="2" step=".1" value="1"></label>
 <label>Sichtfeld<input id="fov" type="range" min="45" max="88" value="62"></label>
+<label>Hanggrenze beim Gehen · 45°<input type="checkbox" id="slope"></label>
 <label>Messwerte anzeigen<input id="metrics" type="checkbox"></label>
-<section id="probe"><b>Gerätetest</b><small id="logText"></small><div><button id="beginLog">Messung starten</button><button id="getLog" hidden>JSON speichern</button></div></section>
+<section id="probe"><b>Gerätetest</b><small id="logText"></small><div><button id="beginLog">Messung starten</button><button id="getLog" hidden>JSON speichern</button></div><hr><b>Ortswechsel</b><small id="journeyStats"></small><div><button id="startJourney">10 Wechsel testen</button><button id="getJourney" hidden>JSON speichern</button></div></section>
+<p>Die optionale Hanggrenze begrenzt den Höhenunterschied pro freiem Teilschritt auf dessen horizontale Länge. Touren folgen ihrer vorgegebenen Linie.</p>
 <p><b>Links bewegen, rechts umsehen.</b> Ziehen im Bild dreht die Kamera. Im Flug ändern + und − die Höhe. Bei blockierter Landung wird ein freier Punkt in der Nähe gesucht. Unter Orte → Region erreichst du die Nachbargemeinden.</p>
 <p>Leertaste pausiert eine Tour. Zum Abbrechen ins Bild tippen. WASD gehen · Pfeile blicken · Umschalt schneller · Q/E Höhe · F Modus · M Karte · L Licht · R Start · Esc schliessen</p>
-<small>Modellstand R7 · © swisstopo. Gebäude und Luftbild 2024, Terrain 2021/25, Gemeindegrenzen 2026. Der äussere Kartenrand zeigt teilweise nur Relief. Fassadendetails, Licht, Brücke und Vegetation sind Annäherungen. Gewässer und Strassenachsen aus swissTLM3D 2026. Die Höhenwerte dienen der Orientierung. Die 16 Touren ab Aarau folgen Strassenachsen im Modell. Baumstandorte beruhen auf Kronenpunkten ausserhalb des Stadtkerns. Keine Navigation. Die 2D-Ansicht verwendet das Luftbild.</small></div>
+<small>Modellstand R8 · © swisstopo. Gebäude und Luftbild 2024, Terrain 2021/25, Gemeindegrenzen 2026. Der äussere Kartenrand zeigt teilweise nur Relief. Fassadendetails, Licht, Brücke und Vegetation sind Annäherungen. Gewässer und Strassenachsen aus swissTLM3D 2026. Die Höhenwerte dienen der Orientierung. Die 16 Touren ab Aarau folgen Strassenachsen im Modell. Baumstandorte beruhen auf Kronenpunkten ausserhalb des Stadtkerns. Keine Navigation. Die 2D-Ansicht verwendet das Luftbild.</small></div>
 </section></div>
+<dialog id="travelling" aria-label="Ortswechseltest"><form method="dialog"><b id="journeyPlace" aria-live="polite">Ortswechsel</b><progress id="journeyBar" max="10" value="0" aria-label="Abgeschlossene Wechsel"></progress><button type="button" id="stopJourney">Abbrechen</button></form></dialog>
 <dialog id="align" aria-labelledby="alignTitle">
  <div class="atop"><div><small id="alignPlace"></small><h2 id="alignTitle">Dachfoto ausrichten</h2></div><button id="dismissAlign" aria-label="Schliessen">×</button></div>
  <div class="alignGrid">
@@ -138,11 +159,13 @@ p{font-size:14px;line-height:1.5;color:#e4eded;margin:10px 0}small{font-size:12p
   </div>
   <div class="aside">
    <button id="loadPhoto">Foto wählen</button><input id="photoInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>
-   <p id="guidance">Nur eigene oder freigegebene Aufnahmen verwenden. Das Bild bleibt bis zum Neuladen in dieser Sitzung.</p>
+   <p id="guidance">Eigenes Foto wählen. Für eine gespeicherte Zuordnung zuerst das Originalbild öffnen.</p>
+   <div id="corners" role="group" aria-label="Ecke auswählen" hidden></div>
    <div id="proof" hidden><small>Entzerrte Vorschau</small><canvas width="512" height="256" id="asample"></canvas></div>
    <small id="acheck" role="status"></small>
    <div class="arow"><button id="undoPins" hidden>Ecken zurück</button><button id="removePhoto" hidden>Foto entfernen</button></div>
    <button id="mountPhoto" disabled>Im Modell ansehen</button>
+   <button id="restorePhoto" hidden>Zuordnung laden</button><input type="file" id="jsonInput" accept=".json,application/json" hidden>
    <button id="saveNotes" hidden>Zuordnung als JSON speichern</button>
    <small id="alocation"></small>
   </div>
@@ -283,12 +306,14 @@ function levelsAt(x,z){
  }
  return Array.from(levels.values()).sort((a,b)=>b.y-a.y)
 }
-function shoulder(line,length,lateral,radius){
+function shoulder(line,length,lateral,radius,drop){
  const t=length/line.at(-1)[3],u=lateral/(radius-.18);
- // The rim can meet the ground much earlier than the central carriageway.
- // A high embankment must not turn into a forced side exit.
- const reach=line.high?.46:.26,start=line.high?.06:.02;
- return ease((t-start)/reach)*ease(u/max(.25,1-.72*ease((t-.56)/.38)))
+ // Weight the blend by the local height, not the worst station of a long ramp.
+ // Tall shoulders retain the slower transition, especially above the river.
+ const steep=ease((abs(drop)/max(1,radius-.18)-.42)/.9);
+ const end=.16+(line.high?.36:.12)*steep;
+ const open=ease((t-.02-.04*steep)/max(.1,end-.02-.04*steep));
+ return open*ease(u/max(.25,1-.72*ease((t-.56)/.38)))
 }
 function spanAt(x,z,reference){
  const entries=bridgeBins.get(cell32(x,z));if(!entries)return null;
@@ -309,8 +334,9 @@ function spanAt(x,z,reference){
   if(cost>=score)continue;
   best=e.h+e.dh*t+.055;
   if(e.approach&&!e.linked&&d>.00001&&!wet(x,z)){
-   const fade=shoulder(e.line,e.start+t*e.L,sqrt(d),e.radius);
-   if(fade>0)best+=(regionHeight(x,z)-best)*fade
+   const drop=regionHeight(x,z)-best;
+   const fade=shoulder(e.line,e.start+t*e.L,sqrt(d),e.radius,drop);
+   if(fade>0)best+=drop*fade
   }
   score=cost
  }
@@ -329,8 +355,9 @@ function rampMeshes(){
    const r=1-.18/radius;
    for(let i of [-1,-r,-.75*r,-.5*r,-.25*r,0,.25*r,.5*r,.75*r,r,1]){
     let X=x+i*radius*dz/L,Z=z-i*radius*dx/L;
-    const edge=linked!==null?0:shoulder(chain,length,abs(i)*radius,radius);
-    p.push(X,h+.064+edge*(regionHeight(X,Z)-h-.055),Z);
+    const drop=regionHeight(X,Z)-h-.055;
+    const edge=linked!==null||wet(X,Z)?0:shoulder(chain,length,abs(i)*radius,radius,drop);
+    p.push(X,h+.064+edge*drop,Z);
     tag.push(8,.39,.397,.39);uv.push(0,0)
    }
    if(j)for(let a=k-11;a<k-1;a++)idx.push(a,a+11,a+1,a+1,a+11,a+12)
@@ -1660,11 +1687,13 @@ function tick(dt){
  if(!flat&&P.y<roof(nx,nz)){nx=x;nz=z}
  P.x=nx;P.z=nz;P.y=clamp(P.y+dt*(test('up')+test('KeyE')-test('down')-test('KeyQ'))*(run?49:19)*(flat?-6:1),flat?28:max(ground(nx,nz)+2,roof(nx,nz)),1050);
  }else{
- let prev=ground(x,z,P.y-P.height);
+ let prev=ground(x,z,P.y-P.height);const slopeLimit=$('slope').checked?1:2.5;
  function moveTo(X,Z){
   if(!valid(X,Z))return false;
   let h=ground(X,Z,prev);
-  if(!Number.isFinite(h)||abs(h-prev)>.07)return false;
+  // Preserve the 7 cm discontinuity gate. A shorter substep must not buy a steeper climb.
+  const allowed=min(.07,hypot(X-P.x,Z-P.z)*slopeLimit+1e-8);
+  if(!Number.isFinite(h)||abs(h-prev)>allowed)return false;
   prev=h;P.x=X;P.z=Z;return true
  }
  const n=Math.ceil(hypot(nx-x,nz-z)/.029);
@@ -1709,7 +1738,7 @@ $('mode').onchange=()=>{
 $('metrics').onchange=()=>$('stats').hidden=!$('metrics').checked;
 $('sense').oninput=()=>sens=+$('sense').value;$('fov').oninput=resize;
 onkeydown=e=>{
- if($('align').open)return;
+ if($('align').open||travel)return;
  if(e.code==='Escape'){if(!$('shade').hidden)modal();return}
  if(e.code==='Tab'&&!$('shade').hidden){
  let a=Array.from($('shade').querySelectorAll('button,input,select')).filter(el=>!el.disabled&&el.getClientRects().length);
@@ -1728,7 +1757,8 @@ function render(now){
  requestAnimationFrame(render);
  let ms=last?now-last:0;last=now;
  if(document.hidden||!$('shade').hidden||$('align').open||ctxLost&&!flat){pauseTiming();return}
- acc+=min(.1,ms/1000);while(acc>=1/60){tick(1/60);acc-=1/60}
+ if(travel){travelFrame(now);if(!travel)return}
+ else{acc+=min(.1,ms/1000);while(acc>=1/60){tick(1/60);acc-=1/60}}
  if(abs(bob)<.00001)bob=0;
  let state=[P.x,P.z,P.y,P.yaw,P.pitch,bob,flat,day].join('|');
  let eco=$('mode').value==='eco';
@@ -1746,7 +1776,7 @@ function render(now){
  changed=false;frame++;if(ms>0&&ms<1500)samples.push(ms);
  if(now-stat>1250&&samples.length>=5){
  let s=samples.splice(0).sort((a,b)=>a-b),p50=s[floor(s.length*.5)],p95=s[floor(s.length*.95)];
- if(!flat&&$('mode').value==='auto'&&now-lastQuality>2300){
+ if(!flat&&!travel&&$('mode').value==='auto'&&now-lastQuality>2300){
  let next=p95>42||p50>29?max(.64,quality-.1):p95<21&&p50<18?min(1.15,quality+.045):quality;
  if(next!==quality){lastQuality=now;quality=next;let scale=min(devicePixelRatio*quality,quality*1.32,sqrt(2050000/(sw*sh)));renderer.setPixelRatio(scale)}
  }
@@ -2158,13 +2188,59 @@ function mountField(id,canvas,meta){
 {
  const dlg=$('align'),plane=$('aplane'),src=$('asource'),sample=$('asample'),input=$('photoInput'),status=$('acheck');
  let source=null,points=[],dims,serial=0,id,coeff,active=null;
- const pins=[];
+ const pins=[],cornerKeys=[];
+ let chosen=0,identity=null,reading=0;
+ const notes=$('jsonInput');
+ function selectCorner(i){
+  chosen=i;for(let j=0;j<4;j++){
+   pins[j]?.setAttribute('aria-pressed',i===j);
+   cornerKeys[j]?.setAttribute('aria-pressed',i===j)
+  }
+ }
+ // Re-identify the original bytes only. No image data, filename or EXIF in the exported record.
+ async function identify(file){
+  if(!globalThis.crypto?.subtle)return null;
+  try{
+   const digest=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());
+   return Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('')
+  }catch{return null}
+ }
+ function invalidate(){reading++}
+ function fail(reason){status.dataset.error='true';status.textContent=reason}
+ $('restorePhoto').onclick=()=>notes.click();
+ notes.onchange=async()=>{
+  const file=notes.files[0];notes.value='';
+  if(!file||!source||active)return;
+  const seq=++reading;
+  try{
+   if(file.size>32768)throw Error();
+   const data=JSON.parse(await file.text());
+   if(seq!==reading||!dlg.open)return;
+   const {j,count}=artFields.get(id);
+   if(data?.schema==='AarauReal/7')return fail('R7 enthält keinen Bildabgleich. Bitte die Ecken einmal neu setzen.');
+   if(data?.schema!=='AarauReal/8')throw Error();
+   if(data.front!==id||data.bay!==j+1||data.bays!==count)return fail('Die Datei gehört zu einem anderen Dachfeld.');
+   if(!identity||data.imageSHA256!==identity||!Array.isArray(data.input)||data.input.length!==2||!dims.every((n,i)=>n===data.input[i]))
+    return fail('Das Bild stimmt nicht überein. Bitte die ursprüngliche Datei wählen.');
+   const q=data.corners;
+   if(!Array.isArray(q)||q.length!==4||!q.every(v=>Array.isArray(v)&&v.length===2)||!squareProject(q))throw Error();
+   // Never import precomputed matrices or geometry, only the four validated pairs.
+   points=q.map(([x,y])=>[x,y]);selectCorner(0);preview();
+   status.textContent='Bild und Feld stimmen überein. Vorschau vor der Übernahme prüfen.'
+  }catch{if(seq===reading)fail('Keine gültige Zuordnung. Die bisherige Auswahl bleibt erhalten.')}
+ };
+ plane.addEventListener('click',e=>{
+  if(!source||active||e.target.closest('button'))return;
+  const b=plane.getBoundingClientRect();invalidate();
+  points[chosen]=[clamp((e.clientX-b.left)/b.width),clamp((e.clientY-b.top)/b.height)];preview()
+ });
  function layout(){
   if(!source)return;
   const area=$('astage'),scale=min((area.clientWidth-48)/src.width,(area.clientHeight-48)/src.height);
   plane.style.width=src.width*scale+'px';plane.style.height=src.height*scale+'px'
  }
  function preview(final=true){
+  status.dataset.error='false';
   points.forEach(([x,y],i)=>{pins[i].style.left=x*100+'%';pins[i].style.top=y*100+'%'});
   $('atrace').firstElementChild.setAttribute('points',points.map(([x,y])=>[x*100,y*100].join(',')).join(' '));
   coeff=squareProject(points);$('mountPhoto').disabled=!coeff||!final;$('proof').hidden=!coeff;
@@ -2172,14 +2248,17 @@ function mountField(id,canvas,meta){
   status.textContent=final?'Vorschau bereit · 512 × 256 px':'Beim Loslassen wird die Vorschau aktualisiert.';
   if(final)rectify(source,coeff,sample)
  }
- function reset(){points=[[.1,.1],[.9,.1],[.9,.9],[.1,.9]];preview()}
+ function reset(){invalidate();selectCorner(0);points=[[.1,.1],[.9,.1],[.9,.9],[.1,.9]];preview()}
  for(let i=0;i<4;i++){
   const pin=document.createElement('button');pin.className='pin';pin.innerHTML='<span>'+(i+1)+'</span>';
   pin.setAttribute('aria-label','Ecke '+(i+1)+' '+['oben links','oben rechts','unten rechts','unten links'][i]);
   pins.push(pin);plane.append(pin);
+  const key=document.createElement('button');key.textContent=i+1;key.setAttribute('aria-label',pin.getAttribute('aria-label'));
+  key.onclick=()=>selectCorner(i);pin.onclick=()=>selectCorner(i);
+  cornerKeys.push(key);$('corners').append(key);
   pin.onpointerdown=e=>{
    if(active||e.button!==0)return;
-   pin.setPointerCapture(e.pointerId);
+   invalidate();selectCorner(i);pin.setPointerCapture(e.pointerId);
    active={pointer:e.pointerId,x:e.clientX,y:e.clientY,start:points[i].slice()}
   };
   pin.onpointermove=e=>{
@@ -2196,15 +2275,16 @@ function mountField(id,canvas,meta){
   pin.onkeydown=e=>{
    const step={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
    if(!step)return;
-   e.preventDefault();points[i]=points[i].map((n,j)=>clamp(n+step[j]*(e.shiftKey?10:1)/(j?src.height:src.width)));preview()
+   invalidate();selectCorner(i);e.preventDefault();points[i]=points[i].map((n,j)=>clamp(n+step[j]*(e.shiftKey?10:1)/(j?src.height:src.width)));preview()
   }
  }
  function clean(){
-  active=source=coeff=null;points=[];input.value='';src.width=src.height=1;
+  invalidate();identity=null;notes.value='';$('restorePhoto').hidden=$('corners').hidden=true;
+  status.dataset.error='false';active=source=coeff=null;points=[];input.value='';src.width=src.height=1;
   sample.getContext('2d').clearRect(0,0,512,256);
   plane.hidden=$('proof').hidden=$('undoPins').hidden=true;$('aempty').hidden=false;
   $('mountPhoto').disabled=true;status.textContent='';
-  $('guidance').textContent='Nur eigene oder freigegebene Aufnahmen verwenden. Das Bild bleibt bis zum Neuladen in dieser Sitzung.'
+  $('guidance').textContent='Nur eigene oder freigegebene Fotos verwenden. Für gespeicherte Ecken zuerst das Originalbild wählen. Alles bleibt lokal.'
  }
  $('editPhoto').onclick=()=>{
   if(!tour?.art)return;
@@ -2212,7 +2292,7 @@ function mountField(id,canvas,meta){
   const field=artFields.get(id),[x,,z]=field.points[0];
   clean();clearInputs();pauseTiming();$('alignPlace').textContent='Rathausgasse · '+name;
   $('alocation').textContent='Feld '+(field.j+1)+' von '+field.count+' · LV95 '+Math.round(2645200+x)+' / '+Math.round(1249900-z);
-  $('removePhoto').hidden=$('saveNotes').hidden=!photoSlots.has(id);
+  $('removePhoto').hidden=!photoSlots.has(id);$('saveNotes').hidden=!photoSlots.get(id)?.meta.imageSHA256;
   if(photoSlots.has(id))status.textContent='Ein lokales Foto ist eingesetzt. Du kannst es hier ersetzen oder entfernen.';
   dlg.showModal();dlg.scrollTop=0
  };
@@ -2223,23 +2303,26 @@ function mountField(id,canvas,meta){
   if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>20000000){status.textContent='Bitte ein JPG, PNG oder WebP bis 20 MB wählen.';return}
   const url=URL.createObjectURL(file),img=new Image();
   try{
-   status.textContent='Foto wird eingelesen …';img.src=url;await img.decode();
+   status.textContent='Foto wird eingelesen …';
+   const digest=await identify(file);
+   if(job!==serial||!dlg.open)return;
+   identity=digest;img.src=url;await img.decode();
    if(job!==serial||!dlg.open)return;
    const w=img.naturalWidth,h=img.naturalHeight,scale=min(1,1600/max(w,h));
    if(min(w,h)<64||w*h>36000000||max(w/h,h/w)>8)throw Error();
    dims=[w,h];src.width=Math.round(w*scale);src.height=Math.round(h*scale);
    const ctx=src.getContext('2d',{willReadFrequently:true});ctx.fillStyle='#eee7d8';ctx.fillRect(0,0,src.width,src.height);
    ctx.drawImage(img,0,0,src.width,src.height);source=ctx.getImageData(0,0,src.width,src.height);
-   plane.hidden=$('undoPins').hidden=false;$('aempty').hidden=true;
-   $('guidance').textContent='Ziehe die Punkte auf die vier Ecken eines Feldes. Beginne oben links und folge dem Uhrzeigersinn. Oben liegt die Dachkante, unten die Hauswand.';
-   layout();reset();dlg.scrollTop=0
+   $('restorePhoto').hidden=!identity;$('corners').hidden=plane.hidden=$('undoPins').hidden=false;$('aempty').hidden=true;
+   $('guidance').textContent='Punkte ziehen oder Nummer wählen und ins Bild tippen. Oben links beginnen, dann im Uhrzeigersinn. Die Dachkante liegt oben.';
+   layout();reset();if(!identity)status.textContent='Bildabgleich nicht verfügbar. Vorschau nur in dieser Sitzung.';dlg.scrollTop=0
   }catch(e){if(job===serial){clean();status.textContent='Foto nicht lesbar. Wähle ein Bild ab 64 px und bis 36 Megapixel.'}}
   finally{URL.revokeObjectURL(url)}
  };
  $('mountPhoto').onclick=()=>{
   if(!source||!coeff||active||!tour?.art||ctxLost)return;
   const {j,count}=artFields.get(id);
-  mountField(id,sample,{schema:'AarauReal/7',front:id,bay:j+1,bays:count,view:views[tour.n][1],input:dims,working:[src.width,src.height],output:[512,256],corners:points.map(p=>p.slice()),homography:coeff.slice(),yawRadians:P.yaw,pitchRadians:P.pitch,rights:'ungeprüft',verification:'zweite Aufnahme ausstehend'});
+  mountField(id,sample,{schema:'AarauReal/8',imageSHA256:identity,front:id,bay:j+1,bays:count,view:views[tour.n][1],input:dims,working:[src.width,src.height],output:[512,256],corners:points.map(p=>p.slice()),homography:coeff.slice(),yawRadians:P.yaw,pitchRadians:P.pitch,rights:'ungeprüft',verification:'zweite Aufnahme ausstehend'});
   $('artStatus').textContent='Lokales Foto';dlg.close()
  };
  $('saveNotes').onclick=()=>{
@@ -2264,17 +2347,18 @@ function captureStats(){
   let k=Math.ceil(q*c.n);
   for(let i=0;i<c.hist.length;i++)if((k-=c.hist[i])<=0)return i
  }
- return {version:'R7',running:c.live,activeSeconds:Math.round(c.elapsed)/1000,intervals:c.n,
+ return {version:'R8',running:c.live,activeSeconds:Math.round(c.elapsed)/1000,intervals:c.n,
   medianMs:quantile(.5),p95Ms:quantile(.95),over50Ms:c.slow,over2000Ms:c.stalls,maxMs:Math.round(c.max),
   modes:[...c.modes],maxTriangles:c.tri,maxCalls:c.calls,maxGeometries:c.geo,maxTextures:c.tex,
   minPixels:c.minPix||0,maxPixels:c.maxPix,backgroundEvents:c.background,contextLosses:c.loss}
 }
 function reportTiming(){
+ travelReport();
  const r=captureStats(),live=r?.running;
  $('beginLog').textContent=live?'Beenden':r?'Neu messen':'Messung starten';
  $('beginLog').disabled=flat&&!live;$('getLog').hidden=!r;
  $('logText').textContent=!r?(flat?'Für den Gerätetest 3D wählen.':'Bis zu 10 Minuten in 3D. Menüs und ruhende Bilder pausieren die Messung.'):
-  (live?'Läuft':'Beendet')+' · '+r.activeSeconds.toFixed(1)+' s · '+r.intervals+' Intervalle'+(r.intervals?' · Median '+r.medianMs+' ms · P95 '+r.p95Ms+' ms · '+r.over50Ms+' über 50 ms':'')
+  (live?'Läuft':'Beendet')+' · '+r.activeSeconds.toFixed(1)+' s · '+r.intervals+' Intervalle'+(r.intervals?' · Median '+r.medianMs+' ms · P95 '+(r.p95Ms===2000?'≥ ':'')+r.p95Ms+' ms · '+r.over50Ms+' über 50 ms':'')
 }
 function startTiming(){
  capture={live:true,prev:null,hist:new Uint32Array(2001),elapsed:0,n:0,slow:0,stalls:0,max:0,tri:0,calls:0,geo:0,tex:0,maxPix:0,minPix:0,modes:new Set(),background:0,loss:0}
@@ -2299,11 +2383,73 @@ $('beginLog').onclick=()=>{
  startTiming();modal();toast('Gerätetest läuft · Stopp in Einstellungen')
 };
 $('getLog').onclick=()=>{
- const a=document.createElement('a');a.download='Aarau_Real_R7_Geraetetest.json';
+ const a=document.createElement('a');a.download='Aarau_Real_R8_Geraetetest.json';
  a.href=URL.createObjectURL(new Blob([JSON.stringify(captureStats(),null,2)],{type:'application/json'}));
  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 };
 document.addEventListener('visibilitychange',()=>{pauseTiming();if(capture?.live&&document.hidden)capture.background++});
 $('view').addEventListener('webglcontextlost',()=>{pauseTiming();if(capture?.live)capture.loss++})
+;
+// A visible, cancellable change-of-location test. This measures time to the next
+// animation callback. It makes no claim about GPU completion or screen presentation.
+let travel=null,journey=null;
+const stopsTest=[1,3,9,7,11,1,3,9,7,11];
+function travelReport(){
+ $('startJourney').disabled=!!(flat||capture?.live||ctxLost);
+ $('getJourney').hidden=!journey;
+ if(!journey)$('journeyStats').textContent='Zehn automatische Ortswechsel. Anschliessend kehrst du zum Ausgangspunkt zurück.';
+ else $('journeyStats').textContent='10 Wechsel · Median '+Math.round(journey.median)+' ms · Maximum '+Math.round(journey.max)+' ms bis zum nächsten Bildaufruf.'
+}
+function endJourney(ok=false){
+ const s=travel;if(!s)return;
+ travel=null;clearInputs();$('travelling').close();
+ Object.assign(P,s.pos);regionSelected=s.reg;pickIndex=s.pick;bob=s.bob;dist=s.dist;
+ sync();last=0;acc=0;samples.length=0;
+ if(ok&&s.rows.length===10){
+  const values=s.rows.map(r=>r.nextFrameMs).sort((a,b)=>a-b);
+  journey={version:'R8',method:'next animation callback',median:(values[4]+values[5])/2,max:values[9],mode:s.mode,rows:s.rows}
+ }
+ $('settings').focus();modal('prefs');
+ $('startJourney').scrollIntoView({block:'nearest'});
+ if(!ok)$('journeyStats').textContent='Abgebrochen. Der Ausgangspunkt ist wiederhergestellt.'+(journey?' Der vorherige Bericht bleibt erhalten.':'')
+}
+function travelFrame(now){
+ const s=travel;
+ if(!s)return;
+ if(s.width!==sw||s.height!==sh||ctxLost||flat){endJourney();return}
+ if(s.pending){
+  const end=performance.now(),r=s.pending;
+  r.nextFrameMs=end-r.start;delete r.start;
+  r.calls=renderer.info.render.calls;r.triangles=renderer.info.render.triangles;
+  r.pixels=[$('view').width,$('view').height];
+  s.rows.push(r);s.pending=null;
+  $('journeyBar').value=s.rows.length;
+  s.next=now+760
+ }
+ if(now<s.next)return;
+ const i=s.rows.length;
+ if(i===stopsTest.length){endJourney(true);return}
+ const idx=stopsTest[i];
+ $('journeyPlace').textContent=(i+1)+' / 10  ·  '+targets[idx].name;
+ s.pending={index:idx,start:performance.now()};
+ arrive(idx)
+}
+$('startJourney').onclick=()=>{
+ if(flat||ctxLost||capture?.live||travel)return;
+ modal();travel={pos:{...P},width:sw,height:sh,pick:pickIndex,reg:regionSelected,dist,bob,mode:$('mode').value,rows:[],next:performance.now()+450};
+ $('journeyBar').value=0;$('journeyPlace').textContent='Ortswechsel wird vorbereitet';
+ $('travelling').showModal()
+};
+$('travelling').oncancel=e=>{e.preventDefault();endJourney()};
+$('stopJourney').onclick=()=>endJourney();
+$('getJourney').onclick=()=>{
+ if(!journey)return;
+ const a=document.createElement('a');a.download='Aarau_Real_R8_Ortswechsel.json';
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(journey,null,2)],{type:'application/json'}));
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)endJourney()});
+$('view').addEventListener('webglcontextlost',()=>endJourney());
+$('view').addEventListener('webglcontextrestored',()=>travelReport())
 
 </script></body></html>

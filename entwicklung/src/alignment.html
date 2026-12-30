@@ -7,11 +7,13 @@
   </div>
   <div class="aside">
    <button id="loadPhoto">Foto wählen</button><input id="photoInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>
-   <p id="guidance">Nur eigene oder freigegebene Aufnahmen verwenden. Das Bild bleibt bis zum Neuladen in dieser Sitzung.</p>
+   <p id="guidance">Eigenes Foto wählen. Für eine gespeicherte Zuordnung zuerst das Originalbild öffnen.</p>
+   <div id="corners" role="group" aria-label="Ecke auswählen" hidden></div>
    <div id="proof" hidden><small>Entzerrte Vorschau</small><canvas width="512" height="256" id="asample"></canvas></div>
    <small id="acheck" role="status"></small>
    <div class="arow"><button id="undoPins" hidden>Ecken zurück</button><button id="removePhoto" hidden>Foto entfernen</button></div>
    <button id="mountPhoto" disabled>Im Modell ansehen</button>
+   <button id="restorePhoto" hidden>Zuordnung laden</button><input type="file" id="jsonInput" accept=".json,application/json" hidden>
    <button id="saveNotes" hidden>Zuordnung als JSON speichern</button>
    <small id="alocation"></small>
   </div>
