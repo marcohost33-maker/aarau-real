@@ -1,0 +1,20 @@
+<details id="bendBox">
+ <summary>Umwege bei 45° · 1’232 Wege</summary>
+ <small>Grün zeigt den Weg über Zwischenpunkte, die gestrichelte Linie die Gerade. Gib die Wegnummer aus dem Wegweiser ein oder wähle eine Brücke.</small>
+ <div class="bendFind">
+  <label for="bendNumber">Wegnummer</label>
+  <input id="bendNumber" type="text" inputmode="numeric" autocomplete="off" placeholder="1–1232" aria-describedby="bendHint">
+  <button id="bendFind" type="button">Anzeigen</button>
+ </div>
+ <small id="bendHint" role="status" aria-live="polite"></small>
+ <label>Auswahl<select id="bendSeries"><option value="all">Alle 1’232 Wege</option><option value="base">Ursprüngliche Wege · 753</option><option value="side">Seitenproben ±5 cm · 64</option><option value="K">Abstimmung · 208</option><option value="P">Kontrollserie · 207</option><option value="revised">Neu berechnete Wege · 3</option></select></label>
+ <div class="bendSelect"><label>Brücke<select id="bendSpan"></select></label><label>Querung<select id="bendCase"></select></label></div>
+ <div class="bendQuick"><button type="button" id="bendSide">Seitenprobe #264</button><button type="button" id="bendCompare">Vergleichen</button></div>
+ <canvas id="bendPlot" width="660" height="264" role="img"></canvas>
+ <small id="bendInfo" role="status"></small>
+ <label class="bendReverse"><input id="bendFlip" type="checkbox"> Richtung umkehren</label>
+ <button id="bendGo" type="button">Von A nach B gehen</button>
+ <button id="bendManual" type="button">Selbst gehen · 45° einschalten</button>
+ <button id="bendStraight" type="button">Gerade versuchen · Stopp bei Sperre</button>
+ <small>Die geführte Strecke nutzt 45° bis zum Abbruch oder Ziel. Berühre die Szene, um selbst weiterzugehen. Die Modellwege dienen der virtuellen Erkundung.</small>
+</details>
