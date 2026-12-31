@@ -1,5 +1,9 @@
 # Änderungen
 
+## R21 · in Vorbereitung
+
+Quellen und Bau liegen unter `entwicklung/r21/`. Die Dateien im Hauptordner und die Web-Ausgabe sind noch R11.
+
 ## R11 · 31. Dezember 2026 · Zwischenstand, nicht veröffentlicht
 
 - **Neue Brückenzufahrten:** In der gemessenen Reihe bestehen alle 5299 Wege quer über die Zufahrten Höhenprobe, Gehen und Sprint. Elf weitere Reihen sind an R11 noch nicht gemessen. 358 von 377 Brückenachsen sind ganz begehbar, in R10.1 waren es 350. Die Übergänge zwischen Böschung und Strasse sind breiter, an Knicken und engen Kehren gleichen sich die Höhen an. Es bleibt eine Annahme im Modell, keine Vermessung der Böschungen.

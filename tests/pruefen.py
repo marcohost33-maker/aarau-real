@@ -23,7 +23,7 @@ def dateien(root):
     # Nach Text sortiert: Als Pfad verglichen, zählt Gross- und Kleinschreibung unter Windows nicht und unter Linux schon.
     for p in sorted(root.rglob("*"), key=lambda p: p.relative_to(root).as_posix()):
         teil = p.relative_to(root)
-        if p.is_file() and not aus & set(teil.parts) and not (teil.parts[0] == "entwicklung" and (p.name.startswith("Aarau_Real_") or teil.parts[1] == "web")):
+        if p.is_file() and not aus & set(teil.parts) and not (teil.parts[0] == "entwicklung" and (p.name.startswith("Aarau_Real_") or teil.parts[1] == "web" or teil.parts[1:3] == ("r21", "web"))):
             yield p, teil.as_posix()
 
 
