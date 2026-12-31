@@ -35,15 +35,22 @@ ersetze("draw(c.getContext('2d',{willReadFrequently:w===2048}));let t=new T.Canv
 ersetze('<label style="display:flex;gap:9px;align-items:center"><input id="noHeight" type="checkbox" style="width:22px;min-width:22px;height:22px">',
         '<label id="noHeightZeile"><input id="noHeight" type="checkbox">')
 ersetze('</style></head>', '#routeBox #noHeightZeile{display:flex;gap:9px;align-items:center}#routeBox #noHeight{width:22px;min-width:22px;height:22px}</style></head>')
+# Grosse Menüschrift erreichte die beiden Aufklappzeilen nicht. Mit breiten Schriften schoben die Ortsknöpfe den Dialog auf 320 px quer hinaus.
+ersetze('</style></head>', '.readable .modal summary{font-size:18px!important}#list button{min-width:0;white-space:normal;overflow-wrap:anywhere}</style></head>')
 # Sprachsteuerung braucht bei Knöpfen den sichtbaren Namen, auch wenn «Flug» zu «Frei» wechselt.
 ersetze('aria-label="Orte und Region"', 'aria-label="Orte &amp; Region"')
 ersetze("$('fly').querySelector('span').textContent=$('veil').checked?'Frei':'Flug';",
         "$('fly').querySelector('span').textContent=$('veil').checked?'Frei':'Flug';$('fly').setAttribute('aria-label',$('veil').checked?'Frei · Flug':'Flug');")
 # «code» nennt die Lage auf einer US-Tastatur. Beschriftet wird nach Schweizer Tastatur, dort sind Y und Z vertauscht.
-ersetze('let mapping=defaults(),held=new Map();', "const nameVon=k=>({KeyY:'Z',KeyZ:'Y'})[k]||k.at(-1);\nlet mapping=defaults(),held=new Map();")
+ersetze('let mapping=defaults(),held=new Map();', "const nameVon=k=>({KeyY:'Z',KeyZ:'Y'})[k]||k.at(-1);\nlet betreten={},mapping=defaults(),held=new Map();")
 ersetze("label+' '+(own?mapping[i]:k).at(-1)", "label+' '+nameVon(own?mapping[i]:k)")
 ersetze('(own?mapping:defaults())[key].at(-1)', 'nameVon((own?mapping:defaults())[key])')
 ersetze("e.add(new Option(c,(c<='9'?'Digit':'Key')+c))", "e.add(new Option(c,c<='9'?'Digit'+c:'Key'+({Y:'Z',Z:'Y'}[c]||c)))")
+# Pfeiltasten und Gamepad blättern durch die Liste: Getauscht wird gegen den Stand beim Betreten des Felds, sonst verschöbe jeder Zwischenschritt eine andere Taste.
+ersetze("   const j=mapping.indexOf(e.value);\n   if(j>=0){mapping[j]=mapping[i];$('bindList').querySelectorAll('select')[j].value=mapping[j]}\n   mapping[i]=e.value;refreshControls(true);\n   if(j>=0)",
+        "   if(betreten.e!==e)betreten={e,stand:mapping};\n   const vor=betreten.stand,j=vor.indexOf(e.value);\n   mapping=vor.map((c,n)=>n===i?e.value:n===j?vor[i]:c);\n"
+        "   $('bindList').querySelectorAll('select').forEach((x,n)=>x.value=mapping[n]);refreshControls(true);\n   if(j>=0&&j!==i)")
+ersetze("' Tasten getauscht mit «'+bindings[j][1]+'».'\n  }", "' Tasten getauscht mit «'+bindings[j][1]+'».'\n  };\n  e.onblur=()=>betreten={}")
 ersetze('<div id="bindList" hidden></div>', '<div id="bindList" role="group" aria-label="Eigene Tasten" hidden></div>')
 symbol = ("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='#152727'/>"
           "<path d='M8 46q12-9 24 0t24 0v8H8z' fill='#3aa6a6'/><path d='M14 42V28l9-8 9 8v14zM34 42V24l8-12 8 12v18z' fill='#f3e4c8'/>"

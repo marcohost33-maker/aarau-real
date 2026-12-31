@@ -1,5 +1,5 @@
 // Prüft die Bedienung der Auslieferung R21: Dialoge bis 320 px, eigene Tasten mit Schweizer Beschriftung, Gamepad genau einmal, Vorlesenamen, keine Verstösse gegen die Richtlinie.
-// AARAU_DATEI=<Datei> prüft eine andere Fassung. AARAU_TEIL=dialoge oder tasten fährt nur einen Teil.
+// AARAU_DATEI=<Datei> prüft eine andere Fassung. AARAU_TEIL=dialoge oder tasten fährt nur einen Teil, AARAU_GROESSE=320x568 dabei nur diese Fenstergrösse (12 von 48 Ansichten).
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 import path from "node:path";
@@ -7,7 +7,8 @@ import assert from "node:assert/strict";
 const root = path.resolve(import.meta.dirname, ".."), teil = process.env.AARAU_TEIL;
 const { chromium } = createRequire(process.env.AARAU_MODULE || path.join(root, "tests/package.json"))("playwright");
 const file = pathToFileURL(process.env.AARAU_DATEI || path.join(root, "entwicklung/r21/Aarau_Real_R21.html")).href;
-const browser = await chromium.launch({ args: ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"] }), fehler = [];
+const GROESSEN = [[320, 568], [390, 844], [568, 320], [768, 480]], nur = process.env.AARAU_GROESSE, groessen = GROESSEN.filter(g => !nur || g.join("x") === nur); assert.ok(groessen.length, "Unbekannte Grösse: " + nur);
+const browser = await chromium.launch({ args: process.env.AARAU_GRAFIK?.split(" ") ?? ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"] }), fehler = [];
 async function oeffne() {
   const c = await browser.newContext({ viewport: { width: 320, height: 568 }, hasTouch: true, offline: true }), p = await c.newPage(); p.setDefaultTimeout(60000);
   p.on("pageerror", e => fehler.push(String(e))); p.on("console", m => m.type() === "error" && fehler.push(m.text().slice(0, 300)));
@@ -29,7 +30,7 @@ const offen = p => p.evaluate("$('shade').hidden?null:$('dest').hidden?'prefs':'
 
 async function dialoge() {
   const p = await oeffne(), funde = []; let n = 0;
-  for (const [w, h] of [[320, 568], [390, 844], [568, 320], [768, 480]]) for (const gross of [false, true]) for (const schrift of ["normal", "breit"]) for (const seite of ["prefs", "stadt", "region"]) {
+  for (const [w, h] of groessen) for (const gross of [false, true]) for (const schrift of ["normal", "breit"]) for (const seite of ["prefs", "stadt", "region"]) {
     await p.setViewportSize({ width: w, height: h }); await setze(p, "big", gross); await setze(p, "layout", "own");
     const r = await p.evaluate(([seite, schrift, gross]) => {
       modal(seite === "prefs" ? "prefs" : "dest"); if (seite !== "prefs") switchArea(seite === "region");
@@ -49,7 +50,7 @@ async function dialoge() {
   }
   if (funde.length) console.log(funde.join("\n"));
   assert.equal(funde.length, 0, `Dialog läuft hinaus oder Schrift zu klein: ${funde.length} von ${n}`);
-  console.log(`Dialoge: ${n} Ansichten von 320 bis 768 px, nichts läuft hinaus, Schliessen bleibt antippbar`); await p.context().close();
+  assert.equal(n, 12 * groessen.length); console.log(`Dialoge: ${n} Ansichten in ${groessen.map(g => g.join("x")).join(", ")}, nichts läuft hinaus, Schliessen bleibt antippbar`); await p.context().close();
 }
 
 async function tasten() {
@@ -64,6 +65,10 @@ async function tasten() {
   assert.deepEqual(await p.evaluate("[$('places').title,$('sun').title]"), ["Orte & Region · 7", "Licht wechseln · Z"]); assert.match(await p.textContent("#keyHints"), /Karte 7 · Licht Z/);
   await stelle(p); assert.ok(await druck(p, "KeyS") > .5, "S geht nicht vorwärts"); await stelle(p); assert.ok(await druck(p, "KeyW") < -.5, "W geht nicht rückwärts"); assert.equal(await druck(p, "KeyX"), 0, "Freie Taste wirkt");
   await p.keyboard.press("KeyM"); assert.equal(await offen(p), null, "Alte Kartentaste wirkt noch"); await p.keyboard.press("Digit7"); assert.equal(await offen(p), "dest"); await p.keyboard.press("Escape"); assert.equal(await offen(p), null);
+  // Wer mit Pfeiltaste oder Gamepad durch die Liste blättert, tauscht nur mit der Taste, bei der er ankommt. Jeder Zwischenschritt würde sonst eine andere verschieben.
+  const belegung = () => p.evaluate("[...document.querySelectorAll('#bindList select')].map((e,i)=>{if(e.value!==mapping[i])throw Error('Feld zeigt etwas anderes');return e.value.at(-1)}).join('')"), vorher = await belegung();
+  await lege(p, 1, "KeyA"); await lege(p, 1, "KeyB"); assert.equal(await belegung(), "SBADEQF7YR", "Zwischenschritt verschiebt eine andere Taste"); await lege(p, 1, "KeyW"); assert.equal(await belegung(), vorher, "Zurückblättern stellt den Stand nicht wieder her");
+  await lege(p, 1, "KeyD"); assert.equal(await belegung(), "SDAWEQF7YR", "Tausch"); await p.evaluate("document.querySelectorAll('#bindList select')[1].dispatchEvent(new Event('blur'))"); await lege(p, 1, "KeyW"); assert.equal(await belegung(), vorher);
   const tag = await p.evaluate("day"); await p.keyboard.press("KeyY"); assert.notEqual(await p.evaluate("day"), tag, "Licht"); await p.keyboard.press("KeyY");
   await setze(p, "layout", "arrows"); await stelle(p); assert.ok(await druck(p, "ArrowUp") > .5, "Pfeil geht nicht vorwärts"); assert.equal(await druck(p, "KeyW"), 0, "Buchstabe wirkt trotz «Nur Pfeile»"); await setze(p, "layout", "normal");
   // Gamepad: Ein Druck auf A schaltet genau einmal um. Zwei Schichten höben sich auf.
