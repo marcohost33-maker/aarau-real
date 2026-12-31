@@ -53,7 +53,10 @@ ersetze("   const j=mapping.indexOf(e.value);\n   if(j>=0){mapping[j]=mapping[i]
         "   $('bindList').querySelectorAll('select').forEach((x,n)=>x.value=mapping[n]);refreshControls(true);\n   if(j>=0&&j!==i)")
 ersetze("' Tasten getauscht mit «'+bindings[j][1]+'».'\n  }", "' Tasten getauscht mit «'+bindings[j][1]+'».'\n  };\n  e.onblur=()=>betreten={}")
 ersetze('<div id="bindList" hidden></div>', '<div id="bindList" role="group" aria-label="Eigene Tasten" hidden></div>')
-print('Wasser:', wasser(ersetze), 'Ersetzungen')
+# Noch nicht freigegeben: Am Tag nicht klar besser und zu teuer je Bild. «ausliefern.py wasser» baut es zum Weiterarbeiten ein.
+assert sys.argv[1:] in ([], ['wasser']), 'Aufruf: ausliefern.py [wasser]'
+if sys.argv[1:]:
+    print('Wasser:', wasser(ersetze), 'Ersetzungen')
 symbol = ("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='#152727'/>"
           "<path d='M8 46q12-9 24 0t24 0v8H8z' fill='#3aa6a6'/><path d='M14 42V28l9-8 9 8v14zM34 42V24l8-12 8 12v18z' fill='#f3e4c8'/>"
           "<path d='M12 29l11-10 11 10M33 25l9-14 9 14' fill='none' stroke='#c8553d' stroke-width='4'/></svg>")

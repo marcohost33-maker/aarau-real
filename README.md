@@ -1,6 +1,6 @@
 <h1 align="center">Aarau Real</h1>
 
-<p align="center"><b><a href="https://aarau-real.pages.dev/">▶ Im Browser öffnen</a></b> &nbsp;·&nbsp; Fassung R11 &nbsp;·&nbsp; Geodaten bearbeitet, © swisstopo</p>
+<p align="center"><b><a href="https://aarau-real.pages.dev/">▶ Im Browser öffnen</a></b> &nbsp;·&nbsp; Fassung R21 &nbsp;·&nbsp; Geodaten bearbeitet, © swisstopo</p>
 <p align="center"><sub>Aarau und Umgebung in 3D · läuft offline · ohne Konto · sendet keine Daten</sub></p>
 
 <p align="center"><img src="docs/region.jpg" width="760" alt="Bildschirmfoto: schräger Blick von oben auf Buchs bei Aarau mit Häusern, Bäumen, Strassen und einem türkisfarbenen Bach. Unten liegen zwei runde Steuerfelder und die Knöpfe Zu Fuss und Flug."></p>
@@ -23,7 +23,7 @@ Auf iPhone und iPad löscht Safari solche Daten nach sieben Tagen Nutzung ohne B
 
 Als einzelne Datei, ganz ohne Server:
 
-1. [Aarau_Real_R11.html](Aarau_Real_R11.html) öffnen und *Download raw file* drücken. Die Datei ist 27,7 MB gross.
+1. [Aarau_Real_R21.html](Aarau_Real_R21.html) öffnen und *Download raw file* drücken. Die Datei ist 28,4 MB gross.
 2. Die Datei mit einem aktuellen Browser öffnen. JavaScript muss aktiv sein. Der Start braucht einen Moment.
    - Die Vorschau der Dateien-App auf iPhone und iPad führt kein JavaScript aus. Die Datei dort in einem Browser öffnen.
 
@@ -44,17 +44,17 @@ Ruckelt es, wähle in den Einstellungen **Sparsam**. Ohne nutzbares WebGL ersche
 | Tour anhalten | **Leertaste** | *Pause* | **A** |
 | Menü schliessen | **Esc** | × | **B** |
 
-**Eigene Tasten:** In den Einstellungen unter *Tastatur* lassen sich zehn Befehle auf andere Buchstaben oder Ziffern legen. Ist eine Taste schon vergeben, tauschen die beiden Befehle. Pfeile, Umschalt, Leertaste, Tab und Esc bleiben fest, Menü und Einstellungen sind also immer erreichbar.
+**Eigene Tasten:** In den Einstellungen unter *Tastatur* lassen sich zehn Befehle auf andere Buchstaben oder Ziffern legen. Ist eine Taste schon vergeben, tauschen die beiden Befehle. Buchstaben sind nach Schweizer Tastatur beschriftet. Pfeile, Umschalt, Leertaste, Tab und Esc bleiben fest, Menü und Einstellungen sind also immer erreichbar.
 
 **Grosse Menüschrift** zeigt alle Texte der Menüs mit mindestens 18 Pixeln.
 
-Schriftgrösse und Tasten merkt sich der Browser auf diesem Gerät, sobald du sie änderst. *Schrift und Tasten zurücksetzen* löscht diese Angaben wieder. Sonst speichert die App nichts über dich.
+Schriftgrösse und Tasten merkt sich der Browser auf diesem Gerät nur, wenn du das Häkchen zum Speichern setzt. Ohne Häkchen gelten sie bis zum Schliessen. Sonst speichert die App nichts über dich.
 
 Die meisten anderen Tasten und ein Tipp ins Bild beenden eine laufende Tour. In der flachen Karte ohne 3D sind **F** und **L** ohne Wirkung.
 
 Mit *Ruhige Kamera beim Gehen* wippt das Bild beim Gehen nicht. Die Voreinstellung folgt dem Gerät.
 
-Mit *Tastatur: Nur Pfeiltasten* in den Einstellungen geht alles einhändig: **↑ ↓** gehen, **← →** drehen, **Bild ↑ ↓** Höhe im Flug. Buchstaben sind dann ohne Wirkung. Im Gamepad-Menü wählt das Steuerkreuz und **A** bestätigt. Die Namen der Knöpfe folgen der üblichen Anordnung, je nach Gerät heissen sie anders.
+Mit *Tastatur: Nur Pfeile* in den Einstellungen geht alles einhändig: **↑ ↓** gehen, **← →** drehen, **Bild ↑ ↓** Höhe im Flug. Buchstaben sind dann ohne Wirkung. Im Gamepad-Menü wählt das Steuerkreuz und **A** bestätigt. Die Namen der Knöpfe folgen der üblichen Anordnung, je nach Gerät heissen sie anders.
 
 ## Was es zu sehen gibt
 
@@ -69,13 +69,13 @@ Mit *Tastatur: Nur Pfeiltasten* in den Einstellungen geht alles einhändig: **�
 
 - Aarau Real ist eine virtuelle Erkundung, **keine Navigationshilfe**. Die Touren folgen Strassenachsen und können über Fahrbahnen führen.
 - Fassaden, Vegetation, Licht, Strassenbreiten und Brückenbauten sind Annäherungen. Innenräume gibt es nicht.
-- In R10 waren 30 von 31 990 zusätzlich geprüften Wegen an Brückenzufahrten nicht sauber begehbar. R11 hat neue Zufahrten. Nachgemessen ist erst eine Reihe mit 5299 Wegen, alle bestehen.
-- Geprüft wurde in Chromium, Firefox und Safari am Rechner und im iPhone-Simulator. Tests auf echten Handys und mit echten Gamepads stehen aus.
+- In R10 waren 30 von 31 990 zusätzlich geprüften Wegen an Brückenzufahrten nicht sauber begehbar. R21 hat neu gebaute Zufahrten. Sie sind mit unseren eigenen Tests noch nicht nachgemessen.
+- R21 ist bisher in Chromium geprüft. Firefox, Safari und der iPhone-Simulator laufen in der CI. Tests auf echten Handys und mit echten Gamepads stehen aus.
 - Das Projekt ist privat und kein Angebot der Stadt Aarau, eines Kantons, des Bundes oder von swisstopo.
 
 ## Nachbauen und prüfen
 
-Die App entsteht ohne Netz aus den Dateien in [`entwicklung/`](entwicklung/README.md) und ist bytegleich nachbaubar. Bei jeder Änderung prüft die CI den Nachbau, die Prüfsummen, die Messprotokolle, die Geodaten, den Start in Chromium, Firefox, WebKit, Safari und im iPhone-Simulator und die Web-Ausgabe samt Offline-Start und Update. Eine Gegenprobe baut dreissig Fehler ein und verlangt, dass jeder gefunden wird. Messwerte und Grenzen stehen in [docs/PRUEFUNG.md](docs/PRUEFUNG.md), Neuerungen in [CHANGELOG.md](CHANGELOG.md), die nächsten Schritte in [ROADMAP.md](ROADMAP.md).
+Die App entsteht ohne Netz aus den Dateien in [`entwicklung/`](entwicklung/README.md) und ist bytegleich nachbaubar. Bei jeder Änderung prüft die CI den Nachbau, die Prüfsummen, die Messprotokolle, die Geodaten, den Start in Chromium, Firefox, WebKit, Safari und im iPhone-Simulator und die Web-Ausgabe samt Offline-Start und Update. Eine Gegenprobe baut 32 Fehler ein und verlangt, dass jeder gefunden wird. Messwerte und Grenzen stehen in [docs/PRUEFUNG.md](docs/PRUEFUNG.md), Neuerungen in [CHANGELOG.md](CHANGELOG.md), die nächsten Schritte in [ROADMAP.md](ROADMAP.md).
 
 ## Rechte
 

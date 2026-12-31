@@ -18,7 +18,7 @@ Alle Befehle in diesem Ordner ausführen, mit Python 3.12. Für Nachbau und Date
 
 `ausliefern.py` ändert einzelne Stellen im Text der gemessenen App. Jede muss genau so oft vorkommen wie erwartet, sonst bricht der Bau ab. `decks.js` bleibt, weil alle Messprotokolle der R10 an deren Prüfsumme hängen. Wird das Modell das nächste Mal ganz neu vermessen, ersetzt `decks11.js` die alte Datei. Bewegung und Kollision laufen durch das `tick()` des Modells. Für eine neue gemessene Fassung bleibt der Zusatz gleich, solange diese Stellen bestehen.
 
-## R21, noch nicht ausgeliefert
+## R21, die Auslieferung
 
 `r21/` enthält das gelieferte Modell R21: Aare, Himmel, Bäume, Durchgänge und 1232 geführte Wege. Im Ordner liegen nur Dateien, die von R10 abweichen. Der Rest kommt aus diesem Ordner.
 
@@ -28,12 +28,15 @@ Alle Befehle in diesem Ordner ausführen, mit Python 3.12. Für Nachbau und Date
 | Daraus die Auslieferung R21 erzeugen | `python r21/ausliefern.py` |
 | Daraus die Web-Ausgabe erzeugen, Ordner `r21/web/` | `python src/web.py r21` |
 | Bedienung prüfen, im Hauptordner | `node tests/r21test.mjs` |
+| Update von einer alten Fassung prüfen | `AARAU_ALT=<alter Ordner web> node tests/updatetest.mjs` |
 
-R21 hat Gamepad, eigene Tasten, grosse Schrift und Zwischenbilder selbst. `src/zusatz.js` und `src/decks11.js` gehören darum nicht hinein, sonst wirkte jeder Druck doppelt. `r21/ausliefern.py` ergänzt Sicherheitsrichtlinie, Beschreibung, Symbol, Vorlesenamen und die Tastennamen nach Schweizer Tastatur. Der Hauptordner, `web/` und die CI beruhen weiter auf R11.
+R21 hat Gamepad, eigene Tasten, grosse Schrift und Zwischenbilder selbst. `src/zusatz.js` und `src/decks11.js` gehören darum nicht hinein, sonst wirkte jeder Druck doppelt. `r21/ausliefern.py` ergänzt Sicherheitsrichtlinie, Beschreibung, Symbol, Vorlesenamen und die Tastennamen nach Schweizer Tastatur. Der Hauptordner, `web/` und die CI beruhen auf R21.
+
+`r21/wasser.py` und `src/glanz.glsl` sind ein Versuch für raueres Flusswasser in der Ferne. Er ist nicht in der Auslieferung. `python r21/ausliefern.py wasser` baut ihn ein, danach ohne Angabe neu bauen.
 
 ## Browserprüfungen
 
-Die Auslieferung prüfen `tests/rauchtest.mjs`, `tests/bedienungstest.mjs`, `tests/zusatztest.mjs` und `tests/webtest.mjs` im Hauptordner mit Node und Playwright. Der Zusatztest und `tests/brueckentest.mjs` brauchen vorher `python src/build.py` und `python src/ausliefern.py`. Der Brückentest vergleicht eine Wegreihe mit `zufahrten.json`; mit `AARAU_REIHEN=ABCDEFGHIJKL0` läuft die ganze Messung. `tests/browsertest.mjs` prüft weitere Browser über deren eigenen WebDriver, ohne zusätzliche Pakete: `node tests/browsertest.mjs firefox`, `webkitgtk`, `safari` oder `iphone` (Simulator, nur auf einem Mac mit Xcode).
+Die Auslieferung prüfen `tests/rauchtest.mjs`, `tests/r21test.mjs` und `tests/webtest.mjs` im Hauptordner mit Node und Playwright. `tests/bedienungstest.mjs`, `tests/zusatztest.mjs` und `tests/brueckentest.mjs` gehören zum Zwischenstand R11. Der Zusatztest und `tests/brueckentest.mjs` brauchen vorher `python src/build.py` und `python src/ausliefern.py`. Der Brückentest vergleicht eine Wegreihe mit `zufahrten.json`; mit `AARAU_REIHEN=ABCDEFGHIJKL0` läuft die ganze Messung. `tests/browsertest.mjs` prüft weitere Browser über deren eigenen WebDriver, ohne zusätzliche Pakete: `node tests/browsertest.mjs firefox`, `webkitgtk`, `safari` oder `iphone` (Simulator, nur auf einem Mac mit Xcode).
 
 Die gemessene R10 prüfen die Python-Skripte: `python -m pip install -r requirements.txt` und `python -m playwright install chromium webkit`, danach zum Beispiel `python src/qa.py`, `python src/tour-check.py`, `python src/device-test.py`, `python src/photo-test.py` oder `python src/journey-test.py`. Diese Läufe überschreiben die zugehörigen JSON-Protokolle; `audit.py` vergleicht genau diese Werte.
 

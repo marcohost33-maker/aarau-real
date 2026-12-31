@@ -43,6 +43,8 @@ FAELLE = [
     ("Netzaufruf", an("entwicklung/src/app.js", "fetch('/x')"), True, "Netz oder Speicher"),
     ("Zusatz speichert etwas anderes", an("entwicklung/src/zusatz.js", "local" + "Storage.setItem('x',1)"), True, "Netz oder Speicher"),
     ("App speichert dauerhaft", an("entwicklung/src/app.js", "local" + "Storage.setItem(WAHL,1)"), True, "Netz oder Speicher"),
+    ("R21 speichert etwas anderes", an("entwicklung/r21/src/comfort.js", "local" + "Storage.setItem('x',1)"), True, "Netz oder Speicher"),
+    ("R21 ruft ins Netz", an("entwicklung/r21/src/app.js", "fetch('/x')"), True, "Netz oder Speicher"),
     ("fremdes Skript", an("entwicklung/src/template.html", '<script src="x.js"></script>'), True, "Netz oder Speicher"),
     ("Quellenangabe fehlt in der App", ersetze(pruefen.APP, "© swisstopo", "©"), True, "swisstopo in der App"),
     ("Quellenangabe fehlt im README", ersetze("README.md", "© swisstopo", ""), True, "swisstopo im README"),
