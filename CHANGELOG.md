@@ -5,7 +5,8 @@
 - **Neues Modell:** Aare, Himmel, Bäume und Wiesen sind überarbeitet, neue Durchgänge und 1232 geführte Wege kommen dazu.
 - **Update auf dem Handy:** Die Adresse bleibt gleich. Beim nächsten Öffnen mit Netz erscheint R21 und lädt rund 3 MB statt 20 MB. Reisst die Verbindung dabei ab, startet weiter die bisherige Fassung.
 - **Eigene Tasten:** Wer mit Pfeiltasten oder Gamepad durch die Liste blättert, vertauscht nur noch die Taste, bei der er ankommt.
-- **Grosse Menüschrift** gilt auch für die Zeilen zum Aufklappen. Mit breiten Schriften bleiben die Ortsknöpfe auf 320 Pixeln im Dialog.
+- **Grosse Menüschrift** gilt auch für die Zeilen zum Aufklappen. Mit breiten Schriften bleiben Titel, Schliessen und Ortsknöpfe auf 320 Pixeln im Dialog.
+- **Gamepad:** Steuerkreuz und A erreichen auch die Zeilen zum Aufklappen, darunter Wegsuche und Umwege.
 - **Speichern nur mit Häkchen:** Schrift und Tasten bleiben nur, wenn du das in den Einstellungen wählst.
 - **3D erneut starten:** Nach mehreren Abbrüchen bringt ein Knopf in den Einstellungen die 3D-Ansicht zurück.
 

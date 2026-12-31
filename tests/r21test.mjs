@@ -78,9 +78,13 @@ async function tasten() {
     navigator.getGamepads = () => [pad]; document.hasFocus = () => true; const e = new Event("gamepadconnected"); e.gamepad = pad; window.dispatchEvent(e); bild(2);
     visit(1); if (P.fly) land(); let mal = 0; const alt = land; land = () => { mal++; alt(); }; knopf(0); aus.umschalten = mal; aus.fliegt = P.fly; land = alt; if (P.fly) land();
     visit(1); if (P.fly) land(); const a = { ...P }; pad.axes = [0, -1, 0, 0]; bild(30); pad.axes = [0, 0, 0, 0]; bild(); aus.weg = hypot(P.x - a.x, P.z - a.z);
-    knopf(9); aus.menu = !$("shade").hidden && !$("prefs").hidden; knopf(1); aus.zu = $("shade").hidden; pad.connected = false; bild(); return aus;
+    knopf(9); aus.menu = !$("shade").hidden && !$("prefs").hidden; knopf(1); aus.zu = $("shade").hidden;
+    // Aufklappzeilen: Das Steuerkreuz muss jede sichtbare erreichen, A muss sie öffnen.
+    modal("dest"); const zeilen = [...$("shade").querySelectorAll("summary")].filter(e => e.getClientRects().length), erreicht = new Set();
+    for (let i = 0; i < 400 && erreicht.size < zeilen.length; i++) { knopf(13); const e = document.activeElement; if (zeilen.includes(e) && !erreicht.has(e)) { const vor = e.parentElement.open; knopf(0); if (e.parentElement.open !== vor) erreicht.add(e); knopf(0); } }
+    aus.zeilen = zeilen.length; aus.erreicht = erreicht.size; modal(); pad.connected = false; bild(); return aus;
   });
-  assert.ok(g.umschalten === 1 && g.fliegt && g.weg > .5 && g.weg < 2 && g.menu && g.zu, "Gamepad: " + JSON.stringify(g));
+  assert.ok(g.umschalten === 1 && g.fliegt && g.weg > .5 && g.weg < 2 && g.menu && g.zu && g.zeilen > 0 && g.erreicht === g.zeilen, "Gamepad: " + JSON.stringify(g));
   assert.deepEqual(await p.evaluate("window.verstoss||[]"), [], "Verstoss gegen die Richtlinie");
   console.log("Tasten, Gamepad und Vorlesenamen in Ordnung", JSON.stringify(g)); await p.context().close();
 }

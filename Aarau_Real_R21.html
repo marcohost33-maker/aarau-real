@@ -1,5 +1,5 @@
 <!doctype html><html lang="de-CH"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'sha256-pOKzirIop+FChVbLsEKjKWoty4FquHXpFCNJAnzmRj8=' 'sha256-tNPdTalcjIQHhL+1uLrfsPkb+1dleerNBw+OFBR49+o='; style-src 'sha256-9qL7VDPHVNpzpFVIuKHnjkg0fT72fH95FjwymFDgLH8='; img-src data: blob:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'sha256-pOKzirIop+FChVbLsEKjKWoty4FquHXpFCNJAnzmRj8=' 'sha256-VwilgGEVXcnSAX86u6HvANnkaWDVdUbGtdT8XVi/xQQ='; style-src 'sha256-Lif1pL9lERbMR/V1374LxuzALM7DV25w2gaZ6NZsgPk='; img-src data: blob:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="description" content="Aarau und seine Nachbargemeinden in 3D, zu Fuss oder im Flug. Läuft offline. Geodaten © swisstopo.">
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCA2NCA2NCc+PHJlY3Qgd2lkdGg9JzY0JyBoZWlnaHQ9JzY0JyByeD0nMTQnIGZpbGw9JyMxNTI3MjcnLz48cGF0aCBkPSdNOCA0NnExMi05IDI0IDB0MjQgMHY4SDh6JyBmaWxsPScjM2FhNmE2Jy8+PHBhdGggZD0nTTE0IDQyVjI4bDktOCA5IDh2MTR6TTM0IDQyVjI0bDgtMTIgOCAxMnYxOHonIGZpbGw9JyNmM2U0YzgnLz48cGF0aCBkPSdNMTIgMjlsMTEtMTAgMTEgMTBNMzMgMjVsOS0xNCA5IDE0JyBmaWxsPSdub25lJyBzdHJva2U9JyNjODU1M2QnIHN0cm9rZS13aWR0aD0nNCcvPjwvc3ZnPg==">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
@@ -229,7 +229,7 @@ body:has(#travelling[open]) :is(#move,#look,#bar,#height,#dot,#stats,nav){visibi
 #bendBox #bendHint:empty{display:none}
 #bendBox #bendHint{color:#ffd6a9}
 #bendBox :focus-visible{outline:3px solid #ffcd85;outline-offset:2px}
-#routeBox #noHeightZeile{display:flex;gap:9px;align-items:center}#routeBox #noHeight{width:22px;min-width:22px;height:22px}.readable .modal summary{font-size:18px!important}#list button{min-width:0;white-space:normal;overflow-wrap:anywhere}</style></head>
+#routeBox #noHeightZeile{display:flex;gap:9px;align-items:center}#routeBox #noHeight{width:22px;min-width:22px;height:22px}.readable .modal summary{font-size:18px!important}#list button{min-width:0;white-space:normal;overflow-wrap:anywhere}.modal .title>*,.modal #dest>*,.modal :is(button,summary,small,p,b,span){min-width:0;overflow-wrap:anywhere}.modal :is(#options,#tabs) button{flex:1 1 125px;max-width:100%;white-space:normal}</style></head>
 <body>
 <canvas role="img" aria-label="3D-Ansicht von Aarau" id="view"></canvas><canvas role="img" aria-label="Luftbild von Aarau" id="flat" hidden></canvas>
 <header class="panel"><div class="cross"></div><div><b>Aarau Real</b><small id="where">Altstadt</small></div></header>
@@ -3780,7 +3780,7 @@ function padKnopf(i){
 }
 function padMenu(i){
  if(i===1||i===9){modal();return}
- const alle=[...$('shade').querySelectorAll('button,input,select')].filter(e=>!e.disabled&&e.getClientRects().length);
+ const alle=[...$('shade').querySelectorAll('button,input,select,summary')].filter(e=>!e.disabled&&e.getClientRects().length);
  const e=document.activeElement,k=alle.indexOf(e),seite=i===15?1:i===14?-1:0;
  if(i===0){if(k>=0&&!e.matches('select'))e.click()}
  else if(seite&&e.matches('select')){const n=clamp(e.selectedIndex+seite,0,e.length-1);if(n!==e.selectedIndex){e.selectedIndex=n;e.dispatchEvent(new Event('change'))}}

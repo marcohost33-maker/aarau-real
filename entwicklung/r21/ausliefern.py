@@ -36,8 +36,10 @@ ersetze("draw(c.getContext('2d',{willReadFrequently:w===2048}));let t=new T.Canv
 ersetze('<label style="display:flex;gap:9px;align-items:center"><input id="noHeight" type="checkbox" style="width:22px;min-width:22px;height:22px">',
         '<label id="noHeightZeile"><input id="noHeight" type="checkbox">')
 ersetze('</style></head>', '#routeBox #noHeightZeile{display:flex;gap:9px;align-items:center}#routeBox #noHeight{width:22px;min-width:22px;height:22px}</style></head>')
-# Grosse Menüschrift erreichte die beiden Aufklappzeilen nicht. Mit breiten Schriften schoben die Ortsknöpfe den Dialog auf 320 px quer hinaus.
-ersetze('</style></head>', '.readable .modal summary{font-size:18px!important}#list button{min-width:0;white-space:normal;overflow-wrap:anywhere}</style></head>')
+# Mit dem Gamepad liessen sich Aufklappzeilen weder anwählen noch öffnen, Wegsuche und Umwege blieben unerreichbar.
+ersetze("querySelectorAll('button,input,select')].filter(e=>!e.disabled&&", "querySelectorAll('button,input,select,summary')].filter(e=>!e.disabled&&")
+# Grosse Menüschrift erreichte die beiden Aufklappzeilen nicht. Mit breiten Schriften schoben die Ortsknöpfe und die Dialogtitel den Dialog auf 320 px quer hinaus.
+ersetze('</style></head>', '.readable .modal summary{font-size:18px!important}#list button{min-width:0;white-space:normal;overflow-wrap:anywhere}.modal .title>*,.modal #dest>*,.modal :is(button,summary,small,p,b,span){min-width:0;overflow-wrap:anywhere}.modal :is(#options,#tabs) button{flex:1 1 125px;max-width:100%;white-space:normal}</style></head>')
 # Sprachsteuerung braucht bei Knöpfen den sichtbaren Namen, auch wenn «Flug» zu «Frei» wechselt.
 ersetze('aria-label="Orte und Region"', 'aria-label="Orte &amp; Region"')
 ersetze("$('fly').querySelector('span').textContent=$('veil').checked?'Frei':'Flug';",
