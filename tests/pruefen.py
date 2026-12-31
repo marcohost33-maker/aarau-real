@@ -115,7 +115,8 @@ def pruefe(root):
     fehler += [f"{PROFILE}: {f}" for f in richtlinie((root / PROFILE).read_text(encoding="utf-8"))]
     for n, text in ((APP, app), (WEB, web), ("index.html", (root / "index.html").read_text(encoding="utf-8"))):
         fehler += [f"{n}: {f}" for f in richtlinie(text, n == WEB)]
-        if FASSUNG not in text:
+        # Der Dateiname im Link nennt die Fassung auch. Es zählt die Angabe, die man liest.
+        if ("Fassung " if n == "index.html" else "Aarau Real ") + FASSUNG not in text:
             fehler.append(f"{n}: Fassung {FASSUNG} fehlt")
     for was, muster, text in [
         ("swisstopo in der App", "© swisstopo", app), ("MIT-Text in der App", "Permission is hereby granted, free of charge", app),

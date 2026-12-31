@@ -55,7 +55,7 @@ FAELLE = [
     ("CSP erlaubt fremde Bilder", ersetze(pruefen.APP, "img-src data:", "img-src example.com data:"), True, "unsichere Ausnahme"),
     ("CSP ohne base-uri", ersetze("index.html", "base-uri 'none'; ", ""), True, "unsichere Ausnahme"),
     ("Stil nach dem Bau geändert", ersetze("index.html", "margin:auto", "margin:0"), True, "CSP-Prüfsumme für style"),
-    ("falsche Fassung", ersetze("index.html", pruefen.FASSUNG, "R8"), True, "Fassung " + pruefen.FASSUNG),
+    ("falsche Fassung", ersetze("index.html", "Fassung " + pruefen.FASSUNG, "Fassung R8"), True, "Fassung " + pruefen.FASSUNG),
     ("toter Verweis", an("README.md", "\n[x](docs/fehlt.md)"), True, "Ziel fehlt"),
     ("Datenblock verändert", an(BLOCK, "x"), True, "Datenblock"),
     ("Datenblock fehlt", loesche(BLOCK), True, "Liste der Datenblöcke"),
