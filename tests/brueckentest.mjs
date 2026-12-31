@@ -1,6 +1,6 @@
 // Seitliche Wege an den Brückenzufahrten: Höhenprofil, Gehen und Sprint, an der gemessenen R10 und am Modell R11.
 // Braucht beide Modelle aus entwicklung/: src/build.py und src/ausliefern.py. Jeder Wert muss zu entwicklung/zufahrten.json passen.
-// AARAU_REIHEN=ABCDEFGHIJKL0 misst alles, 0 steht für Seitenwege, Achsen und Ebenen. Ohne Angabe laufen Reihe G und 0. AARAU_MODELL=R11 misst nur ein Modell.
+// AARAU_REIHEN=ABCDEFGHIJKL0 misst alles, 0 steht für Seitenwege, Achsen und Ebenen. Ohne Angabe laufen G und 0 am Modell R11. AARAU_MODELL=R10 misst die R10.
 // AARAU_PROTOKOLL=<Datei> ergänzt dort die Messwerte, statt zu vergleichen. So lässt sich die ganze Messung in Teile schneiden.
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
@@ -12,14 +12,14 @@ const root = path.resolve(import.meta.dirname, ".."), quelle = path.join(root, "
 const { chromium } = createRequire(process.env.AARAU_MODULE || path.join(root, "tests/package.json"))("playwright");
 const DATEI = { R10: process.env.AARAU_R10 || path.join(root, "entwicklung/Aarau_Real_R10.html"), R11: process.env.AARAU_R11 || path.join(root, "entwicklung/Aarau_Real_R11_Modell.html") };
 // Je Reihe vier Stellen der Zufahrt und die Richtung quer dazu. A bis F sind die Reihen der R10. An A bis J wurden die Zufahrten von R11 entwickelt.
-// K und L wurden erst danach festgelegt und einmal gemessen: Sie zeigen, ob R11 auch an Stellen besteht, auf die niemand hingearbeitet hat.
+// K und L kamen erst danach dazu, als Gegenprobe an Stellen, auf die niemand hingearbeitet hat. Gemessen sind bisher G an R11 und 0 an beiden Modellen.
 const REIHEN = {
   A: [[.32, -.45], [.48, .45], [.66, -.35], [.87, .35]], B: [[.27, .63], [.53, -.57], [.72, .11], [.83, -.17]], C: [[.38, -.54], [.59, .37], [.79, -.07], [.93, .62]],
   D: [[.343, .48], [.51, -.22], [.691, .56], [.812, -.36]], E: [[.296, -.38], [.426, .53], [.637, -.19], [.886, .28]], F: [[.365, .29], [.464, -.41], [.702, .19], [.903, -.52]],
   G: [[.241, .32], [.407, -.49], [.615, .275], [.853, -.31]], H: [[.286, .295], [.446, -.31], [.679, .343], [.894, -.284]], I: [[.221, .374], [.468, -.251], [.713, .304], [.913, -.215]], J: [[.292, -.234], [.417, .316], [.641, -.235], [.865, .288]],
   K: [[.253, .41], [.445, -.27], [.583, .52], [.777, -.44]], L: [[.31, -.15], [.495, .35], [.735, -.58], [.945, .2]],
 };
-const wahl = (process.env.AARAU_REIHEN || "G0").split(""), schreiben = process.env.AARAU_PROTOKOLL, soll = JSON.parse(await readFile(schreiben || path.join(root, "entwicklung/zufahrten.json"), "utf8").catch(e => { if (schreiben) return "{}"; throw e; })), modelle = process.env.AARAU_MODELL ? [process.env.AARAU_MODELL] : ["R10", "R11"];
+const wahl = (process.env.AARAU_REIHEN || "G0").split(""), schreiben = process.env.AARAU_PROTOKOLL, soll = JSON.parse(await readFile(schreiben || path.join(root, "entwicklung/zufahrten.json"), "utf8").catch(e => { if (schreiben) return "{}"; throw e; })), modelle = process.env.AARAU_MODELL ? [process.env.AARAU_MODELL] : ["R11"];
 const lies = n => readFile(path.join(quelle, n), "utf8"), [frei, seiten, ebenen, verbunden, achsen] = await Promise.all(["independent.js", "sides.js", "layer-test.js", "connected-test.js", "spans-test.js"].map(lies));
 const platz = JSON.stringify(REIHEN.A).replaceAll("0.", "."); assert.equal(frei.split(platz).length, 2, "Die Wegreihe in independent.js wurde nicht gefunden");
 assert.ok(wahl.every(k => k === "0" || REIHEN[k]) && modelle.every(m => DATEI[m]), "Unbekannte Reihe oder unbekanntes Modell");

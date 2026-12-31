@@ -4,7 +4,19 @@
 
 ## Brückenzufahrten von R11
 
-@TABELLE@
+R11 ist ein Zwischenstand und wurde nicht veröffentlicht. Darum ist die Messung unvollständig. Werkzeug: `tests/brueckentest.mjs`, Werte in `entwicklung/zufahrten.json`, Chromium 153.
+
+| Messung | R10 | R11 |
+|---|---:|---:|
+| Wegreihe G, quer über die Zufahrten, ohne Hanggrenze | nicht gelaufen | 5299 von 5299 |
+| Wegreihe G mit Hanggrenze 45° | nicht gelaufen | 5187 von 5299 |
+| Seitenwege auf den Brücken, drei Lagen | 16 079 von 16 079 | 16 079 von 16 079 |
+| Zufahrten in Längsrichtung | 717 von 717 | 717 von 717 |
+| Brückenachsen ganz begehbar | 350 von 377 | 358 von 377 |
+| Wegreihen A bis F | siehe unten | nicht gelaufen |
+| Wegreihen H bis L | nicht gelaufen | nicht gelaufen |
+
+Keine Achse, die in R10 bestand, fällt in R11 durch.
 
 ## Messprotokoll der R10
 
@@ -65,7 +77,7 @@ Die Steuerung wurde schneller. Bei den Ortswechseln widersprechen sich die beide
 
 ## Auslieferung R10.1 und R11
 
-**R11** nutzt dieselbe Auslieferung wie R10.1. Neu sind die Brückenzufahrten, die eigenen Tasten und die grosse Menüschrift. Der feste Ablauf für die Bewegung ergibt im Modell R11 mit und ohne Zusatz dieselben 135 840 Zahlen. `tests/bedienungstest.mjs` prüft 48 Ansichten der Dialoge von 320 bis 768 Pixeln, dazu Tausch, Neuladen, Zurücksetzen, beschädigten und gesperrten Speicher und dass Einstellungen mit Tab, Antippen und Gamepad erreichbar bleiben. Die übrigen Angaben in diesem Abschnitt wurden an R10.1 oder früher gemessen.
+**R11** nutzt dieselbe Auslieferung wie R10.1. Neu sind die Brückenzufahrten, die eigenen Tasten und die grosse Menüschrift. `tests/bedienungstest.mjs` prüft 48 Ansichten der Dialoge von 320 bis 768 Pixeln, dazu Tausch, Neuladen, Zurücksetzen, beschädigten und gesperrten Speicher und dass Einstellungen mit Tab, Antippen und Gamepad erreichbar bleiben. Die übrigen Angaben in diesem Abschnitt wurden an R10.1 oder früher gemessen. Die Bewegung mit und ohne Zusatz, die Web-Ausgabe und die anderen Browser sind an R11 nicht gelaufen.
 
 R10 wurde aus den Dateien dieses Repositorys bytegleich nachgebaut. R10.1 ergänzt Sicherheitsrichtlinie, Beschreibung, Symbol, Fassungsnummer und den Zusatz `zusatz.js`. Bewegung, Bildtakt, Bedienung und Web-Ausgabe prüft auch die CI, dazu den Start in Firefox, WebKit, Safari und im iPhone-Simulator. Tabellen mit R8 und R8.2 wurden an jenen Fassungen gemessen; der Code dahinter ist unverändert, die Tests laufen auch an R10.1.
 

@@ -69,7 +69,7 @@ Mit *Tastatur: Nur Pfeiltasten* in den Einstellungen geht alles einhändig: **�
 
 - Aarau Real ist eine virtuelle Erkundung, **keine Navigationshilfe**. Die Touren folgen Strassenachsen und können über Fahrbahnen führen.
 - Fassaden, Vegetation, Licht, Strassenbreiten und Brückenbauten sind Annäherungen. Innenräume gibt es nicht.
-- 30 von 31 990 zusätzlich geprüften Wegen an Brückenzufahrten sind im Modell noch nicht sauber begehbar.
+- In R10 waren 30 von 31 990 zusätzlich geprüften Wegen an Brückenzufahrten nicht sauber begehbar. R11 hat neue Zufahrten. Nachgemessen ist erst eine Reihe mit 5299 Wegen, alle bestehen.
 - Geprüft wurde in Chromium, Firefox und Safari am Rechner und im iPhone-Simulator. Tests auf echten Handys und mit echten Gamepads stehen aus.
 - Das Projekt ist privat und kein Angebot der Stadt Aarau, eines Kantons, des Bundes oder von swisstopo.
 
