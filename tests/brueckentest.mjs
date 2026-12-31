@@ -1,6 +1,7 @@
 // Seitliche Wege an den Brückenzufahrten: Höhenprofil, Gehen und Sprint, an der gemessenen R10 und am Modell R11.
-// Braucht beide Modelle aus entwicklung/: src/build.py und src/ausliefern.py. AARAU_PROTOKOLL=<Datei> schreibt die Messwerte.
-// AARAU_REIHEN=AB beschränkt die Wegreihen, AARAU_MODELL=R10 oder R11 das Modell. Ohne beide Angaben läuft alles.
+// Braucht beide Modelle aus entwicklung/: src/build.py und src/ausliefern.py. Jeder Wert muss zu entwicklung/zufahrten.json passen.
+// AARAU_REIHEN=ABCDEFGHIJ0 misst alles, 0 steht für Seitenwege, Achsen und Ebenen. Ohne Angabe laufen Reihe G und 0. AARAU_MODELL=R11 misst nur ein Modell.
+// AARAU_PROTOKOLL=<Datei> ergänzt dort die Messwerte, statt zu vergleichen. So lässt sich die ganze Messung in Teile schneiden.
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 import { createHash } from "node:crypto";
@@ -16,10 +17,10 @@ const REIHEN = {
   D: [[.343, .48], [.51, -.22], [.691, .56], [.812, -.36]], E: [[.296, -.38], [.426, .53], [.637, -.19], [.886, .28]], F: [[.365, .29], [.464, -.41], [.702, .19], [.903, -.52]],
   G: [[.241, .32], [.407, -.49], [.615, .275], [.853, -.31]], H: [[.286, .295], [.446, -.31], [.679, .343], [.894, -.284]], I: [[.221, .374], [.468, -.251], [.713, .304], [.913, -.215]], J: [[.292, -.234], [.417, .316], [.641, -.235], [.865, .288]],
 };
-const wahl = (process.env.AARAU_REIHEN || Object.keys(REIHEN).join("")).split(""), modelle = process.env.AARAU_MODELL ? [process.env.AARAU_MODELL] : ["R10", "R11"];
+const wahl = (process.env.AARAU_REIHEN || "G0").split(""), schreiben = process.env.AARAU_PROTOKOLL, soll = JSON.parse(await readFile(schreiben || path.join(root, "entwicklung/zufahrten.json"), "utf8").catch(e => { if (schreiben) return "{}"; throw e; })), modelle = process.env.AARAU_MODELL ? [process.env.AARAU_MODELL] : ["R10", "R11"];
 const lies = n => readFile(path.join(quelle, n), "utf8"), [frei, seiten, ebenen, verbunden, achsen] = await Promise.all(["independent.js", "sides.js", "layer-test.js", "connected-test.js", "spans-test.js"].map(lies));
 const platz = JSON.stringify(REIHEN.A).replaceAll("0.", "."); assert.equal(frei.split(platz).length, 2, "Die Wegreihe in independent.js wurde nicht gefunden");
-const aus = {};
+assert.ok(wahl.every(k => k === "0" || REIHEN[k]) && modelle.every(m => DATEI[m]), "Unbekannte Reihe oder unbekanntes Modell");
 for (const m of modelle) {
   const inhalt = await readFile(DATEI[m]), browser = await chromium.launch({ args: ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"] });
   try {
@@ -29,16 +30,19 @@ for (const m of modelle) {
     await page.goto(pathToFileURL(DATEI[m]).href, { timeout: 120000 });
     const ende = Date.now() + 120000; while (!await page.evaluate("ready")) { assert.ok(Date.now() < ende, "nicht bereit: " + fehler); await page.waitForTimeout(200); }
     assert.ok(!await page.evaluate("flat"), "kein 3D");
-    const r = aus[m] = { sha256: createHash("sha256").update(inhalt).digest("hex"), browser: browser.version(), reihen: {} };
-    for (const k of wahl) for (const steil of [false, true]) {
+    const sha256 = createHash("sha256").update(inhalt).digest("hex"), r = { reihen: {} }, alt = soll[m];
+    assert.ok(schreiben || alt?.sha256 === sha256, m + " ist nicht das gemessene Modell");
+    for (const k of wahl.filter(k => k !== "0")) for (const steil of [false, true]) {
       await page.evaluate(v => { $("slope").checked = v; }, steil);
       const d = await page.evaluate(`(${frei.trim().replace(platz, JSON.stringify(REIHEN[k]))})()`);
       // Ein Weg besteht, wenn alle drei Prüfungen ihn schaffen. Der Rest wird mit seiner Kennung festgehalten.
       r.reihen[k + (steil ? "s" : "")] = { n: d.n, bestanden: d.counts[3], verschieden: d.mismatch, offen: d.exceptions.map(e => e.slice(0, 5)) };
       console.log(m, k + (steil ? " 45°" : ""), d.n, d.counts[3]);
+      // Ohne Hanggrenze muss in R11 jeder Weg bestehen. In R10 muss dieselbe Messung offene Wege finden, sonst misst sie nichts.
+      if (!steil) assert.ok(d.n > 5000 && (m === "R11" ? d.counts[3] === d.n : d.counts[3] < d.n), `${m} Reihe ${k}: ${d.counts[3]} von ${d.n}`);
     }
     await page.evaluate(() => { $("slope").checked = false; });
-    if (!process.env.AARAU_REIHEN) {
+    if (wahl.includes("0")) {
       r.seiten = []; for (const w of [0, -.25, .25]) { const d = await page.evaluate(`(${seiten.trim()})(${w})`); r.seiten.push([d.keysPass.length, d.failed.length]); }
       const e = await page.evaluate(`(${ebenen.trim()})()`), v = await page.evaluate(`(${verbunden.trim()})()`), a = await page.evaluate(`(${achsen.trim()})()`);
       r.ebenen = { proben: e.samples, offen: e.failed.length, sprung: e.maxStep }; r.zufahrten = [v.ramps.pass, v.ramps.n]; r.bruecken = [v.decks.pass, v.decks.n];
@@ -46,6 +50,8 @@ for (const m of modelle) {
       console.log(m, JSON.stringify({ ...r, reihen: undefined, achsenOffen: undefined }));
     }
     assert.deepEqual(fehler, []);
+    if (schreiben) { soll[m] = { ...(alt?.sha256 === sha256 ? alt : {}), sha256, browser: browser.version(), ...r, reihen: { ...(alt?.sha256 === sha256 ? alt.reihen : {}), ...r.reihen } }; await writeFile(schreiben, JSON.stringify(soll, null, 1) + "\n"); }
+    else for (const [k, v] of [...Object.entries(r.reihen).map(([k, v]) => [["reihen", k], v]), ...Object.entries(r).filter(([k]) => k !== "reihen").map(([k, v]) => [[k], v])]) assert.deepEqual(v, k.reduce((o, n) => o?.[n], alt), `${m} ${k.join(" ")}: anders als im Messprotokoll`);
   } finally { await browser.close(); }
 }
-if (process.env.AARAU_PROTOKOLL) await writeFile(process.env.AARAU_PROTOKOLL, JSON.stringify(aus, null, 1) + "\n");
+console.log("Brückentest bestanden");

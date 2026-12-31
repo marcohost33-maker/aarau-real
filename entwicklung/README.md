@@ -1,11 +1,11 @@
-# Aarau Real R10 nachbauen und prüfen
+# Aarau Real R11 nachbauen und prüfen
 
 Alle Befehle in diesem Ordner ausführen, mit Python 3.12. Für Nachbau und Datenprüfung genügt die Standardbibliothek. Unter Windows vorher `PYTHONUTF8=1` setzen.
 
 | Zweck | Befehl |
 |---|---|
 | Gemessene App R10 neu bauen, ohne Netz | `python src/build.py` |
-| Daraus die Auslieferung R10.1 erzeugen | `python src/ausliefern.py` |
+| Daraus das Modell R11 und die Auslieferung R11 erzeugen | `python src/ausliefern.py` |
 | Daraus die Web-Ausgabe erzeugen, Ordner `web/` | `python src/web.py` |
 | Ansicht der Höhenprofile neu bauen | `python src/review.py` |
 | Messprotokolle gegen die gebaute App prüfen | `python src/audit.py` |
@@ -14,13 +14,13 @@ Alle Befehle in diesem Ordner ausführen, mit Python 3.12. Für Nachbau und Date
 | Ordner für Cloudflare Pages aus einem Commit | `python src/bereitstellen.py <Commit> <Ordner>` |
 | Lokaler Server, nur auf diesem Gerät | `python src/serve.py` |
 
-`ausliefern.py` nimmt nur eine R10 an, deren Prüfsumme zu den Messprotokollen passt. Es ergänzt den Zusatz `src/zusatz.js` (Zwischenbilder, Gamepad, Nur Pfeiltasten), Sicherheitsrichtlinie, Beschreibung, Symbol und Fassungsnummer. `web.py` zerlegt genau diese Datei in Seite und Datenblöcke und ergänzt `src/web/`. R10.1, `web/` und die Höhenprofile müssen bytegleich mit den Dateien im Hauptordner sein. Das prüft auch die CI.
+`ausliefern.py` nimmt nur eine R10 an, deren Prüfsumme zu den Messprotokollen passt. Es tauscht darin `src/decks.js` gegen `src/decks11.js`, die Brückenzufahrten von R11, und legt dieses Modell als `Aarau_Real_R11_Modell.html` ab. Dessen Prüfsumme muss zu `zufahrten.json` passen. Danach ergänzt es den Zusatz `src/zusatz.js` (Zwischenbilder, Gamepad, Wahl der Tasten, grosse Menüschrift), Sicherheitsrichtlinie, Beschreibung, Symbol und Fassungsnummer. `web.py` zerlegt genau diese Datei in Seite und Datenblöcke und ergänzt `src/web/`. R11, `web/` und die Höhenprofile müssen bytegleich mit den Dateien im Hauptordner sein. Das prüft auch die CI.
 
-`ausliefern.py` ändert einzelne Stellen im Text der gemessenen App. Jede muss genau so oft vorkommen wie erwartet, sonst bricht der Bau ab. Bewegung und Kollision laufen unverändert durch deren `tick()`. Für eine neue gemessene Fassung bleibt der Zusatz gleich, solange diese Stellen bestehen.
+`ausliefern.py` ändert einzelne Stellen im Text der gemessenen App. Jede muss genau so oft vorkommen wie erwartet, sonst bricht der Bau ab. `decks.js` bleibt, weil alle Messprotokolle der R10 an deren Prüfsumme hängen. Wird das Modell das nächste Mal ganz neu vermessen, ersetzt `decks11.js` die alte Datei. Bewegung und Kollision laufen durch das `tick()` des Modells. Für eine neue gemessene Fassung bleibt der Zusatz gleich, solange diese Stellen bestehen.
 
 ## Browserprüfungen
 
-Die Auslieferung prüfen `tests/rauchtest.mjs`, `tests/zusatztest.mjs` und `tests/webtest.mjs` im Hauptordner mit Node und Playwright. Der Zusatztest braucht vorher `python src/build.py`. `tests/browsertest.mjs` prüft weitere Browser über deren eigenen WebDriver, ohne zusätzliche Pakete: `node tests/browsertest.mjs firefox`, `webkitgtk`, `safari` oder `iphone` (Simulator, nur auf einem Mac mit Xcode).
+Die Auslieferung prüfen `tests/rauchtest.mjs`, `tests/bedienungstest.mjs`, `tests/zusatztest.mjs` und `tests/webtest.mjs` im Hauptordner mit Node und Playwright. Der Zusatztest und `tests/brueckentest.mjs` brauchen vorher `python src/build.py` und `python src/ausliefern.py`. Der Brückentest vergleicht eine Wegreihe mit `zufahrten.json`; mit `AARAU_REIHEN=ABCDEFGHIJ0` läuft die ganze Messung. `tests/browsertest.mjs` prüft weitere Browser über deren eigenen WebDriver, ohne zusätzliche Pakete: `node tests/browsertest.mjs firefox`, `webkitgtk`, `safari` oder `iphone` (Simulator, nur auf einem Mac mit Xcode).
 
 Die gemessene R10 prüfen die Python-Skripte: `python -m pip install -r requirements.txt` und `python -m playwright install chromium webkit`, danach zum Beispiel `python src/qa.py`, `python src/tour-check.py`, `python src/device-test.py`, `python src/photo-test.py` oder `python src/journey-test.py`. Diese Läufe überschreiben die zugehörigen JSON-Protokolle; `audit.py` vergleicht genau diese Werte.
 

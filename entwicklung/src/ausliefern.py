@@ -52,7 +52,7 @@ ersetze('WASD gehen · Pfeile blicken · Umschalt schneller · Q/E Höhe · F Mo
         '<p><b>Nur Pfeiltasten:</b> ↑ ↓ gehen · ← → drehen · Bild ↑ ↓ Höhe · Umschalt schneller. Buchstaben sind dann ohne Wirkung.</p>\n'
         '<p><b>Gamepad:</b> links bewegen, rechts umsehen · A zu Fuss oder Flug · B zurück · X Licht · Y Orte · RB schneller · LT RT Höhe · Start Einstellungen · Steuerkreuz und A im Menü. In einer Tour: A Pause, B Ende.</p>\n')
 # Die Titelzeile der Dialoge bleibt beim Scrollen stehen, damit Schliessen immer erreichbar ist. Knöpfe und Auswahlfelder brechen um, statt den Dialog zu verbreitern.
-ersetze('</style></head>', '.modal *{min-width:0;overflow-wrap:anywhere}.modal label{flex-wrap:wrap;gap:4px 10px}.modal :is(select,button){max-width:100%}.modal #close{flex:none}#pick,#tabs,#options,#probe div{flex-wrap:wrap}'
+ersetze('</style></head>', '.modal *{min-width:0;overflow-wrap:anywhere}.modal label{flex-wrap:wrap;gap:4px 10px}.modal :is(select,button){max-width:100%}.modal #close{flex:none}#pick,#tabs,#options,#probe div{flex-wrap:wrap}#tabs button,#options button{flex:1 0 auto}.modal label input[type=checkbox]{margin-left:auto}'
         '#list,#villages,#tours{grid-template-columns:repeat(auto-fit,minmax(min(100%,8em),1fr))}#prefs button{height:auto}'
         '#belegung{background:#1d383e;padding:4px 12px 12px;border-radius:12px;margin-top:12px}#belegung small{display:block;margin:8px 0 2px}#gemerkt:not(:empty){display:block;margin:10px 0}#zurueck{background:#34525a;font-size:13px;margin:10px 0}'
         # Grosse Menüschrift: alle Texte der Dialoge und die Hinweise mindestens 18 px. Mehrspaltige Dialoge werden einspaltig.

@@ -1,5 +1,14 @@
 # Änderungen
 
+## R11 · 31. Dezember 2026
+
+- **Brückenzufahrten ohne Stufen:** Alle @N@ geprüften Wege quer über die Zufahrten bestehen Höhenprobe, Gehen und Sprint. In R10.1 blieben an denselben Stellen @OFFEN@ Wege hängen. Die Übergänge zwischen Böschung und Strasse sind breiter, an Knicken und engen Kehren gleichen sich die Höhen an. Es bleibt eine Annahme im Modell, keine Vermessung der Böschungen.
+- **Eigene Tasten:** Zehn Befehle lassen sich auf andere Buchstaben oder Ziffern legen. Ist eine Taste vergeben, tauschen die beiden. Pfeile, Umschalt, Leertaste, Tab und Esc bleiben fest. Die Hilfe und die Hinweise an den Knöpfen zeigen die gewählten Tasten.
+- **Grosse Menüschrift** für alle Dialoge, mindestens 18 Pixel. Auf schmalen Bildschirmen stehen die Listen dann untereinander.
+- **Schmale Bildschirme:** Bei 320 Pixeln läuft auch mit breiter Schrift kein Text und kein Knopf mehr über den Rand.
+- **Gemerkt:** Schrift und Tasten bleiben in diesem Browser, bis man sie zurücksetzt. Ohne Änderung wird nichts gespeichert.
+- **Feste Adresse:** Die App liegt unter https://aarau-real.pages.dev. Die bisherige Adresse bei GitHub läuft weiter.
+
 ## R10.1 · 30. Dezember 2026
 
 Modell und Bewegung sind gleich wie in R10. Bedienung und Web-Ausgabe von R8.2 sind übernommen.
