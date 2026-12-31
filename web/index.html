@@ -1,5 +1,5 @@
 <!doctype html><html lang="de-CH"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; script-src 'sha256-pOKzirIop+FChVbLsEKjKWoty4FquHXpFCNJAnzmRj8=' 'sha256-kMPm4ZRuvLt2/xpY12gPNyo1TuuxRDU9T7xl5Th1i4w=' 'sha256-9biuA5jRB8RSNhunxiNsMA4AQYWhwmy3eg35jFbAbtI=' 'sha256-sVcC4EcntqJSv646t8JY3Cp2ekGHhE2rtfFEMMC7ySA='; style-src 'sha256-xiqLn/ANGMSZd70Dn4eGgrzAweKQd69MESLgjH2kSAc='; img-src 'self' data: blob:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; script-src 'sha256-pOKzirIop+FChVbLsEKjKWoty4FquHXpFCNJAnzmRj8=' 'sha256-kMPm4ZRuvLt2/xpY12gPNyo1TuuxRDU9T7xl5Th1i4w=' 'sha256-zJBgmAWl2kkNqS5NELD6VOO+MOYMUys0IG+ck5Cdx18=' 'sha256-l/JAvjtC26CPgJ1hh/MoGJ9+Qz8W6LlpPC2TqRFmE1o='; style-src 'sha256-xiqLn/ANGMSZd70Dn4eGgrzAweKQd69MESLgjH2kSAc='; img-src 'self' data: blob:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="description" content="Aarau und seine Nachbargemeinden in 3D, zu Fuss oder im Flug. Nach dem ersten Start auch offline. Geodaten © swisstopo.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="symbol-180.png">
@@ -2857,17 +2857,19 @@ function neueBedienung(hinweis=''){
  }catch{text='Dieser Browser speichert hier nichts. Die Wahl gilt bis zum Schliessen.'}
  $('gemerkt').textContent=[hinweis,text].filter(Boolean).join(' ')
 }
+let betreten={};
 BEFEHLE.forEach(([,name],i)=>{
- const zeile=document.createElement('label'),e=document.createElement('select');let vor=null;
+ const zeile=document.createElement('label'),e=document.createElement('select');
  for(const z of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')e.add(new Option(z,'Key'+({Y:'Z',Z:'Y'}[z]||z)));
  for(let z=0;z<10;z++)e.add(new Option(z,'Digit'+z));
  // Ist die Taste schon vergeben, tauschen beide. Pfeiltasten und Gamepad blättern durch die Liste: Getauscht wird immer gegen den Stand beim Betreten des Felds, sonst verschöbe jeder Zwischenschritt eine andere Taste.
  e.onchange=()=>{
-  vor??=belegung;const j=vor.indexOf(e.value);
+  if(betreten.e!==e)betreten={e,stand:belegung};
+  const vor=betreten.stand,j=vor.indexOf(e.value);
   belegung=vor.map((c,n)=>n===i?e.value:n===j?vor[i]:c);
   neueBedienung(j>=0&&j!==i?'«'+BEFEHLE[j][1]+'» liegt jetzt auf '+nameVon(vor[i])+'.':'')
  };
- e.onblur=()=>vor=null;
+ e.onblur=()=>betreten={};
  zeile.append(name,e);$('belegung').append(zeile)
 });
 function ladeBedienung(){try{
@@ -2879,7 +2881,7 @@ function ladeBedienung(){try{
 }catch{/* gesperrter Speicher oder fremder Inhalt: Es gilt der Standard */}}
 ladeBedienung();zeigeBedienung();
 $('tasten').onchange=$('gross').onchange=()=>neueBedienung();
-$('zurueck').onclick=()=>{$('tasten').value='alle';$('gross').checked=false;belegung=gewohnt();$('tasten').focus();neueBedienung('Schrift und Tasten sind wieder im Standard.')};
+$('zurueck').onclick=()=>{$('tasten').value='alle';$('gross').checked=false;belegung=gewohnt();betreten={};$('tasten').focus();neueBedienung('Schrift und Tasten sind wieder im Standard.')};
 
 // --- Rückstau: Wie viele Bilder liegen bei der Grafik, wenn das nächste gezeichnet wird? Fragt nur nach, wartet nie. ---
 recordTiming=now=>{
@@ -2896,7 +2898,7 @@ recordTiming=now=>{
 captureStats=()=>{const r=r10Stats();return r&&{...r,delivery:'R11',maxFramesPending:capture.stau??null}};
 </script><script>// Web-Ausgabe: holt die Datenblöcke einzeln vom eigenen Server, prüft jeden und behält ihn für den nächsten Start.
 // Die App dahinter ist dieselbe wie in der einzelnen Datei. Hier werden nur ihre beiden Lesefunktionen ersetzt.
-const BLOECKE=[["bankdata","shore-c7ae9ae6e7d2.bin",179902,"c7ae9ae6e7d230022eca934b809f4fc602796de504ce1b2898a1e58992d2bf57"],["groves","canopy-e74c528c2c86.bin",324221,"e74c528c2c861ca9f67377faf99e19ec9a4622a9ada903b1916d4edf84488198"],["rways","roads-ffc729c99a30.bin",789306,"ffc729c99a30cf2208b80892e33b22172ecdc54388ed27672a2b2ba5d2af32f7"],["dtms","relief-87bcf3b2308e.bin",1475943,"87bcf3b2308eea2b619f862655bcdde465bdf13b75a5ffed556c3cbbd7ea243a"],["coverr","land-b64d9942e3fb.bin",698091,"b64d9942e3fb4a4d284f0b3c924e3e57dd5b3428db459221480bd54d6e1e026a"],["buildings","region-0a51175ab7f0.bin",8517568,"0a51175ab7f0526a924d245f81ce8dfafd0439cca78f0ba2f34366c652499575"],["surface","surface-e25f303cf60e.bin",178822,"e25f303cf60e8d61d0880be2c5a60dc08fe0e56f5b48cdfd4eea30bc1da5f5df"],["city","city-a4593b1f7280.bin",1762632,"a4593b1f7280aa0938ae5758488a09252c688f4a253fa6de19b0bd59ecf9f2a6"],["ortho","ortho-bild-37956df65214.bin",2973444,"37956df652141a6732c1eeb0b7fa592652fcc416005623a106db7b0e572b393f"],["region","region-bild-41a5b9c1ca8c.bin",3057322,"41a5b9c1ca8cdbdb745f5eb5673de84030d8ccfc512e24976c04159651051005"]],KENNUNG='adcc304086970725853c5e570c533151c49090b7bf3eb931f7adef10cb607dd3';
+const BLOECKE=[["bankdata","shore-c7ae9ae6e7d2.bin",179902,"c7ae9ae6e7d230022eca934b809f4fc602796de504ce1b2898a1e58992d2bf57"],["groves","canopy-e74c528c2c86.bin",324221,"e74c528c2c861ca9f67377faf99e19ec9a4622a9ada903b1916d4edf84488198"],["rways","roads-ffc729c99a30.bin",789306,"ffc729c99a30cf2208b80892e33b22172ecdc54388ed27672a2b2ba5d2af32f7"],["dtms","relief-87bcf3b2308e.bin",1475943,"87bcf3b2308eea2b619f862655bcdde465bdf13b75a5ffed556c3cbbd7ea243a"],["coverr","land-b64d9942e3fb.bin",698091,"b64d9942e3fb4a4d284f0b3c924e3e57dd5b3428db459221480bd54d6e1e026a"],["buildings","region-0a51175ab7f0.bin",8517568,"0a51175ab7f0526a924d245f81ce8dfafd0439cca78f0ba2f34366c652499575"],["surface","surface-e25f303cf60e.bin",178822,"e25f303cf60e8d61d0880be2c5a60dc08fe0e56f5b48cdfd4eea30bc1da5f5df"],["city","city-a4593b1f7280.bin",1762632,"a4593b1f7280aa0938ae5758488a09252c688f4a253fa6de19b0bd59ecf9f2a6"],["ortho","ortho-bild-37956df65214.bin",2973444,"37956df652141a6732c1eeb0b7fa592652fcc416005623a106db7b0e572b393f"],["region","region-bild-41a5b9c1ca8c.bin",3057322,"41a5b9c1ca8cdbdb745f5eb5673de84030d8ccfc512e24976c04159651051005"]],KENNUNG='0bc3a7e82f96aeeeae570ab199ffb802a85f9eae3dd3850328f819658f459683';
 const geladen=new Map(),ablagen=[],LAGER='aarau-real-daten',SEITE='aarau-real-seite';
 const mb=n=>(n/1e6).toFixed(1).replace('.',',');
 binaryBytes=name=>{const b=geladen.get(name);geladen.delete(name);if(!b)throw Error('Block fehlt: '+name);return b};

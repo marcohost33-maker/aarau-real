@@ -131,17 +131,19 @@ function neueBedienung(hinweis=''){
  }catch{text='Dieser Browser speichert hier nichts. Die Wahl gilt bis zum Schliessen.'}
  $('gemerkt').textContent=[hinweis,text].filter(Boolean).join(' ')
 }
+let betreten={};
 BEFEHLE.forEach(([,name],i)=>{
- const zeile=document.createElement('label'),e=document.createElement('select');let vor=null;
+ const zeile=document.createElement('label'),e=document.createElement('select');
  for(const z of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')e.add(new Option(z,'Key'+({Y:'Z',Z:'Y'}[z]||z)));
  for(let z=0;z<10;z++)e.add(new Option(z,'Digit'+z));
  // Ist die Taste schon vergeben, tauschen beide. Pfeiltasten und Gamepad blättern durch die Liste: Getauscht wird immer gegen den Stand beim Betreten des Felds, sonst verschöbe jeder Zwischenschritt eine andere Taste.
  e.onchange=()=>{
-  vor??=belegung;const j=vor.indexOf(e.value);
+  if(betreten.e!==e)betreten={e,stand:belegung};
+  const vor=betreten.stand,j=vor.indexOf(e.value);
   belegung=vor.map((c,n)=>n===i?e.value:n===j?vor[i]:c);
   neueBedienung(j>=0&&j!==i?'«'+BEFEHLE[j][1]+'» liegt jetzt auf '+nameVon(vor[i])+'.':'')
  };
- e.onblur=()=>vor=null;
+ e.onblur=()=>betreten={};
  zeile.append(name,e);$('belegung').append(zeile)
 });
 function ladeBedienung(){try{
@@ -153,7 +155,7 @@ function ladeBedienung(){try{
 }catch{/* gesperrter Speicher oder fremder Inhalt: Es gilt der Standard */}}
 ladeBedienung();zeigeBedienung();
 $('tasten').onchange=$('gross').onchange=()=>neueBedienung();
-$('zurueck').onclick=()=>{$('tasten').value='alle';$('gross').checked=false;belegung=gewohnt();$('tasten').focus();neueBedienung('Schrift und Tasten sind wieder im Standard.')};
+$('zurueck').onclick=()=>{$('tasten').value='alle';$('gross').checked=false;belegung=gewohnt();betreten={};$('tasten').focus();neueBedienung('Schrift und Tasten sind wieder im Standard.')};
 
 // --- Rückstau: Wie viele Bilder liegen bei der Grafik, wenn das nächste gezeichnet wird? Fragt nur nach, wartet nie. ---
 recordTiming=now=>{
