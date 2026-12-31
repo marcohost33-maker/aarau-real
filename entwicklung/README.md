@@ -20,7 +20,7 @@ Alle Befehle in diesem Ordner ausführen, mit Python 3.12. Für Nachbau und Date
 
 ## Browserprüfungen
 
-Die Auslieferung prüfen `tests/rauchtest.mjs`, `tests/bedienungstest.mjs`, `tests/zusatztest.mjs` und `tests/webtest.mjs` im Hauptordner mit Node und Playwright. Der Zusatztest und `tests/brueckentest.mjs` brauchen vorher `python src/build.py` und `python src/ausliefern.py`. Der Brückentest vergleicht eine Wegreihe mit `zufahrten.json`; mit `AARAU_REIHEN=ABCDEFGHIJ0` läuft die ganze Messung. `tests/browsertest.mjs` prüft weitere Browser über deren eigenen WebDriver, ohne zusätzliche Pakete: `node tests/browsertest.mjs firefox`, `webkitgtk`, `safari` oder `iphone` (Simulator, nur auf einem Mac mit Xcode).
+Die Auslieferung prüfen `tests/rauchtest.mjs`, `tests/bedienungstest.mjs`, `tests/zusatztest.mjs` und `tests/webtest.mjs` im Hauptordner mit Node und Playwright. Der Zusatztest und `tests/brueckentest.mjs` brauchen vorher `python src/build.py` und `python src/ausliefern.py`. Der Brückentest vergleicht eine Wegreihe mit `zufahrten.json`; mit `AARAU_REIHEN=ABCDEFGHIJKL0` läuft die ganze Messung. `tests/browsertest.mjs` prüft weitere Browser über deren eigenen WebDriver, ohne zusätzliche Pakete: `node tests/browsertest.mjs firefox`, `webkitgtk`, `safari` oder `iphone` (Simulator, nur auf einem Mac mit Xcode).
 
 Die gemessene R10 prüfen die Python-Skripte: `python -m pip install -r requirements.txt` und `python -m playwright install chromium webkit`, danach zum Beispiel `python src/qa.py`, `python src/tour-check.py`, `python src/device-test.py`, `python src/photo-test.py` oder `python src/journey-test.py`. Diese Läufe überschreiben die zugehörigen JSON-Protokolle; `audit.py` vergleicht genau diese Werte.
 

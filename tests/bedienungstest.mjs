@@ -1,5 +1,5 @@
 // Prüft die Bedienung der Auslieferung: Dialoge auf kleinen Bildschirmen mit breiter und grosser Schrift, eigene Tasten, Speichern und Zurücksetzen.
-// AARAU_BELEGE=<Ordner> speichert Bilder. AARAU_TEIL=dialoge oder tasten fährt nur einen Teil.
+// AARAU_BELEGE=<Ordner> speichert Bilder. AARAU_TEIL=dialoge, tasten oder speicher fährt nur einen Teil.
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 import path from "node:path";
@@ -9,12 +9,14 @@ const { chromium } = createRequire(process.env.AARAU_MODULE || path.join(root, "
 const file = pathToFileURL(process.env.AARAU_DATEI || path.join(root, "Aarau_Real_R11.html")).href, WAHL = "aarau-real-bedienung";
 const browser = await chromium.launch({ args: ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"] }), fehler = [];
 async function oeffne(vorab = "") {
-  const c = await browser.newContext({ viewport: { width: 320, height: 568 }, hasTouch: true, offline: true }), p = await c.newPage();
+  const c = await browser.newContext({ viewport: { width: 320, height: 568 }, hasTouch: true, offline: true }), p = await c.newPage(); p.setDefaultTimeout(120000);
   p.on("pageerror", e => fehler.push(String(e))); p.on("console", m => m.type() === "error" && fehler.push(m.text().slice(0, 300)));
   await p.addInitScript("window.requestAnimationFrame=f=>(window.naechstesBild=f,1);window.uhr=1e6;" + vorab);
   await p.goto(file); await bereit(p); return p;
 }
-const bereit = async p => { const ende = Date.now() + 90000; while (!await p.evaluate("typeof ready!=='undefined'&&ready").catch(() => false)) { assert.ok(Date.now() < ende, "nicht bereit: " + fehler); await p.waitForTimeout(200); } };
+const bereit = async p => { const ende = Date.now() + 90000; while (!await p.evaluate("typeof ready!=='undefined'&&ready").catch(() => false)) { assert.ok(Date.now() < ende, "nicht bereit: " + fehler); await p.waitForTimeout(200); }
+  // Hier zählt die Bewegung, nicht das Bild. Mit Softwaregrafik wäre das Zeichnen der langsamste Teil.
+  await p.evaluate("if(renderer)renderer.render=()=>{}"); };
 const setze = (p, id, wert) => p.evaluate(([id, w]) => { const e = $(id); if (typeof w === "boolean") e.checked = w; else e.value = w; e.dispatchEvent(new Event("change")); }, [id, wert]);
 // Stellt einen Befehl über sein Auswahlfeld auf eine Taste.
 const lege = (p, i, code) => p.evaluate(([i, c]) => { const e = document.querySelectorAll("#belegung select")[i]; e.value = c; e.dispatchEvent(new Event("change")); }, [i, code]);
@@ -53,8 +55,9 @@ async function dialoge() {
   console.log("Dialoge: 48 Ansichten von 320 bis 768 px, normal, breit und gross. Nichts läuft hinaus, Schliessen bleibt antippbar"); await p.context().close();
 }
 
+const belegt = p => p.evaluate("[...document.querySelectorAll('#belegung select')].map(e=>e.value)");
 async function tasten() {
-  const p = await oeffne(), lager = () => p.evaluate(k => localStorage.getItem(k), WAHL), felder = () => p.evaluate("[...document.querySelectorAll('#belegung select')].map(e=>e.value)");
+  const p = await oeffne(), lager = () => p.evaluate(k => localStorage.getItem(k), WAHL), felder = () => belegt(p);
   assert.equal(await p.evaluate("$('tasten').options.length"), 3, "Eigene Tasten fehlen");
   assert.equal(await lager(), null, "Ohne Wahl wird schon gespeichert");
   const normal = await felder(); assert.equal(normal.length, 10); assert.equal(await p.evaluate("$('hilfe').textContent"), "WASD gehen · Pfeile blicken · Umschalt schneller · Q/E Höhe · F Modus · M Karte · L Licht · R Start · Esc schliessen");
@@ -102,17 +105,20 @@ async function tasten() {
   assert.deepEqual(await felder(), ["KeyQ", "KeyS", "KeyA", "KeyD", "KeyE", "KeyW", "KeyF", "KeyM", "KeyL", "KeyR"], "Zwischenschritte haben andere Tasten verschoben");
   // Einmal gewählt, bleibt der Wechsel zurück zu den Buchstaben und zu den Pfeilen möglich, ohne dass etwas hängt.
   await setze(p, "tasten", "alle"); await stelle(p); assert.ok((await druck(p, "KeyW")).vor > .5); await setze(p, "tasten", "pfeile"); await stelle(p); assert.ok((await druck(p, "ArrowUp")).vor > .5 && (await druck(p, "KeyQ")).weg === 0);
-  // Fremder oder beschädigter Inhalt darf keinen Befehl unerreichbar machen.
-  const gut = normal.map((c, i) => "Digit" + i), schlecht = ["", "x", "null", "[]", "{}", JSON.stringify({ tasten: "eigene", belegung: gut.slice(1) }), JSON.stringify({ tasten: "eigene", belegung: gut.map(() => "KeyA") }), JSON.stringify({ tasten: "eigene", belegung: [...gut.slice(1), "Escape"] }), JSON.stringify({ tasten: "eigene", belegung: [...gut.slice(1), 5] }), JSON.stringify({ tasten: "fremd", belegung: gut }), JSON.stringify({ tasten: "eigene", belegung: "Digit0123" })];
   await p.context().close();
-  // Beim Start läuft dieselbe Funktion. Das Neuladen selbst ist oben geprüft, hier zählt nur, was sie annimmt.
-  const q = await oeffne();
+  console.log("Tasten: getauscht, gespeichert, neu geladen, zurückgesetzt. Menü mit Tab, Antippen und Gamepad immer erreichbar");
+}
+
+async function speicher() {
+  // Fremder oder beschädigter Inhalt darf keinen Befehl unerreichbar machen.
+  const q = await oeffne(), normal = await belegt(q), gut = normal.map((c, i) => "Digit" + i), schlecht = ["", "x", "null", "[]", "{}", JSON.stringify({ tasten: "eigene", belegung: gut.slice(1) }), JSON.stringify({ tasten: "eigene", belegung: gut.map(() => "KeyA") }), JSON.stringify({ tasten: "eigene", belegung: [...gut.slice(1), "Escape"] }), JSON.stringify({ tasten: "eigene", belegung: [...gut.slice(1), 5] }), JSON.stringify({ tasten: "fremd", belegung: gut }), JSON.stringify({ tasten: "eigene", belegung: "Digit0123" })];
+  // Beim Start läuft dieselbe Funktion. Das Neuladen selbst prüft der Teil «tasten», hier zählt nur, was sie annimmt.
   for (const s of [...schlecht, JSON.stringify({ tasten: "eigene", belegung: gut })]) { const r = await q.evaluate(([k, s]) => { localStorage.setItem(k, s); belegung = gewohnt(); $("tasten").value = "alle"; ladeBedienung(); return [$("tasten").value, belegung.join()]; }, [WAHL, s]); assert.deepEqual(r, !schlecht.includes(s) ? ["eigene", gut.join()] : ["alle", normal.join()], "Gespeichertes " + s); }
   await q.context().close();
   // Browser sperrt den Speicher: Die App startet, die Wahl gilt, der Hinweis ist ehrlich.
   const z = await oeffne("Object.defineProperty(window,'localStorage',{get(){throw new DOMException('gesperrt','SecurityError')}});");
   await setze(z, "tasten", "eigene"); await lege(z, 0, "KeyP"); assert.match(await z.textContent("#gemerkt"), /speichert hier nichts/); await stelle(z); assert.ok((await druck(z, "KeyP")).vor > .5); await z.context().close();
-  console.log("Tasten: getauscht, gespeichert, neu geladen, zurückgesetzt. Menü mit Tab, Antippen und Gamepad immer erreichbar, beschädigter und gesperrter Speicher schadet nicht");
+  console.log("Speicher: zwölf Inhalte geprüft, nur der vollständige gilt. Gesperrter Speicher schadet nicht");
 }
-try { if (teil !== "tasten") await dialoge(); if (teil !== "dialoge") await tasten(); assert.deepEqual(fehler, []); } finally { await browser.close(); }
+try { for (const [name, f] of Object.entries({ dialoge, tasten, speicher })) if (!teil || teil === name) await f(); assert.deepEqual(fehler, []); } finally { await browser.close(); }
 console.log("Bedienungstest bestanden");

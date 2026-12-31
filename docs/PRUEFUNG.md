@@ -1,4 +1,12 @@
-# Aarau Real R10 · Messprotokoll
+# Aarau Real R11 · Messprotokoll
+
+31. Dezember 2026 · Zuerst die Brückenzufahrten von R11, darunter das Protokoll der R10, auf der alles andere beruht.
+
+## Brückenzufahrten von R11
+
+@TABELLE@
+
+## Messprotokoll der R10
 
 30. Dezember 2026 · Vergleich von R9 und R10 in derselben Umgebung, Chromium mit Softwaregrafik. Die Rohwerte liegen in [`entwicklung/`](../entwicklung/README.md) und werden von `src/audit.py` geprüft. Auf echten Handys wurde nicht gemessen. R9 war eine interne Fassung.
 
@@ -55,7 +63,9 @@ Die Steuerung wurde schneller. Bei den Ortswechseln widersprechen sich die beide
 - *Ruhige Kamera beim Gehen:* gleicher Weg von 1,68 m in 60 Schritten, die Bewegung des Kopfs sank von höchstens 2,11 cm auf null.
 - WebKit startete und bewegte sich. Den 2D-Ersatzmodus prüften Chromium und WebKit.
 
-## Auslieferung R10.1
+## Auslieferung R10.1 und R11
+
+**R11** nutzt dieselbe Auslieferung wie R10.1. Neu sind die Brückenzufahrten, die eigenen Tasten und die grosse Menüschrift. Der feste Ablauf für die Bewegung ergibt im Modell R11 mit und ohne Zusatz dieselben 135 840 Zahlen. `tests/bedienungstest.mjs` prüft 48 Ansichten der Dialoge von 320 bis 768 Pixeln, dazu Tausch, Neuladen, Zurücksetzen, beschädigten und gesperrten Speicher und dass Einstellungen mit Tab, Antippen und Gamepad erreichbar bleiben. Die übrigen Angaben in diesem Abschnitt wurden an R10.1 oder früher gemessen.
 
 R10 wurde aus den Dateien dieses Repositorys bytegleich nachgebaut. R10.1 ergänzt Sicherheitsrichtlinie, Beschreibung, Symbol, Fassungsnummer und den Zusatz `zusatz.js`. Bewegung, Bildtakt, Bedienung und Web-Ausgabe prüft auch die CI, dazu den Start in Firefox, WebKit, Safari und im iPhone-Simulator. Tabellen mit R8 und R8.2 wurden an jenen Fassungen gemessen; der Code dahinter ist unverändert, die Tests laufen auch an R10.1.
 
@@ -91,7 +101,7 @@ Am Bildschirm von WebKitGTK waren vor der Korrektur 4 von 160 Aufnahmen leer, da
 
 **Web-Ausgabe.** Gelände, Boden, Gebäude, Bäume, Luftbilder und 20 000 Bodenhöhen sind gleich wie in der einzelnen Datei. Ein beschädigter Block wird erkannt, neu geholt und nie gespeichert. Ohne Netz, bei hängendem Server, bei Abbruch mitten in der Seite und bei Fehler 503 startet die gespeicherte Fassung. Bricht ein Update ab, bleibt die alte offline nutzbar. Eine zurückgezogene Seite (404) erscheint nicht aus dem Speicher. Die Seite wird erst abgelegt, wenn alle Blöcke gespeichert sind.
 
-**Prüfung der Prüfungen.** Sieben gezielt eingebaute Programmfehler in Lader, Service Worker und Zusatz wurden von den Tests gefunden, dazu acht weitere in den Korrekturen für leere Bilder, Textur, Wippen und Absturzschutz und die 28 Fehler der Gegenprobe im Repository. Das Einbauen dieser fünfzehn Programmfehler läuft nicht in der CI. Unentdeckt blieb, das Ereignis `pagehide` im Absturzschutz wegzulassen: Es sichert nur ältere Browser ab, die beim Verlassen kein `visibilitychange` melden. Bildtakt, leere Bilder und die nicht lesbare Leinwand misst der Zusatztest auch an R8 und verlangt, dass er die Fehler dort findet.
+**Prüfung der Prüfungen.** Sieben gezielt eingebaute Programmfehler in Lader, Service Worker und Zusatz wurden von den Tests gefunden, dazu acht weitere in den Korrekturen für leere Bilder, Textur, Wippen und Absturzschutz und die 30 Fehler der Gegenprobe im Repository. Das Einbauen dieser fünfzehn Programmfehler läuft nicht in der CI. Unentdeckt blieb, das Ereignis `pagehide` im Absturzschutz wegzulassen: Es sichert nur ältere Browser ab, die beim Verlassen kein `visibilitychange` melden. Bildtakt, leere Bilder und die nicht lesbare Leinwand misst der Zusatztest auch an R8 und verlangt, dass er die Fehler dort findet.
 
 | Zeit bis zum Start, 50 Mbit/s, zwei Läufe | Einzelne Datei | Web-Ausgabe |
 |---|---:|---:|
