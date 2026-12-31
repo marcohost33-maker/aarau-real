@@ -22,7 +22,7 @@ const lege = (p, i, code) => p.evaluate(([i, c]) => { const e = document.querySe
 const stelle = p => p.evaluate("visit(1);if(P.fly)land();naechstesBild(uhr+=17)");
 const druck = async (p, taste) => {
   await p.keyboard.down(taste);
-  const r = await p.evaluate(() => { const a = { ...P }; for (let i = 0; i < 30; i++) naechstesBild(uhr += 17); return (P.x - a.x) * sin(a.yaw) - (P.z - a.z) * cos(a.yaw); });
+  const r = await p.evaluate(() => { const a = { ...P }; for (let i = 0; i < 30; i++) naechstesBild(uhr += 17); return (P.x - a.x) * sin(a.yaw) - (P.z - a.z) * cos(a.yaw) + 0; }); // + 0: aus −0 wird 0
   await p.keyboard.up(taste); assert.deepEqual(await p.evaluate("[...keys]"), [], "Taste hängt: " + taste); return r;
 };
 const offen = p => p.evaluate("$('shade').hidden?null:$('dest').hidden?'prefs':'dest'");
