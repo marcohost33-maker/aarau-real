@@ -105,7 +105,7 @@ async function grund() {
   await gehe(new URL("grund.html", s.url).href); await bereit(); await schlaf(2000);
   return JSON.stringify(await seite("(()=>{const g=renderer&&renderer.getContext(),i=g&&g.getExtension('WEBGL_debug_renderer_info');return{flat,noGL,meld,grafik:i&&g.getParameter(i.UNMASKED_RENDERER_WEBGL),verloren:g&&g.isContextLost(),dpr:devicePixelRatio,browser:navigator.userAgent}})()"), null, 1);
 }
-const s = await server(); s.dateien.set("/aarau-real/eine.html", await readFile(process.env.AARAU_DATEI || path.join(root, "Aarau_Real_R10_1.html")));
+const s = await server(); s.dateien.set("/aarau-real/eine.html", await readFile(process.env.AARAU_DATEI || path.join(root, "Aarau_Real_R21.html")));
 try {
   for (let i = 0; ; i++) try { await ruf("/status", undefined, 5000); break; } catch (e) { if (i > 240) throw e; await schlaf(500); }
   let k; for (let i = 0; !k; i++) try { k = await ruf("/session", { capabilities: { alwaysMatch: wunsch } }, 300000); } catch (e) { if (i > 2) throw e; console.log("Sitzung kam nicht zustande, neuer Versuch: " + e.message.slice(0, 120)); await schlaf(10000); } sitzung = "/session/" + k.sessionId; if (k.capabilities.webSocketUrl) bidi = await verbinde(k.capabilities.webSocketUrl);
@@ -139,9 +139,9 @@ try {
   if (art !== "iphone") {
     // Echte Tastendrücke mit «Nur Pfeiltasten»: Das Umsetzen der Taste muss in jedem Browser greifen und beim Loslassen enden.
     const taste = async (typ, wert) => ruf("/actions", { actions: [{ type: "key", id: "t", actions: [{ type: typ, value: wert }] }] });
-    await seite("(()=>{visit(1);if(P.fly)land();$('tasten').value='pfeile';$('tasten').dispatchEvent(new Event('change',{bubbles:true}));document.activeElement.blur()})()");
+    await seite("(()=>{visit(1);if(P.fly)land();$('layout').value='arrows';$('layout').dispatchEvent(new Event('change',{bubbles:true}));document.activeElement.blur()})()");
     await taste("keyDown", "\uE013"); const unten = await seite("[...keys]"); await taste("keyUp", "\uE013"); await taste("keyDown", "d"); const d = await seite("[...keys]"); await taste("keyUp", "d");
-    assert.deepEqual([unten, d, await seite("[...keys]")], [["KeyW"], [], []], "Nur Pfeiltasten"); await seite("(()=>{$('tasten').value='alle';$('tasten').dispatchEvent(new Event('change',{bubbles:true}))})()");
+    assert.deepEqual([unten, d, await seite("[...keys]")], [["KeyW"], [], []], "Nur Pfeiltasten"); await seite("(()=>{$('layout').value='normal';$('layout').dispatchEvent(new Event('change',{bubbles:true}))})()");
   }
 
   // Zweiter Start aus dem Lager, dann ganz ohne Server.

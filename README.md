@@ -1,6 +1,6 @@
 <h1 align="center">Aarau Real</h1>
 
-<p align="center"><b><a href="https://marcohost33-maker.github.io/aarau-real/">▶ Im Browser öffnen</a></b> &nbsp;·&nbsp; Fassung R10.1 &nbsp;·&nbsp; Geodaten bearbeitet, © swisstopo</p>
+<p align="center"><b><a href="https://aarau-real.pages.dev/">▶ Im Browser öffnen</a></b> &nbsp;·&nbsp; Fassung R21 &nbsp;·&nbsp; Geodaten bearbeitet, © swisstopo</p>
 <p align="center"><sub>Aarau und Umgebung in 3D · läuft offline · ohne Konto · sendet keine Daten</sub></p>
 
 <p align="center"><img src="docs/region.jpg" width="760" alt="Bildschirmfoto: schräger Blick von oben auf Buchs bei Aarau mit Häusern, Bäumen, Strassen und einem türkisfarbenen Bach. Unten liegen zwei runde Steuerfelder und die Knöpfe Zu Fuss und Flug."></p>
@@ -13,15 +13,17 @@ Geh zu Fuss durch die Rathausgasse, flieg über die Aare oder wandere von Aarau 
 
 ## So startest du
 
-Am einfachsten im Browser: **https://marcohost33-maker.github.io/aarau-real/** Der Link führt direkt in die App und bleibt bei neuen Fassungen gleich. Der erste Start lädt 20 MB und zeigt den Fortschritt. Danach startet die App in diesem Browser auch ohne Netz. In den Einstellungen lässt sich das Gespeicherte wieder entfernen.
+Am einfachsten im Browser: **https://aarau-real.pages.dev/** Der Link führt direkt in die App und bleibt bei neuen Fassungen gleich. Der erste Start lädt 20 MB und zeigt den Fortschritt. Danach startet die App in diesem Browser auch ohne Netz. In den Einstellungen lässt sich das Gespeicherte wieder entfernen.
 
 **Als App installieren:** in Chrome oder Edge über das Menü *App installieren*, auf iPhone und iPad in Safari über *Teilen* und *Zum Home-Bildschirm*. Neue Fassungen kommen beim nächsten Start mit Netz von selbst. Beschreibung und Download stehen auf der [Startseite](https://marcohost33-maker.github.io/aarau-real/#info).
+
+Die bisherige Adresse `marcohost33-maker.github.io/aarau-real` läuft weiter. Der Browser trennt die beiden: Wer die App dort schon gespeichert oder installiert hat, kann sie weiter nutzen; an der neuen Adresse lädt sie beim ersten Start noch einmal 20 MB.
 
 Auf iPhone und iPad löscht Safari solche Daten nach sieben Tagen Nutzung ohne Besuch der Seite. Mit *Zum Home-Bildschirm* bleibt die App erhalten.
 
 Als einzelne Datei, ganz ohne Server:
 
-1. [Aarau_Real_R10_1.html](Aarau_Real_R10_1.html) öffnen und *Download raw file* drücken. Die Datei ist 27,7 MB gross.
+1. [Aarau_Real_R21.html](Aarau_Real_R21.html) öffnen und *Download raw file* drücken. Die Datei ist 28,4 MB gross.
 2. Die Datei mit einem aktuellen Browser öffnen. JavaScript muss aktiv sein. Der Start braucht einen Moment.
    - Die Vorschau der Dateien-App auf iPhone und iPad führt kein JavaScript aus. Die Datei dort in einem Browser öffnen.
 
@@ -42,11 +44,17 @@ Ruckelt es, wähle in den Einstellungen **Sparsam**. Ohne nutzbares WebGL ersche
 | Tour anhalten | **Leertaste** | *Pause* | **A** |
 | Menü schliessen | **Esc** | × | **B** |
 
+**Eigene Tasten:** In den Einstellungen unter *Tastatur* lassen sich zehn Befehle auf andere Buchstaben oder Ziffern legen. Ist eine Taste schon vergeben, tauschen die beiden Befehle. Buchstaben sind nach Schweizer Tastatur beschriftet. Pfeile, Umschalt, Leertaste, Tab und Esc bleiben fest, Menü und Einstellungen sind also immer erreichbar.
+
+**Grosse Menüschrift** zeigt alle Texte der Menüs mit mindestens 18 Pixeln.
+
+Schriftgrösse und Tasten merkt sich der Browser auf diesem Gerät nur, wenn du das Häkchen zum Speichern setzt. Ohne Häkchen gelten sie bis zum Schliessen. Sonst speichert die App nichts über dich.
+
 Die meisten anderen Tasten und ein Tipp ins Bild beenden eine laufende Tour. In der flachen Karte ohne 3D sind **F** und **L** ohne Wirkung.
 
 Mit *Ruhige Kamera beim Gehen* wippt das Bild beim Gehen nicht. Die Voreinstellung folgt dem Gerät.
 
-Mit *Tastatur: Nur Pfeiltasten* in den Einstellungen geht alles einhändig: **↑ ↓** gehen, **← →** drehen, **Bild ↑ ↓** Höhe im Flug. Buchstaben sind dann ohne Wirkung. Im Gamepad-Menü wählt das Steuerkreuz und **A** bestätigt. Die Namen der Knöpfe folgen der üblichen Anordnung, je nach Gerät heissen sie anders.
+Mit *Tastatur: Nur Pfeile* in den Einstellungen geht alles einhändig: **↑ ↓** gehen, **← →** drehen, **Bild ↑ ↓** Höhe im Flug. Buchstaben sind dann ohne Wirkung. Im Gamepad-Menü wählt das Steuerkreuz und **A** bestätigt. Die Namen der Knöpfe folgen der üblichen Anordnung, je nach Gerät heissen sie anders.
 
 ## Was es zu sehen gibt
 
@@ -61,13 +69,13 @@ Mit *Tastatur: Nur Pfeiltasten* in den Einstellungen geht alles einhändig: **�
 
 - Aarau Real ist eine virtuelle Erkundung, **keine Navigationshilfe**. Die Touren folgen Strassenachsen und können über Fahrbahnen führen.
 - Fassaden, Vegetation, Licht, Strassenbreiten und Brückenbauten sind Annäherungen. Innenräume gibt es nicht.
-- 30 von 31 990 zusätzlich geprüften Wegen an Brückenzufahrten sind im Modell noch nicht sauber begehbar.
-- Geprüft wurde in Chromium, Firefox und Safari am Rechner und im iPhone-Simulator. Tests auf echten Handys und mit echten Gamepads stehen aus.
+- In R10 waren 30 von 31 990 zusätzlich geprüften Wegen an Brückenzufahrten nicht sauber begehbar. R21 hat neu gebaute Zufahrten. Sie sind mit unseren eigenen Tests noch nicht nachgemessen.
+- R21 ist bisher in Chromium geprüft. Firefox, Safari und der iPhone-Simulator laufen in der CI. Tests auf echten Handys und mit echten Gamepads stehen aus.
 - Das Projekt ist privat und kein Angebot der Stadt Aarau, eines Kantons, des Bundes oder von swisstopo.
 
 ## Nachbauen und prüfen
 
-Die App entsteht ohne Netz aus den Dateien in [`entwicklung/`](entwicklung/README.md) und ist bytegleich nachbaubar. Bei jeder Änderung prüft die CI den Nachbau, die Prüfsummen, die Messprotokolle, die Geodaten, den Start in Chromium, Firefox, WebKit, Safari und im iPhone-Simulator und die Web-Ausgabe samt Offline-Start und Update. Eine Gegenprobe baut achtundzwanzig Fehler ein und verlangt, dass jeder gefunden wird. Messwerte und Grenzen stehen in [docs/PRUEFUNG.md](docs/PRUEFUNG.md), Neuerungen in [CHANGELOG.md](CHANGELOG.md), die nächsten Schritte in [ROADMAP.md](ROADMAP.md).
+Die App entsteht ohne Netz aus den Dateien in [`entwicklung/`](entwicklung/README.md) und ist bytegleich nachbaubar. Bei jeder Änderung prüft die CI den Nachbau, die Prüfsummen, die Messprotokolle, die Geodaten, den Start in Chromium, Firefox, WebKit, Safari und im iPhone-Simulator und die Web-Ausgabe samt Offline-Start und Update. Eine Gegenprobe baut 32 Fehler ein und verlangt, dass jeder gefunden wird. Messwerte und Grenzen stehen in [docs/PRUEFUNG.md](docs/PRUEFUNG.md), Neuerungen in [CHANGELOG.md](CHANGELOG.md), die nächsten Schritte in [ROADMAP.md](ROADMAP.md).
 
 ## Rechte
 

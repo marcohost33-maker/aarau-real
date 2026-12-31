@@ -1,5 +1,5 @@
 <!doctype html><html lang="de-CH"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'sha256-pOKzirIop+FChVbLsEKjKWoty4FquHXpFCNJAnzmRj8=' 'sha256-wLRJhxa0LTM1D7XuyjPr+SP58hhAzsD6JPcL/EpmK5M=' 'sha256-Nxi7hx+cpsHi2+3l9enT+wbFayso6E5iCgUpJTmQLWI='; style-src 'sha256-FY40icYZnHxRJ6O3itL6qReO2MXx7FvUeIE1w9wz3dM='; img-src data: blob:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'sha256-pOKzirIop+FChVbLsEKjKWoty4FquHXpFCNJAnzmRj8=' 'sha256-yzsx8jz4YH8BWX595b14QT5T8uPtN3pRIVE53PykrL0=' 'sha256-zJBgmAWl2kkNqS5NELD6VOO+MOYMUys0IG+ck5Cdx18='; style-src 'sha256-BcOhz0yPX5PxooW3XceuvhzDR21vr5SkSdKs0kugDUY='; img-src data: blob:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="description" content="Aarau und seine Nachbargemeinden in 3D, zu Fuss oder im Flug. Läuft offline. Geodaten © swisstopo.">
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCA2NCA2NCc+PHJlY3Qgd2lkdGg9JzY0JyBoZWlnaHQ9JzY0JyByeD0nMTQnIGZpbGw9JyMxNTI3MjcnLz48cGF0aCBkPSdNOCA0NnExMi05IDI0IDB0MjQgMHY4SDh6JyBmaWxsPScjM2FhNmE2Jy8+PHBhdGggZD0nTTE0IDQyVjI4bDktOCA5IDh2MTR6TTM0IDQyVjI0bDgtMTIgOCAxMnYxOHonIGZpbGw9JyNmM2U0YzgnLz48cGF0aCBkPSdNMTIgMjlsMTEtMTAgMTEgMTBNMzMgMjVsOS0xNCA5IDE0JyBmaWxsPSdub25lJyBzdHJva2U9JyNjODU1M2QnIHN0cm9rZS13aWR0aD0nNCcvPjwvc3ZnPg==">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
@@ -129,7 +129,7 @@ body:has(#travelling[open]) :is(#move,#look,#bar,#height,#dot,#stats,nav){visibi
 #privateData{border-top:1px solid #ffffff32;padding-top:12px}
 #privateData button{min-height:44px;font-size:14px;color:#ffdfac;padding:0 15px}
 #privateData small{display:block;margin:6px 0 10px;line-height:1.45}
-.modal button{min-width:0;overflow-wrap:anywhere}.modal label{flex-wrap:wrap}.modal select{max-width:100%}.title{position:sticky;top:-18px;z-index:2;margin:-18px -20px 0;padding:18px 20px 4px;background:#122327}@media(max-width:640px),(max-height:490px){.title{top:-10px;margin:-10px -14px 0;padding:10px 14px 4px}}</style></head>
+.modal *{min-width:0;overflow-wrap:anywhere}.modal label{flex-wrap:wrap;gap:4px 10px}.modal :is(select,button){max-width:100%}.modal #close{flex:none}#pick,#tabs,#options,#probe div{flex-wrap:wrap}#tabs button,#options button{flex:1 0 auto}.modal label input[type=checkbox]{margin-left:auto}#list,#villages,#tours{grid-template-columns:repeat(auto-fit,minmax(min(100%,8em),1fr))}#prefs button{height:auto}#belegung{background:#1d383e;padding:4px 12px 12px;border-radius:12px;margin-top:12px}#belegung small{display:block;margin:8px 0 2px}#gemerkt:not(:empty){display:block;margin:10px 0}#zurueck{background:#34525a;font-size:13px;margin:10px 0}.gross .modal *,.gross #toast{font-size:18px!important;line-height:1.4}.gross .modal .title *{font-size:22px!important}.gross #dest:not([hidden]){display:block}.gross #dest.region #pick{position:static}.gross #villages{max-height:none}.gross #prefs input[type=checkbox]{width:24px;height:24px}.title{position:sticky;top:-18px;z-index:2;margin:-18px -20px 0;padding:18px 20px 4px;background:#122327}@media(max-width:640px),(max-height:490px){.title{top:-10px;margin:-10px -14px 0;padding:10px 14px 4px}}</style></head>
 <body>
 <canvas id="view"></canvas><canvas id="flat" hidden></canvas>
 <header class="panel"><div class="cross"></div><div><b>Aarau Real</b><small id="where">Altstadt</small></div></header>
@@ -137,16 +137,19 @@ body:has(#travelling[open]) :is(#move,#look,#bar,#height,#dot,#stats,nav){visibi
 <div class="pad" role="group" id="move" aria-label="Gehen"><div class="knob"></div></div><div class="pad" role="group" id="look" aria-label="Blick"><div class="knob"></div></div>
 <div class="panel" id="height"><button id="up" title="Höher · E" aria-label="Höher"></button><button id="down" title="Tiefer · Q" aria-label="Tiefer"></button></div>
 <div id="bar" class="panel"><button id="walk" title="Zu Fuss · F" aria-label="Zu Fuss"><span>Zu Fuss</span></button><button id="fly" class="on" title="Flug · F" aria-label="Flug"><span>Flug</span></button><button id="speed" title="Schneller · Umschalttaste" aria-label="Schneller"></button></div>
-<div id="stop" class="panel" hidden><div id="trail" hidden><div><b id="toPlace"></b><span id="elevation"></span></div><div id="elevWrap"><canvas width="620" height="64" id="profile" aria-hidden="true"></canvas><input type="range" id="distance" min="0" value="0" step="1" aria-label="Position auf der Strecke"></div></div><span id="progress"></span><button id="pause">Pause</button><button id="rate" title="Tempo">1×</button><button id="end" aria-label="Tour beenden">✕</button></div><div id="credits">© swisstopo · Aarau Real R10.1</div><div id="dot" hidden></div><div id="stats" hidden></div><div id="toast" hidden></div>
+<div id="stop" class="panel" hidden><div id="trail" hidden><div><b id="toPlace"></b><span id="elevation"></span></div><div id="elevWrap"><canvas width="620" height="64" id="profile" aria-hidden="true"></canvas><input type="range" id="distance" min="0" value="0" step="1" aria-label="Position auf der Strecke"></div></div><span id="progress"></span><button id="pause">Pause</button><button id="rate" title="Tempo">1×</button><button id="end" aria-label="Tour beenden">✕</button></div><div id="credits">© swisstopo · Aarau Real R11</div><div id="dot" hidden></div><div id="stats" hidden></div><div id="toast" hidden></div>
 <div class="panel" id="gallery" hidden role="group" aria-label="Dachhimmel"><button id="prevArt" aria-label="Vorheriges Motiv">‹</button><div aria-live="polite"><b id="artName"></b><small id="artStatus">Freie Gestaltung</small></div><button id="nextArt" aria-label="Nächstes Motiv">›</button><button id="editPhoto" aria-label="Dachfoto ausrichten" title="Dachfoto ausrichten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h4l2-3h6l2 3h4v15H3z"/><circle cx="12" cy="13" r="4"/></svg></button><button id="endArt">Zurück</button></div>
 <div id="shade" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="caption">
 <div class="title"><span id="caption"></span><button id="close" aria-label="Schliessen"></button></div>
 <div id="dest"><div id="tabs"><button id="cityTab">Aarau Stadt</button><button id="areaTab">Region</button></div><canvas id="map"  aria-label="Karte mit Spaziergang und Standorten" width="960" height="720"></canvas><section id="regionPanel" hidden><div id="pick"><div><b id="target"></b><small id="targetInfo"></small></div><button id="enter">Ansehen</button></div><div id="options"><button id="onFoot">Zu Fuss</button><button id="byAir">Regionalflug</button></div><div id="levels" hidden><small>Brückenkreuzung · Buchs AG</small><button id="upper">Oben · ca. 383 m</button><button id="lower">Unten · ca. 379 m</button></div><div id="northPanel"><button id="northStart"><b id="routeTitle">Aarau → Küttigen</b><small id="routeSubtitle">Tour via Rombach · 2,95 km</small></button><button id="direction" aria-label="Tour umkehren" aria-pressed="false" title="Tour umkehren">⇄</button></div><div id="villages"></div><p>Helle Linien markieren Gemeindegrenzen. In 3D zeigt Türkis die Tour, die gestrichelte Linie den Regionalflug. Für einen freien Standort auf die Karte tippen.</p></section><div id="tours"><button id="stroll">Spaziergang <small>Brücke → Altstadt</small></button><button id="tour">Rundflug <small>52 Sekunden</small></button><button id="openArt">Bemalte Dachhimmel <small>Rathausgasse · 5 Ansichten →</small></button></div><div id="list"></div><p id="note">Ziel wählen oder auf die Karte tippen. Norden ist oben.</p><small>SWISSIMAGE 2024 · © swisstopo</small></div>
 <div id="prefs"><label>Grafik<select id="mode"><option value="auto">Automatisch</option><option value="eco">Sparsam</option><option value="max">Hoch</option><option value="cpu">2D · CPU</option></select></label>
+<label>Grosse Menüschrift<input id="gross" type="checkbox"></label>
 <label>Blicktempo<input id="sense" type="range" min=".3" max="2" step=".1" value="1"></label>
 <label>Sichtfeld<input id="fov" type="range" min="45" max="88" value="62"></label>
 <label>Hanggrenze beim Gehen · 45°<input type="checkbox" id="slope"></label>
-<label>Tastatur<select id="tasten"><option value="alle">Buchstaben und Pfeile</option><option value="pfeile">Nur Pfeiltasten</option></select></label>
+<label>Tastatur<select id="tasten"><option value="alle">Buchstaben und Pfeile</option><option value="pfeile">Nur Pfeiltasten</option><option value="eigene">Eigene Tasten</option></select></label>
+<div id="belegung" role="group" aria-label="Eigene Tasten" hidden><small>Beschriftet nach Schweizer Tastatur. Auf englischen Tastaturen sind Y und Z vertauscht. Pfeile, Umschalt, Leertaste, Tab und Esc bleiben fest.</small></div>
+<small id="gemerkt" role="status"></small><button id="zurueck" hidden>Schrift und Tasten zurücksetzen</button>
 <label>Ruhige Kamera beim Gehen<input id="calm" type="checkbox" aria-describedby="calmHelp"></label>
 <small id="calmHelp">Schaltet die Kopfbewegung beim Gehen und auf Spaziergängen aus. Die Voreinstellung folgt deinem Gerät.</small>
 <label>Messwerte anzeigen<input id="metrics" type="checkbox"></label>
@@ -154,10 +157,10 @@ body:has(#travelling[open]) :is(#move,#look,#bar,#height,#dot,#stats,nav){visibi
 <section id="privateData"><button id="clearLocal">Fotos und Messungen entfernen</button><small id="cleared" role="status">Entfernt eingesetzte Fotos und Gerätetests aus dieser Sitzung. Originale und Downloads bleiben erhalten.</small></section>
 <p>Bei 45° darf die Höhe pro Teilschritt höchstens um die horizontale Strecke variieren. In Brückennähe hält die Figur bei einer Sperre an. Ändere dann die Richtung. Touren folgen ihrer vorgegebenen Linie.</p>
 <p><b>Links bewegen, rechts umsehen.</b> Ziehen im Bild dreht die Kamera. Im Flug ändern + und − die Höhe. Bei blockierter Landung wird ein freier Punkt in der Nähe gesucht. Unter Orte → Region erreichst du die Nachbargemeinden.</p>
-<p>Leertaste pausiert eine Tour. Zum Abbrechen ins Bild tippen. WASD gehen · Pfeile blicken · Umschalt schneller · Q/E Höhe · F Modus · M Karte · L Licht · R Start · Esc schliessen</p>
+<p>Leertaste pausiert eine Tour. Zum Abbrechen ins Bild tippen. <span id="hilfe"></span></p>
 <p><b>Nur Pfeiltasten:</b> ↑ ↓ gehen · ← → drehen · Bild ↑ ↓ Höhe · Umschalt schneller. Buchstaben sind dann ohne Wirkung.</p>
 <p><b>Gamepad:</b> links bewegen, rechts umsehen · A zu Fuss oder Flug · B zurück · X Licht · Y Orte · RB schneller · LT RT Höhe · Start Einstellungen · Steuerkreuz und A im Menü. In einer Tour: A Pause, B Ende.</p>
-<small>Modellstand R10 · © swisstopo. Gebäude und Luftbild 2024, Terrain 2021/25, Gemeindegrenzen 2026. Der äussere Kartenrand zeigt teilweise nur Relief. Fassadendetails, Licht, Brücke und Vegetation sind Annäherungen. Gewässer und Strassenachsen aus swissTLM3D 2026. Die Höhenwerte dienen der Orientierung. Die 16 Touren ab Aarau folgen Strassenachsen im Modell. Baumstandorte beruhen auf Kronenpunkten ausserhalb des Stadtkerns. Keine Navigation. Die 2D-Ansicht verwendet das Luftbild.</small></div>
+<small>Modellstand R10 mit Brückenzufahrten R11 · © swisstopo. Gebäude und Luftbild 2024, Terrain 2021/25, Gemeindegrenzen 2026. Der äussere Kartenrand zeigt teilweise nur Relief. Fassadendetails, Licht, Brücke und Vegetation sind Annäherungen. Gewässer und Strassenachsen aus swissTLM3D 2026. Die Höhenwerte dienen der Orientierung. Die 16 Touren ab Aarau folgen Strassenachsen im Modell. Baumstandorte beruhen auf Kronenpunkten ausserhalb des Stadtkerns. Keine Navigation. Die 2D-Ansicht verwendet das Luftbild.</small></div>
 </section></div>
 <dialog id="travelling" aria-label="Ortswechseltest"><form method="dialog"><b id="journeyPlace" aria-live="polite">Ortswechsel</b><progress id="journeyBar" max="10" value="0" aria-label="Abgeschlossene Wechsel"></progress><button type="button" id="stopJourney">Abbrechen</button></form></dialog>
 <dialog id="align" aria-labelledby="alignTitle">
@@ -298,12 +301,19 @@ function prepareSpans(){
   shared.set(key,(shared.get(key)||0)+1)
  }
  function register(id,line,radius,approach,linked=false){
+  let prior;
   for(let j=1;j<line.length;j++){
    const [x,z,h]=line[j-1],[u,v,y]=line[j],dx=u-x,dz=v-z,L=hypot(dx,dz);
    if(L<.001)continue;
    const pad=approach?(line.bank||0):0;
    const reach=radius+pad,loX=min(x,u)-reach,hiX=max(x,u)+reach,loZ=min(z,v)-reach,hiZ=max(z,v)+reach;
    const e={loX,hiX,loZ,hiZ,id,line,linked,start:line[j-1][3],x,z,h,dx,dz,L,radius,dh:y-h,approach,outer:j===line.length-1,first:j===1};
+   // Consecutive samples may meet at an angle even on a nominally straight approach.
+   if(prior&&approach&&!linked){
+    const dot=(prior.dx*dx+prior.dz*dz)/(prior.L*L);
+    if(dot>.80&&dot<.9999999){e.before=prior;prior.after=e}
+   }
+   prior=e;
    for(let i=floor(loX/32);i<=floor(hiX/32);i++)
    for(let k=floor(loZ/32);k<=floor(hiZ/32);k++)storeBin(bridgeBins,i+k*1024,e)
   }
@@ -399,10 +409,37 @@ function prepareSpans(){
     let a=c[i-1],b=c[i+1];
     return abs((p[0]-a[0])*(b[1]-p[1])-(p[1]-a[1])*(b[0]-p[0]))>1e-7
    });
-   chain.bank=chain.high&&approx&&!other?.52:0;
-   if(!approx&&!other&&length<radius&&delta<.8){
+   // Lateral transition remains outside the direct-contact radius. The land mask
+   // remains authoritative even when the visual shoulder is wider than the road.
+   // Use the residual cross slope in the middle portion, away from both joints.
+   chain.bank=chain.high&&!other&&(approx||chain.some(([x,z,h,s])=>
+    s>=.24*length&&s<=.5*length&&abs(h+.055-regionHeight(x,z))>1.6*(radius-.18)))?(approx?.78:.72):0;
+   if(approx&&chain.bank){
+    // Maximum gradient of a nearly linear feather is larger than its mean.
+    // Give the steepest estimated banks extra width without enlarging the deck.
+    const head=abs(chain[0][2]+.055-regionHeight(chain[0][0],chain[0][1]));
+    chain.bank+=.37*ease((head/(radius-.18)-4.5)/.95)
+   }
+   // If the connector is shorter than the full corridor width, its
+   // longitudinal blend can run out before the transverse shoulder meets
+   // the deck. Share the crossfall across this seam on low, surveyed links.
+   if(!approx&&!other&&length<2*radius&&delta<.8){
     chain.short=true;line[side?'skirtEnd':'skirtStart']=true
    }
+   // A bent, low approach can expose a strip of the perpendicular deck on dry land.
+   // Retain only real corners in the polyline. Collinear subdivision points
+   // must not acquire extra influence around the centre of the road.
+   chain.corners=[];
+   if(chain.bent)for(let i=1;i+1<chain.length;i++){
+    const A=chain[i-1],B=chain[i],C=chain[i+1];
+    if(abs((B[0]-A[0])*(C[1]-B[1])-(B[1]-A[1])*(C[0]-B[0]))>.045*(C[3]-B[3])*(B[3]-A[3]))chain.corners.push(B[3])
+   }
+   const turnsBack=chain.some((p,i)=>{
+    if(!i||i===chain.length-1||p[3]>2*radius)return false;
+    const m=chain[i-1],n=chain[i+1];
+    return (p[0]-m[0])*(n[0]-p[0])+(p[1]-m[1])*(n[1]-p[1])<.15*(p[3]-m[3])*(n[3]-p[3])
+   });
+   if(turnsBack&&chain.bent&&!other&&delta<.35){chain.hairpin=true;line[side?'skirtEnd':'skirtStart']=true}
    approaches.push({id,side,chain,radius,approx,linked:other&&last===other[0]?other[1]:null});
    register(id,chain,radius,true,!!other&&last===other[0])
   }
@@ -423,14 +460,51 @@ function levelsAt(x,z){
 function bankWidth(line,length){
  if(!line.bank)return 0;
  const t=length/line.at(-1)[3];
- return line.bank*ease(t/.24)*(1-ease((t-.50)/.40))
+ const width=min(line.bank,.78)+max(0,line.bank-.78)*(1-ease((t-.27)/.26));
+ return width*ease(t/.16)*(1-ease((t-.50)/.40))
 }
 function shoulder(line,length,lateral,radius,drop){
  const t=length/line.at(-1)[3],u=lateral/(radius-.18+bankWidth(line,length));
  const steep=ease((abs(drop)/max(1,radius-.18)-.42)/.9);
  const end=.12+.04*steep;
  const taper=max(.25,1-.72*ease((t-.56)/.38));
- return (line.short?1:ease(t/end))*feather(u/taper,.115)
+ const lead=line.short?1:ease(t/end);
+ if(!line.bank&&!line.bent)return lead*feather(u/taper,.115);
+ // At a dry outer edge the weight must reach unity even near the start.
+ const z=clamp(u/taper);
+ const edge=line.bank?feather(z+.15*z*z*(1-z),.035):feather(z,.115);
+ return (lead+(1-lead)*ease((u-.42)/.58))*edge
+}
+// A hairpin can have two projections on a low, dry shoulder. Taper both
+// towards the same terrain. Retain the centreline and elevated structures.
+function dryHeight(e,g,h,s,d,t){
+ const a=h+(g-h)*shoulder(e.line,s,d,e.radius,g-h);
+ if(e.line.hairpin)return a+(g-a)*ease((d/e.radius-.31)/.18)*(1-ease((abs(g-h)-.035)/.045));
+ if(!e.line.bent&&e.radius>2.5&&!e.line.high){
+  const end=e.outer?ease((.32-(1-t)*e.L)/.32)*(1-ease((abs(g-h)-.022)/.018)):0;
+  const edge=ease((d/e.radius-.34)/.16)*ease((s/e.line.at(-1)[3]-.55)/.16)*(1-ease((abs(g-a)-.012)/.024));
+  return a+(g-a)*max(end,edge)
+ }
+ return a
+}
+// Approach the same height from both sides of an interior projection switch.
+// Only adjacent segments on the same dry approach participate. The tie distance
+// is measured along the bisector, avoiding unstable division by a small angle.
+function jointHeight(e,along,x,z,g,d,a,old){
+ const fromStart=e.L*along;
+ const f=fromStart<e.L*.5?e.before:e.after;
+ if(!f||d<.001||d>e.radius-.18)return old;
+ const U=x-f.x,V=z-f.z,l=(U*f.dx+V*f.dz)/f.L;
+ const nearA=f===e.before?fromStart:e.L-fromStart,nearB=f===e.before?f.L-l:l;
+ const spread=min(.075,.16*min(e.L,f.L));
+ const sep=abs(nearA-nearB)*.5;
+ if(sep>=spread||nearA+nearB<=0)return old;
+ const k=clamp(l/f.L),D=hypot(U-k*f.dx,V-k*f.dz);
+ if(D>=e.radius-.18)return old;
+ const H=f.h+k*f.dh+.055,b=dryHeight(f,g,H,f.start+k*f.L,D,k);
+ const strength=(1-ease(sep/spread))*ease((nearA+nearB)/.002)*
+    ease((e.radius-.18-max(d,D))/.04)*(1-ease((abs(a-b)-.035)/.025))*ease(d/.035);
+ return old+((a+b)*.5-old)*strength
 }
 function spanAt(x,z,reference,withBank=false,contact=null){
  const entries=bridgeBins.get(cell32(x,z));if(!entries)return null;
@@ -447,7 +521,7 @@ function spanAt(x,z,reference,withBank=false,contact=null){
   // A round segment cap must never take over past the end of the whole polyline.
   if((k<0||k>1)&&e.approach){
    const tail=e.line.at(-1),prev=e.line.at(-2);
-   if((x-tail[0])*(tail[0]-prev[0])+(z-tail[1])*(tail[1]-prev[1])>.0001)continue
+   if((!e.line.bent||e.start+t*e.L>tail[3]-e.radius)&&(x-tail[0])*(tail[0]-prev[0])+(z-tail[1])*(tail[1]-prev[1])>.0001)continue
   }
   let cost=(outside?2e4:0)+d+(e.approach?.00001:0);
   // At stacked crossings preserve the level occupied by the walker.
@@ -465,29 +539,41 @@ function spanAt(x,z,reference,withBank=false,contact=null){
   const s=min(e.first&&e.line.skirtStart?along*e.L:Infinity,e.outer&&e.line.skirtEnd?(1-along)*e.L:Infinity);
   if(s<1.5&&!wet(x,z)){
    const g=regionHeight(x,z);
-   return h+(g-h)*feather(sqrt(d2)/(e.radius-.18),.115)*(1-ease((s-.8)/.7))*(1-ease((abs(g-h)-.8)/.4))
+   return h+(g-h)*feather(sqrt(d2)/(e.radius-.18),.115)*(1-ease((s-.8)/.7))*(1-ease((abs(g-h)-1.45)/.45))
   }
  }
  if(e.approach&&!e.linked&&d2>.00001&&(extra||!wet(x,z))){
   const g=regionHeight(x,z),d=sqrt(d2),s=e.start+along*e.L;
-  const a=h+(g-h)*shoulder(e.line,s,d,e.radius,g-h);
+  const a=dryHeight(e,g,h,s,d,along);
   // Compact, continuous weighting at inside bends. Include segment ends:
   // dropping a neighbouring projection at its endpoint would create a step.
-  if(!extra&&d>.015&&e.line.bent){
+  const paired=!e.line.high&&!e.line.bent&&e.radius>2.5&&d>.24&&abs(g-a)<.09;
+  if(!extra&&d>.001&&(e.line.bent||paired)){
    let weights=1,sum=a;
    for(const f of entries){
-    if(e.line!==f.line||e===f)continue;
+    if(e===f||!f.approach||f.linked)continue;
+    const same=e.line===f.line;
+    if(same?!e.line.bent:(!paired||f.line.high||f.line.bent||e.radius!==f.radius||
+      (e.dx*f.dx+e.dz*f.dz)<.997*e.L*f.L))continue;
     const u=x-f.x,v=z-f.z,k=clamp((u*f.dx+v*f.dz)/(f.L*f.L));
     const D=sqrt((u-k*f.dx)**2+(v-k*f.dz)**2);
-    if(D-d>=.085||D>=e.radius-.18)continue;
+    if(!same&&(k===0&&f.first||k===1&&f.outer))continue;
+    if(D-d>=.085||D>=f.radius-.18)continue;
     const H=f.h+k*f.dh+.055,S=f.start+k*f.L;
-    const b=H+(g-H)*shoulder(f.line,S,D,e.radius,g-H);
-    const w=(1-ease((D-d)/.085))*ease((e.radius-.18-D)/.085)*(1-ease((abs(a-b)-.065)/.055));
+    const b=dryHeight(f,g,H,S,D,k);
+    const w=(1-ease((D-d)/.085))*ease((f.radius-.18-D)/.085)*(1-ease((abs(a-b)-.065)/.055))*(same?1:1-ease((max(abs(g-a),abs(g-b))-.035)/.055));
     weights+=w;sum+=w*b
    }
-   return a+(sum/weights-a)*ease((d-.015)/.15)*ease((s-2)/2)
+   let joint=paired?1:0;
+   if(e.line.bent)for(const station of e.line.corners)joint=max(joint,1-ease((abs(s-station)-.5)/.75));
+   const old=ease((d-.015)/.15)*ease((s-2)/2);
+   const gain=ease((d-.001)/.045)*(e.line.hairpin?ease(s/.55):ease((s-1.45)/1.1));
+   // Strong crossfall needs the original, longer transition.
+   joint*=1-ease((abs(g-a)/(e.radius-.18)-.32)/.13);
+   const blended=a+(sum/weights-a)*(old+(gain-old)*joint);
+   return e.before||e.after?jointHeight(e,along,x,z,g,d,a,blended):blended
   }
-  return a
+  return !extra&&(e.before||e.after)?jointHeight(e,along,x,z,g,d,a,a):a
  }
  return h
 }
@@ -2636,8 +2722,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)endJourney(
 $('view').addEventListener('webglcontextlost',()=>endJourney());
 $('view').addEventListener('webglcontextrestored',()=>travelReport())
 
-</script><script>// Zusatz der Auslieferung: ruhigeres Bild ohne schwarzes Aufblitzen, Gamepad, Bedienung nur mit Pfeiltasten, Rückstau im Gerätetest.
-// Modell, Bewegung und Kollision bleiben die gemessene R10: Jeder Schritt läuft durch deren tick().
+</script><script>// Zusatz der Auslieferung: ruhigeres Bild ohne schwarzes Aufblitzen, Gamepad, Wahl der Tasten, grosse Menüschrift, Rückstau im Gerätetest.
+// Bewegung und Kollision bleiben die des gemessenen Modells: Jeder Schritt läuft durch dessen tick().
 
 // --- Bild zwischen zwei Schritten ---
 // Die App rechnet in festen Schritten von 1/60 s. Ohne Zwischenstellung zeigt ein Bild null, einen oder zwei Schritte.
@@ -2712,7 +2798,11 @@ tick=dt=>{
 };
 render=now=>{lesePad();r10Render(now);if(leer)fuelle()};
 
-// --- Nur Pfeiltasten: einhändig und ohne Kürzel aus einzelnen Buchstaben (WCAG 2.1.4) ---
+// --- Tastatur: eigene Tasten oder nur Pfeiltasten, einhändig und ohne Kürzel aus einzelnen Buchstaben (WCAG 2.1.4) ---
+// Belegbar sind nur Buchstaben und Ziffern, jede höchstens einmal. Pfeile, Umschalt, Leertaste, Tab, Enter und Esc bleiben fest: Menü und Einstellungen sind so immer erreichbar.
+const BEFEHLE=[['KeyW','Vorwärts'],['KeyS','Rückwärts'],['KeyA','Nach links'],['KeyD','Nach rechts'],['KeyE','Höher'],['KeyQ','Tiefer'],['KeyF','Zu Fuss oder Flug'],['KeyM','Orte und Karte'],['KeyL','Licht'],['KeyR','Zum Ausgangspunkt']];
+const TASTE=/^(Key[A-Z]|Digit[0-9])$/,gewohnt=()=>BEFEHLE.map(b=>b[0]);
+let belegung=gewohnt();
 const nurPfeile={ArrowUp:'KeyW',ArrowDown:'KeyS',PageUp:'KeyE',PageDown:'KeyQ'},flachPfeile={ArrowLeft:'KeyA',ArrowRight:'KeyD'};
 const uebersetzt=new Map();
 function uebersetze(e){
@@ -2724,7 +2814,15 @@ function uebersetze(e){
   return
  }
  if(alt)keys.delete(alt);
- if($('tasten').value!=='pfeile'||e.altKey||e.ctrlKey||e.metaKey)return;
+ const art=$('tasten').value;
+ if(art==='alle'||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(art==='eigene'){
+  // Im Menü bleiben Buchstaben frei, dort wählen sie in den Listen.
+  if(!TASTE.test(e.code)||$('align').open||!$('shade').hidden)return;
+  const c=BEFEHLE[belegung.indexOf(e.code)]?.[0];
+  if(!c){e.stopImmediatePropagation();return}
+  uebersetzt.set(e.code,c);Object.defineProperty(e,'code',{value:c});return
+ }
  if(/^(Key|Digit)/.test(e.code)){e.stopImmediatePropagation();return}
  const c=nurPfeile[e.code]||flat&&flachPfeile[e.code];
  if(!c||tour?.art||$('align').open||!$('shade').hidden||e.target.matches?.('input,select'))return;
@@ -2733,7 +2831,55 @@ function uebersetze(e){
 // Nicht in clearInputs: Das läuft auch mitten in einem Tastendruck, der eine Tour beendet, und die Taste bliebe hängen.
 const r10Blur=onblur;
 onblur=e=>{r10Blur(e);uebersetzt.clear()};
-$('tasten').onchange=()=>{clearInputs();uebersetzt.clear()};
+
+// --- Schrift und Tasten bleiben in diesem Browser, bis man sie zurücksetzt. Gespeichert wird nur, was vom Standard abweicht. ---
+const WAHL='aarau-real-bedienung';
+// «code» nennt die Lage auf einer US-Tastatur. Beschriftet ist nach Schweizer Tastatur, dort sind Y und Z vertauscht.
+const nameVon=c=>({KeyY:'Z',KeyZ:'Y'})[c]||c.at(-1);
+const allesGewohnt=()=>$('tasten').value==='alle'&&!$('gross').checked&&String(belegung)===String(gewohnt());
+function zeigeBedienung(){
+ const art=$('tasten').value,k=(art==='eigene'?belegung:gewohnt()).map(nameVon);
+ document.body.classList.toggle('gross',$('gross').checked);
+ $('belegung').hidden=art!=='eigene';$('zurueck').hidden=allesGewohnt();
+ $('hilfe').textContent=art==='pfeile'?'↑ ↓ gehen · ← → drehen · Bild ↑ ↓ Höhe · Umschalt schneller · Esc schliessen'
+  :k[0]+k[2]+k[1]+k[3]+' gehen · Pfeile blicken · Umschalt schneller · '+k[5]+'/'+k[4]+' Höhe · '+k[6]+' Modus · '+k[7]+' Karte · '+k[8]+' Licht · '+k[9]+' Start · Esc schliessen';
+ for(const [id,i] of [['walk',6],['fly',6],['places',7],['sun',8],['up',4],['down',5]])$(id).title=$(id).title.split(' · ')[0]+(art==='pfeile'?'':' · '+k[i]);
+ document.querySelectorAll('#belegung select').forEach((e,i)=>e.value=belegung[i])
+}
+function neueBedienung(hinweis=''){
+ clearInputs();uebersetzt.clear();zeigeBedienung();
+ let text=allesGewohnt()?'':'In diesem Browser gespeichert.';
+ try{
+  if(allesGewohnt())localStorage.removeItem(WAHL);
+  else localStorage.setItem(WAHL,JSON.stringify({tasten:$('tasten').value,belegung,gross:$('gross').checked}))
+ }catch{text='Dieser Browser speichert hier nichts. Die Wahl gilt bis zum Schliessen.'}
+ $('gemerkt').textContent=[hinweis,text].filter(Boolean).join(' ')
+}
+let betreten={};
+BEFEHLE.forEach(([,name],i)=>{
+ const zeile=document.createElement('label'),e=document.createElement('select');
+ for(const z of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')e.add(new Option(z,'Key'+({Y:'Z',Z:'Y'}[z]||z)));
+ for(let z=0;z<10;z++)e.add(new Option(z,'Digit'+z));
+ // Ist die Taste schon vergeben, tauschen beide. Pfeiltasten und Gamepad blättern durch die Liste: Getauscht wird immer gegen den Stand beim Betreten des Felds, sonst verschöbe jeder Zwischenschritt eine andere Taste.
+ e.onchange=()=>{
+  if(betreten.e!==e)betreten={e,stand:belegung};
+  const vor=betreten.stand,j=vor.indexOf(e.value);
+  belegung=vor.map((c,n)=>n===i?e.value:n===j?vor[i]:c);
+  neueBedienung(j>=0&&j!==i?'«'+BEFEHLE[j][1]+'» liegt jetzt auf '+nameVon(vor[i])+'.':'')
+ };
+ e.onblur=()=>betreten={};
+ zeile.append(name,e);$('belegung').append(zeile)
+});
+function ladeBedienung(){try{
+ const w=JSON.parse(localStorage.getItem(WAHL));
+ // Nur übernehmen, was vollständig stimmt. Eine doppelte oder fremde Taste könnte sonst einen Befehl unerreichbar machen.
+ if(w&&['alle','pfeile','eigene'].includes(w.tasten)&&Array.isArray(w.belegung)&&w.belegung.length===BEFEHLE.length&&w.belegung.every(c=>typeof c==='string'&&TASTE.test(c))&&new Set(w.belegung).size===BEFEHLE.length){
+  $('tasten').value=w.tasten;belegung=w.belegung;$('gross').checked=w.gross===true
+ }
+}catch{/* gesperrter Speicher oder fremder Inhalt: Es gilt der Standard */}}
+ladeBedienung();zeigeBedienung();
+$('tasten').onchange=$('gross').onchange=()=>neueBedienung();
+$('zurueck').onclick=()=>{$('tasten').value='alle';$('gross').checked=false;belegung=gewohnt();betreten={};$('tasten').focus();neueBedienung('Schrift und Tasten sind wieder im Standard.')};
 
 // --- Rückstau: Wie viele Bilder liegen bei der Grafik, wenn das nächste gezeichnet wird? Fragt nur nach, wartet nie. ---
 recordTiming=now=>{
@@ -2747,5 +2893,5 @@ recordTiming=now=>{
  c.stau=max(c.stau||0,c.zaeune.length);
  const z=c.zaeune.length<8&&gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);if(z)c.zaeune.push(z)
 };
-captureStats=()=>{const r=r10Stats();return r&&{...r,delivery:'R10.1',maxFramesPending:capture.stau??null}};
+captureStats=()=>{const r=r10Stats();return r&&{...r,delivery:'R11',maxFramesPending:capture.stau??null}};
 </script></body></html>

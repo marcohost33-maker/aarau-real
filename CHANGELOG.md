@@ -1,5 +1,25 @@
 # Änderungen
 
+## R21 · 31. Dezember 2026
+
+- **Neues Modell:** Aare, Himmel, Bäume und Wiesen sind überarbeitet, neue Durchgänge und 1232 geführte Wege kommen dazu.
+- **Update auf dem Handy:** Die Adresse bleibt gleich. Beim nächsten Öffnen mit Netz erscheint R21 und lädt rund 3 MB statt 20 MB. Reisst die Verbindung dabei ab, startet weiter die bisherige Fassung.
+- **Eigene Tasten:** Wer mit Pfeiltasten oder Gamepad durch die Liste blättert, vertauscht nur noch die Taste, bei der er ankommt.
+- **Grosse Menüschrift** gilt auch für die Zeilen zum Aufklappen. Mit breiten Schriften bleiben Titel, Schliessen und Ortsknöpfe auf 320 Pixeln im Dialog.
+- **Gamepad:** Steuerkreuz und A erreichen auch die Zeilen zum Aufklappen, darunter Wegsuche und Umwege.
+- **Speichern nur mit Häkchen:** Schrift und Tasten bleiben nur, wenn du das in den Einstellungen wählst.
+- **3D erneut starten:** Nach mehreren Abbrüchen bringt ein Knopf in den Einstellungen die 3D-Ansicht zurück.
+
+## R11 · 31. Dezember 2026 · Zwischenstand, nicht veröffentlicht
+
+Die Brückenzufahrten und die Bedienung von R11 sind in R21 durch dessen eigene ersetzt.
+
+- **Neue Brückenzufahrten:** In der gemessenen Reihe bestehen alle 5299 Wege quer über die Zufahrten Höhenprobe, Gehen und Sprint. Elf weitere Reihen sind an R11 noch nicht gemessen. 358 von 377 Brückenachsen sind ganz begehbar, in R10.1 waren es 350. Die Übergänge zwischen Böschung und Strasse sind breiter, an Knicken und engen Kehren gleichen sich die Höhen an. Es bleibt eine Annahme im Modell, keine Vermessung der Böschungen.
+- **Eigene Tasten:** Zehn Befehle lassen sich auf andere Buchstaben oder Ziffern legen. Ist eine Taste vergeben, tauschen die beiden. Pfeile, Umschalt, Leertaste, Tab und Esc bleiben fest. Die Hilfe und die Hinweise an den Knöpfen zeigen die gewählten Tasten.
+- **Grosse Menüschrift** für alle Dialoge, mindestens 18 Pixel. Auf schmalen Bildschirmen stehen die Listen dann untereinander. Auch bei 320 Pixeln und breiter Schriftart läuft nichts über den Rand.
+- **Gemerkt:** Schrift und Tasten bleiben in diesem Browser, bis man sie zurücksetzt. Ohne Änderung wird nichts gespeichert.
+- **Feste Adresse:** Die App liegt unter https://aarau-real.pages.dev. Die bisherige Adresse bei GitHub läuft weiter.
+
 ## R10.1 · 30. Dezember 2026
 
 Modell und Bewegung sind gleich wie in R10. Bedienung und Web-Ausgabe von R8.2 sind übernommen.

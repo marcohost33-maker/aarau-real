@@ -1,0 +1,29 @@
+#bendBox{min-width:0;margin:6px 0;border:1px solid #548482;background:#0e3639;border-radius:12px;padding:0 11px;color:#edfefa}
+#bendBox summary{padding:13px 0;font-size:15px;font-weight:650;cursor:pointer}
+#bendBox small{display:block;color:#c3d8d8;line-height:1.4;margin:3px 0 10px}
+.bendSelect{display:grid;grid-template-columns:1fr;gap:7px}
+#bendBox label{min-width:0;font-size:14px;display:block}
+#bendBox .bendReverse{display:flex;gap:8px;align-items:center;min-height:42px}
+#bendBox select,#bendBox button{display:block;width:100%;min-width:0;max-width:100%;border:0;border-radius:9px;min-height:44px;font:inherit;padding:7px;margin:4px 0 8px;white-space:normal}
+#bendBox select{white-space:nowrap;text-overflow:ellipsis;color:#123536;background:#eff7f5;font-size:16px}
+#bendBox #bendGo{background:#9ae8d3;color:#0b302e;font-weight:700}
+#bendBox #bendFlip{width:22px;height:22px;accent-color:#51ceac}
+#bendPlot{width:100%;height:auto;border-radius:9px;display:block;margin:4px 0 8px}
+.readable .bendSelect{grid-template-columns:1fr}
+@media(max-width:440px){.bendSelect{grid-template-columns:1fr}}
+
+.bendQuick{display:flex;flex-wrap:wrap;gap:6px}
+#bendBox .bendQuick button{flex:1 1 115px;color:#c8f9ee;background:#174c4b;border:1px solid #498987;font:inherit;font-size:14px}
+#bendBox button:disabled{opacity:.42;cursor:default}
+#bendBox #bendStraight{background:transparent;border:1px solid #e9b884;color:#ffe2bd}
+
+#bendBox .bendFind{display:grid;grid-template-columns:minmax(72px,1fr) auto;gap:5px 9px;align-items:center;margin:12px 0 6px}
+#bendBox .bendFind label{grid-column:1/-1}
+#bendBox .bendFind input,#bendBox .bendFind button{border-radius:9px;min-width:0;height:44px;margin:0;font:inherit;font-size:16px;padding:6px 10px}
+#bendBox .bendFind input{color:#f4fffa;border:1px solid #679b99;background:#082528;width:100%;box-sizing:border-box}
+#bendBox .bendFind input::placeholder{color:#b5cfce}
+#bendBox .bendFind input[aria-invalid=true]{border-color:#ffb68e}
+#bendBox .bendFind button{color:#113936;background:#bce4db;font-weight:600}
+#bendBox #bendHint:empty{display:none}
+#bendBox #bendHint{color:#ffd6a9}
+#bendBox :focus-visible{outline:3px solid #ffcd85;outline-offset:2px}
