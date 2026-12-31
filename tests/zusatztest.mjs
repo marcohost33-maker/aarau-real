@@ -1,12 +1,12 @@
-// Prüft den Zusatz der Auslieferung: Bewegung bitgleich mit der gemessenen R10, gleichmässiges Bild, Gamepad, nur Pfeiltasten.
-// Braucht entwicklung/Aarau_Real_R10.html aus src/build.py. Gezeichnet wird nur auf Abruf, die Bildzeiten sind simuliert.
+// Prüft den Zusatz der Auslieferung: Bewegung bitgleich mit dem gemessenen Modell R11, gleichmässiges Bild, Gamepad, nur Pfeiltasten.
+// Braucht aus entwicklung/ die gemessene R10 (src/build.py) und das Modell R11 (src/ausliefern.py). Gezeichnet wird nur auf Abruf, die Bildzeiten sind simuliert.
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 import path from "node:path";
 import assert from "node:assert/strict";
 const root = path.resolve(import.meta.dirname, "..");
 const { chromium } = createRequire(process.env.AARAU_MODULE || path.join(root, "tests/package.json"))("playwright");
-const NEU = process.env.AARAU_DATEI || path.join(root, "Aarau_Real_R10_1.html"), R10 = path.join(root, "entwicklung/Aarau_Real_R10.html");
+const NEU = process.env.AARAU_DATEI || path.join(root, "Aarau_Real_R11.html"), R10 = path.join(root, "entwicklung/Aarau_Real_R10.html"), MODELL = path.join(root, "entwicklung/Aarau_Real_R11_Modell.html");
 async function oeffne(datei, vorab = "") {
   const browser = await chromium.launch({ args: ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"] });
   const page = await (await browser.newContext({ viewport: { width: 480, height: 320 }, offline: true })).newPage(), fehler = [];
@@ -42,6 +42,12 @@ const takt = () => {
     return { name, tempo: m, streuung: 100 * Math.sqrt(v.reduce((x, y) => x + (y - m) ** 2, 0) / v.length) / m, still: 100 * v.filter(x => x < .05 * m).length / v.length };
   });
 };
+// Zuerst die Bewegung: Zusatz und Bedienung dürfen am Modell R11 nichts ändern.
+{
+  const werte = []; for (const datei of [MODELL, NEU]) { const x = await oeffne(datei); try { werte.push(await x.page.evaluate(spur)); assert.deepEqual(x.fehler, []); } finally { await x.browser.close(); } }
+  const [a, b] = werte; assert.ok(a.endlich && a.n > 100000); assert.deepEqual(b, a, "Bewegung weicht vom Modell R11 ab");
+  console.log(`Bewegung: ${a.n} Werte bitgleich mit dem Modell R11`);
+}
 const [alt, neu] = await Promise.all([oeffne(R10), oeffne(NEU)]);
 // Safari 27.2 konnte die Fassadentextur nicht zurücklesen. Die gemessene R10 verliert dabei die 3D-Ansicht, die Auslieferung nicht.
 for (const [datei, dreiD] of [[R10, false], [NEU, true]]) {
@@ -50,10 +56,6 @@ for (const [datei, dreiD] of [[R10, false], [NEU, true]]) {
 }
 console.log("3D bleibt, wenn eine Leinwand nicht lesbar ist");
 try {
-  const [a, b] = await Promise.all([alt.page.evaluate(spur), neu.page.evaluate(spur)]);
-  assert.ok(a.endlich && a.n > 100000); assert.deepEqual(b, a, "Bewegung weicht von R10 ab");
-  console.log(`Bewegung: ${a.n} Werte bitgleich mit R10`);
-
   const [vor, nach] = await Promise.all([alt.page.evaluate(takt), neu.page.evaluate(takt)]);
   for (const [i, t] of nach.entries()) {
     assert.ok(t.streuung < 1 && Math.abs(t.tempo - 24) < .1, `${t.name}: ${t.streuung} % Streuung, ${t.tempo} m/s`);
@@ -187,7 +189,7 @@ try {
     gl.clientWaitSync = () => gl.TIMEOUT_EXPIRED; startTiming(); for (let i = 0; i < 5; i++) naechstesBild(uhr += 17); const voll = captureStats(); gl.clientWaitSync = echt;
     startTiming(); for (let i = 0; i < 3; i++) naechstesBild(uhr += 17); capture.live = false; return { voll: voll.maxFramesPending, version: voll.version, delivery: voll.delivery, fehler: gl.getError() };
   });
-  assert.deepEqual(stau, { voll: 4, version: "R10", delivery: "R10.1", fehler: 0 }); console.log("Gerätetest zählt wartende Bilder");
+  assert.deepEqual(stau, { voll: 4, version: "R10", delivery: "R11", fehler: 0 }); console.log("Gerätetest zählt wartende Bilder");
   assert.deepEqual(alt.fehler, []); assert.deepEqual(neu.fehler, []);
 } finally { await alt.browser.close(); await neu.browser.close(); }
 console.log("Zusatztest bestanden");

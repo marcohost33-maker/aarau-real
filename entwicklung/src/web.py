@@ -1,4 +1,4 @@
-"""Macht aus der Auslieferung R10.1 die Web-Ausgabe: kleine Seite, Datenblöcke einzeln, Service Worker, Manifest.
+"""Macht aus der Auslieferung R11 die Web-Ausgabe: kleine Seite, Datenblöcke einzeln, Service Worker, Manifest.
 
 Die Blöcke sind bytegleich mit den Dateien in diesem Ordner. Der Name enthält den Anfang ihres SHA-256.
 """
@@ -16,7 +16,7 @@ ZIEL = Path('web')
 SKRIPT = {'bankdata': 'shore.gz', 'groves': 'canopy.gz', 'rways': 'roads.gz', 'dtms': 'relief.gz', 'coverr': 'land.gz', 'buildings': 'region.gz'}
 KONSTANTE = {'COVER': ('surface', 'surface.gz', ''), 'DATA': ('city', 'city.gz', ''),
              'PHOTO': ('ortho', 'ortho.webp', 'data:image/webp;base64,'), 'FAR': ('region', 'region.webp', 'data:image/webp;base64,')}
-s = Path('Aarau_Real_R10_1.html').read_text(encoding='utf-8')
+s = Path('Aarau_Real_R11.html').read_text(encoding='utf-8')
 bloecke = []
 
 

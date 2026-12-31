@@ -1,5 +1,5 @@
-// Zusatz der Auslieferung: ruhigeres Bild ohne schwarzes Aufblitzen, Gamepad, Bedienung nur mit Pfeiltasten, Rückstau im Gerätetest.
-// Modell, Bewegung und Kollision bleiben die gemessene R10: Jeder Schritt läuft durch deren tick().
+// Zusatz der Auslieferung: ruhigeres Bild ohne schwarzes Aufblitzen, Gamepad, Wahl der Tasten, grosse Menüschrift, Rückstau im Gerätetest.
+// Bewegung und Kollision bleiben die des gemessenen Modells: Jeder Schritt läuft durch dessen tick().
 
 // --- Bild zwischen zwei Schritten ---
 // Die App rechnet in festen Schritten von 1/60 s. Ohne Zwischenstellung zeigt ein Bild null, einen oder zwei Schritte.
@@ -74,7 +74,11 @@ tick=dt=>{
 };
 render=now=>{lesePad();r10Render(now);if(leer)fuelle()};
 
-// --- Nur Pfeiltasten: einhändig und ohne Kürzel aus einzelnen Buchstaben (WCAG 2.1.4) ---
+// --- Tastatur: eigene Tasten oder nur Pfeiltasten, einhändig und ohne Kürzel aus einzelnen Buchstaben (WCAG 2.1.4) ---
+// Belegbar sind nur Buchstaben und Ziffern, jede höchstens einmal. Pfeile, Umschalt, Leertaste, Tab, Enter und Esc bleiben fest: Menü und Einstellungen sind so immer erreichbar.
+const BEFEHLE=[['KeyW','Vorwärts'],['KeyS','Rückwärts'],['KeyA','Nach links'],['KeyD','Nach rechts'],['KeyE','Höher'],['KeyQ','Tiefer'],['KeyF','Zu Fuss oder Flug'],['KeyM','Orte und Karte'],['KeyL','Licht'],['KeyR','Zum Ausgangspunkt']];
+const TASTE=/^(Key[A-Z]|Digit[0-9])$/,gewohnt=()=>BEFEHLE.map(b=>b[0]);
+let belegung=gewohnt();
 const nurPfeile={ArrowUp:'KeyW',ArrowDown:'KeyS',PageUp:'KeyE',PageDown:'KeyQ'},flachPfeile={ArrowLeft:'KeyA',ArrowRight:'KeyD'};
 const uebersetzt=new Map();
 function uebersetze(e){
@@ -86,7 +90,15 @@ function uebersetze(e){
   return
  }
  if(alt)keys.delete(alt);
- if($('tasten').value!=='pfeile'||e.altKey||e.ctrlKey||e.metaKey)return;
+ const art=$('tasten').value;
+ if(art==='alle'||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(art==='eigene'){
+  // Im Menü bleiben Buchstaben frei, dort wählen sie in den Listen.
+  if(!TASTE.test(e.code)||$('align').open||!$('shade').hidden)return;
+  const c=BEFEHLE[belegung.indexOf(e.code)]?.[0];
+  if(!c){e.stopImmediatePropagation();return}
+  uebersetzt.set(e.code,c);Object.defineProperty(e,'code',{value:c});return
+ }
  if(/^(Key|Digit)/.test(e.code)){e.stopImmediatePropagation();return}
  const c=nurPfeile[e.code]||flat&&flachPfeile[e.code];
  if(!c||tour?.art||$('align').open||!$('shade').hidden||e.target.matches?.('input,select'))return;
@@ -95,7 +107,53 @@ function uebersetze(e){
 // Nicht in clearInputs: Das läuft auch mitten in einem Tastendruck, der eine Tour beendet, und die Taste bliebe hängen.
 const r10Blur=onblur;
 onblur=e=>{r10Blur(e);uebersetzt.clear()};
-$('tasten').onchange=()=>{clearInputs();uebersetzt.clear()};
+
+// --- Schrift und Tasten bleiben in diesem Browser, bis man sie zurücksetzt. Gespeichert wird nur, was vom Standard abweicht. ---
+const WAHL='aarau-real-bedienung';
+// «code» nennt die Lage auf einer US-Tastatur. Beschriftet ist nach Schweizer Tastatur, dort sind Y und Z vertauscht.
+const nameVon=c=>({KeyY:'Z',KeyZ:'Y'})[c]||c.at(-1);
+const allesGewohnt=()=>$('tasten').value==='alle'&&!$('gross').checked&&String(belegung)===String(gewohnt());
+function zeigeBedienung(){
+ const art=$('tasten').value,k=(art==='eigene'?belegung:gewohnt()).map(nameVon);
+ document.body.classList.toggle('gross',$('gross').checked);
+ $('belegung').hidden=art!=='eigene';$('zurueck').hidden=allesGewohnt();
+ $('hilfe').textContent=art==='pfeile'?'↑ ↓ gehen · ← → drehen · Bild ↑ ↓ Höhe · Umschalt schneller · Esc schliessen'
+  :k[0]+k[2]+k[1]+k[3]+' gehen · Pfeile blicken · Umschalt schneller · '+k[5]+'/'+k[4]+' Höhe · '+k[6]+' Modus · '+k[7]+' Karte · '+k[8]+' Licht · '+k[9]+' Start · Esc schliessen';
+ for(const [id,i] of [['walk',6],['fly',6],['places',7],['sun',8],['up',4],['down',5]])$(id).title=$(id).title.split(' · ')[0]+(art==='pfeile'?'':' · '+k[i]);
+ document.querySelectorAll('#belegung select').forEach((e,i)=>e.value=belegung[i])
+}
+function neueBedienung(hinweis=''){
+ clearInputs();uebersetzt.clear();zeigeBedienung();
+ let text=allesGewohnt()?'':'In diesem Browser gespeichert.';
+ try{
+  if(allesGewohnt())localStorage.removeItem(WAHL);
+  else localStorage.setItem(WAHL,JSON.stringify({tasten:$('tasten').value,belegung,gross:$('gross').checked}))
+ }catch{text='Dieser Browser speichert hier nichts. Die Wahl gilt bis zum Schliessen.'}
+ $('gemerkt').textContent=[hinweis,text].filter(Boolean).join(' ')
+}
+BEFEHLE.forEach(([,name],i)=>{
+ const zeile=document.createElement('label'),e=document.createElement('select');let vor=null;
+ for(const z of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')e.add(new Option(z,'Key'+({Y:'Z',Z:'Y'}[z]||z)));
+ for(let z=0;z<10;z++)e.add(new Option(z,'Digit'+z));
+ // Ist die Taste schon vergeben, tauschen beide. Pfeiltasten und Gamepad blättern durch die Liste: Getauscht wird immer gegen den Stand beim Betreten des Felds, sonst verschöbe jeder Zwischenschritt eine andere Taste.
+ e.onchange=()=>{
+  vor??=belegung;const j=vor.indexOf(e.value);
+  belegung=vor.map((c,n)=>n===i?e.value:n===j?vor[i]:c);
+  neueBedienung(j>=0&&j!==i?'«'+BEFEHLE[j][1]+'» liegt jetzt auf '+nameVon(vor[i])+'.':'')
+ };
+ e.onblur=()=>vor=null;
+ zeile.append(name,e);$('belegung').append(zeile)
+});
+function ladeBedienung(){try{
+ const w=JSON.parse(localStorage.getItem(WAHL));
+ // Nur übernehmen, was vollständig stimmt. Eine doppelte oder fremde Taste könnte sonst einen Befehl unerreichbar machen.
+ if(w&&['alle','pfeile','eigene'].includes(w.tasten)&&Array.isArray(w.belegung)&&w.belegung.length===BEFEHLE.length&&w.belegung.every(c=>typeof c==='string'&&TASTE.test(c))&&new Set(w.belegung).size===BEFEHLE.length){
+  $('tasten').value=w.tasten;belegung=w.belegung;$('gross').checked=w.gross===true
+ }
+}catch{/* gesperrter Speicher oder fremder Inhalt: Es gilt der Standard */}}
+ladeBedienung();zeigeBedienung();
+$('tasten').onchange=$('gross').onchange=()=>neueBedienung();
+$('zurueck').onclick=()=>{$('tasten').value='alle';$('gross').checked=false;belegung=gewohnt();$('tasten').focus();neueBedienung('Schrift und Tasten sind wieder im Standard.')};
 
 // --- Rückstau: Wie viele Bilder liegen bei der Grafik, wenn das nächste gezeichnet wird? Fragt nur nach, wartet nie. ---
 recordTiming=now=>{
@@ -109,4 +167,4 @@ recordTiming=now=>{
  c.stau=max(c.stau||0,c.zaeune.length);
  const z=c.zaeune.length<8&&gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);if(z)c.zaeune.push(z)
 };
-captureStats=()=>{const r=r10Stats();return r&&{...r,delivery:'R10.1',maxFramesPending:capture.stau??null}};
+captureStats=()=>{const r=r10Stats();return r&&{...r,delivery:'R11',maxFramesPending:capture.stau??null}};

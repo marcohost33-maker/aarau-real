@@ -10,7 +10,7 @@ import assert from "node:assert/strict";
 import { BASIS, ablage, abdruck as fingerabdruck, root, server, sha } from "./webserver.mjs";
 const out = process.env.AARAU_BELEGE;
 const { chromium } = createRequire(process.env.AARAU_MODULE || path.join(root, "tests/package.json"))("playwright");
-const DATEI = process.env.AARAU_DATEI || path.join(root, "Aarau_Real_R10_1.html");
+const DATEI = process.env.AARAU_DATEI || path.join(root, "Aarau_Real_R11.html");
 async function besuch(browser, fremd = false) {
   const c = await browser.newContext({ viewport: { width: 640, height: 400 } }), p = await c.newPage(), fehler = [];
   p.on("pageerror", e => fehler.push(String(e))); c.on("request", r => /^(https?|wss?):\/\/(?!127\.0\.0\.1)/.test(r.url()) && fehler.push("fremde Adresse " + r.url()));

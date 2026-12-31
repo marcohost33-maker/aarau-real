@@ -41,6 +41,8 @@ FAELLE = [
     ("private Mail", an("entwicklung/src/app.js", "// jemand" + "@example.com"), True, "Interna"),
     ("Pfad vom Rechner", an("entwicklung/README.md", "C:" + "\\Users\\x"), True, "Interna"),
     ("Netzaufruf", an("entwicklung/src/app.js", "fetch('/x')"), True, "Netz oder Speicher"),
+    ("Zusatz speichert etwas anderes", an("entwicklung/src/zusatz.js", "local" + "Storage.setItem('x',1)"), True, "Netz oder Speicher"),
+    ("App speichert dauerhaft", an("entwicklung/src/app.js", "local" + "Storage.setItem(WAHL,1)"), True, "Netz oder Speicher"),
     ("fremdes Skript", an("entwicklung/src/template.html", '<script src="x.js"></script>'), True, "Netz oder Speicher"),
     ("Quellenangabe fehlt in der App", ersetze(pruefen.APP, "© swisstopo", "©"), True, "swisstopo in der App"),
     ("Quellenangabe fehlt im README", ersetze("README.md", "© swisstopo", ""), True, "swisstopo im README"),
