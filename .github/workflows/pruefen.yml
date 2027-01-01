@@ -32,7 +32,7 @@ jobs:
           python3 -B r21/ausliefern.py
           python3 -B src/web.py r21
           cmp r21/Aarau_Real_R21.html ../Aarau_Real_R21.html
-          cmp r21/Aarau_Real_R21_2.html ../Aarau_Real_R21_2.html
+          cmp r21/Aarau_Real_R21_3.html ../Aarau_Real_R21_3.html
           diff -r r21/web ../web
           cmp Aarau_Real_R10_Brueckenprofile.html ../Aarau_Real_R10_Brueckenprofile.html
       - name: Messprotokolle und Geodaten
@@ -65,6 +65,8 @@ jobs:
           node tests/wassertest.mjs
       - name: Sonnenstand, Licht, Vögel, Bewegung und alle Wege
         run: node tests/lichttest.mjs
+      - name: Ferne, Dunst und Landesgitter
+        run: node tests/ferntest.mjs
       - name: Web-Ausgabe, offline und Update
         run: node tests/webtest.mjs
   andere:

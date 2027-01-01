@@ -1,5 +1,18 @@
 # Änderungen
 
+## R21.3 · 1. Januar 2027
+
+- **Ferne:** Hinter dem Modell stehen jetzt Jura, Schwarzwald, Mittelland, Seen und Alpen bis 200 km, aus freien Satellitendaten. Bisher verschwand alles nach 2,2 km im Dunst.
+- **Sicht:** Ein neuer Regler stellt die Luft von 5 bis 150 km ein. Ferne Hügel werden blasser und blauer, wie in Wirklichkeit. Auf 0 bleibt der dichte Dunst wie bisher, ohne Ferne.
+- **Alpenglühen und Schnee:** Gipfel leuchten noch, wenn das Tal im Schatten liegt. Die Schneegrenze folgt grob der Jahreszeit.
+- **Lichter der Orte:** Nachts sind auch ferne Dörfer und Städte zu sehen.
+- **Hügelschatten:** Hügel ausserhalb des Modells zählen jetzt mit, auch in der Angabe zur Rathausgasse.
+- **Himmel:** Gegenüber der tiefen Sonne war der Horizont zu blau. Die Farben sind jetzt gegen eine Streuungsrechnung geprüft.
+- **Behoben, Himmelsrichtung:** In R21.1 und R21.2 standen Sonne, Mond und Schatten um 0,44° verdreht. Das Landesgitter zeigt in Aarau nicht genau nach Norden.
+- **Behoben, Wasserklarheit:** Die Regler für Wasserklarheit und Wellen wirken auch bei angehaltener Natur. Der Fehler stammt aus R21.
+- **Behoben, Anzeige der Bildzeit:** Bei 20, 40 oder 60 gemessenen Bildern zeigte sie als 95-Prozent-Wert einen zu hohen. Auch das stammt aus R21.
+- **Aufwand:** Mit Softwaregrafik braucht ein Bild 23 bis 37 % mehr Zeit als in R21. Die Datei ist 1,4 MB grösser.
+
 ## R21.2 · 1. Januar 2027
 
 - **Glatte Ränder:** Wege, Plätze, Wiesen und Ufer haben keine Treppen von 50 cm mehr. Wo du gehen kannst, ändert sich nicht.

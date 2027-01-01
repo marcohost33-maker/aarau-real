@@ -1,11 +1,11 @@
 <!doctype html><html lang="de-CH"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; script-src 'sha256-pOKzirIop+FChVbLsEKjKWoty4FquHXpFCNJAnzmRj8=' 'sha256-FqP0jVbBNacU0TKaLpT+5Xka4su1y4pRXnhI3C5ZnT4=' 'sha256-luD8jrSB+Q6LmTFtMbfRO7x7v581/LD9Ht5rwhSJ9HY='; style-src 'sha256-XxLc7JOVXbcJuQPtZ3vyMgNt9SsOINgMkn4WIzVW1y0='; img-src 'self' data: blob:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; script-src 'sha256-pOKzirIop+FChVbLsEKjKWoty4FquHXpFCNJAnzmRj8=' 'sha256-Qw1bXeccKVqm7mh6reg32Slmb+/DToLwn9uBekjbKlI=' 'sha256-W+qWIBMcXADqzPNHhAnW3gY6kzCegNgma35cSfPo1GE='; style-src 'sha256-XxLc7JOVXbcJuQPtZ3vyMgNt9SsOINgMkn4WIzVW1y0='; img-src 'self' data: blob:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="description" content="Aarau und seine Nachbargemeinden in 3D, zu Fuss oder im Flug. Nach dem ersten Start auch offline. Geodaten © swisstopo.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="symbol-180.png">
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCA2NCA2NCc+PHJlY3Qgd2lkdGg9JzY0JyBoZWlnaHQ9JzY0JyByeD0nMTQnIGZpbGw9JyMxNTI3MjcnLz48cGF0aCBkPSdNOCA0NnExMi05IDI0IDB0MjQgMHY4SDh6JyBmaWxsPScjM2FhNmE2Jy8+PHBhdGggZD0nTTE0IDQyVjI4bDktOCA5IDh2MTR6TTM0IDQyVjI0bDgtMTIgOCAxMnYxOHonIGZpbGw9JyNmM2U0YzgnLz48cGF0aCBkPSdNMTIgMjlsMTEtMTAgMTEgMTBNMzMgMjVsOS0xNCA5IDE0JyBmaWxsPSdub25lJyBzdHJva2U9JyNjODU1M2QnIHN0cm9rZS13aWR0aD0nNCcvPjwvc3ZnPg==">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="theme-color" content="#152727"><title>Aarau Real R21.2 · Stadt erkunden</title>
+<meta name="theme-color" content="#152727"><title>Aarau Real R21.3 · Stadt erkunden</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#183339;color:#fff;font:15px system-ui,sans-serif;user-select:none;touch-action:none}button,select,input{font:inherit;color:inherit}button{border:none;cursor:pointer;background:none;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 13px;border-radius:13px;font-weight:560}button:hover{background:#ffffff29}svg{width:21px;height:21px;stroke:currentColor;stroke-width:1.85;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}button:focus-visible{outline:3px solid #ffbc8e}#view{position:absolute;width:100%;height:100%;display:block;cursor:grab}#view:active{cursor:grabbing}
 :root{--t:max(16px,env(safe-area-inset-top));--b:max(20px,env(safe-area-inset-bottom));--s:max(19px,env(safe-area-inset-left),env(safe-area-inset-right));--glass:#0a191ee0;--line:1px solid #ffffff30;--pad:clamp(88px,15vmin,138px)}
@@ -240,7 +240,7 @@ body:has(#travelling[open]) :is(#move,#look,#bar,#height,#sprungFeld,#dot,#stats
 <div class="panel" id="height"><button id="up" title="Höher · E" aria-label="Höher"></button><button id="down" title="Tiefer · Q" aria-label="Tiefer"></button></div>
 <div class="panel" id="sprungFeld" hidden><button id="sprung" title="Springen · Leertaste" aria-label="Springen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5M4 20c3-2.6 13-2.6 16 0"/></svg></button></div>
 <div id="bar" class="panel"><button id="walk" title="Zu Fuss · F" aria-label="Zu Fuss"><span>Zu Fuss</span></button><button id="fly" class="on" title="Flug · F" aria-label="Flug"><span>Flug</span></button><button id="speed" title="Schneller · Umschalttaste" aria-label="Schneller"></button></div>
-<div id="stop" class="panel" hidden><div id="trail" hidden><div><b id="toPlace"></b><span id="elevation"></span></div><div id="elevWrap"><canvas width="620" height="64" id="profile" aria-hidden="true"></canvas><input type="range" id="distance" min="0" value="0" step="1" aria-label="Position auf der Strecke"></div></div><span id="progress"></span><button id="pause">Pause</button><button id="rate" title="Tempo">1×</button><button id="end" aria-label="Tour beenden">✕</button></div><div id="credits">© swisstopo · Aarau Real R21.2</div><div id="dot" hidden></div><div id="stats" hidden></div><div id="toast" hidden></div>
+<div id="stop" class="panel" hidden><div id="trail" hidden><div><b id="toPlace"></b><span id="elevation"></span></div><div id="elevWrap"><canvas width="620" height="64" id="profile" aria-hidden="true"></canvas><input type="range" id="distance" min="0" value="0" step="1" aria-label="Position auf der Strecke"></div></div><span id="progress"></span><button id="pause">Pause</button><button id="rate" title="Tempo">1×</button><button id="end" aria-label="Tour beenden">✕</button></div><div id="credits">© swisstopo · Aarau Real R21.3</div><div id="dot" hidden></div><div id="stats" hidden></div><div id="toast" hidden></div>
 <div class="panel" id="gallery" hidden role="group" aria-label="Dachhimmel"><button id="prevArt" aria-label="Vorheriges Motiv">‹</button><div aria-live="polite"><b id="artName"></b><small id="artStatus">Freie Gestaltung</small></div><button id="nextArt" aria-label="Nächstes Motiv">›</button><button id="editPhoto" aria-label="Dachfoto ausrichten" title="Dachfoto ausrichten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h4l2-3h6l2 3h4v15H3z"/><circle cx="12" cy="13" r="4"/></svg></button><button id="endArt">Zurück</button></div>
 <div id="shade" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="caption">
 <div class="title"><span id="caption"></span><button id="close" aria-label="Schliessen"></button></div>
@@ -283,8 +283,9 @@ body:has(#travelling[open]) :is(#move,#look,#bar,#height,#sprungFeld,#dot,#stats
 <small id="lichtInfo" role="status"></small>
 <label>Wolken<input id="bewoelkung" type="range" min="0" max="100" value="50"></label>
 <label>Nebel über der Aare<input id="nebelDichte" type="range" min="0" max="100" value="0"></label>
+<label><span>Sicht <b id="sichtText"></b></span><input id="sichtweite" type="range" min="0" max="150" step="5" value="60" aria-label="Sichtweite in Kilometern"></label>
 <label>Vögel<input id="voegel" type="checkbox" checked></label>
-<small>Sonnenstand gerechnet für Aarau. Farben, Wolken, Nebel, beleuchtete Fenster und Vögel sind Darstellung, keine Beobachtung. Mondstand, Mondphase und Schatten der Hügel sind gerechnet.</small></section>
+<small>Sonnenstand gerechnet für Aarau. Farben, Wolken, Nebel, beleuchtete Fenster und Vögel sind Darstellung, keine Beobachtung. Mondstand, Mondphase und Schatten der Hügel sind gerechnet. Die Ferne stammt aus Satellitendaten, die Schneegrenze folgt grob der Jahreszeit.</small></section>
 <section class="choice"><b>Aare und Natur</b>
 <div class="windSet"><button id="stillAir">Windstill</button><button id="riverAir">Brise</button><button id="gustAir">Böen</button></div>
 <small id="airNote" aria-live="polite">Die Windprofile setzen eine angehaltene Szene fort.</small>
@@ -322,7 +323,8 @@ body:has(#travelling[open]) :is(#move,#look,#bar,#height,#sprungFeld,#dot,#stats
 <p>Bei 45° darf die Höhe pro Teilschritt höchstens um die horizontale Strecke variieren. In Brückennähe hält die Figur bei einer Sperre an. Ändere dann die Richtung. Touren folgen ihrer vorgegebenen Linie.</p>
 <p><b>Links bewegen, rechts umsehen.</b> Ziehen im Bild dreht die Kamera. Im Flug ändern + und − die Höhe. Bei blockierter Landung wird ein freier Punkt in der Nähe gesucht. Unter Orte → Region erreichst du die Nachbargemeinden.</p>
 <p>Leertaste springt beim Gehen und pausiert eine Tour. Zum Abbrechen ins Bild tippen. Umschalt beschleunigt. Esc schliesst das Menü.</p><p><b>Standard-Gamepad</b> · Links bewegen, rechts schauen. A wechselt zwischen Flug und Gehen, B schliesst, X wechselt das Licht, Y öffnet die Karte. LB springt, RB beschleunigt, LT und RT steuern die Höhe. Mit Start und Steuerkreuz bedienst du das Menü.</p>
-<small>Modellstand R21, Erweiterung R21.2 · © swisstopo. Gebäude und Luftbild 2024, Terrain 2021/25, Gemeindegrenzen 2026. Der äussere Kartenrand zeigt teilweise nur Relief. Fassadendetails, Licht, Brücke und Vegetation sind Annäherungen. Gewässer und Strassenachsen aus swissTLM3D 2026. Die Höhenwerte dienen der Orientierung. Die 16 Touren ab Aarau folgen Strassenachsen im Modell. Baumstandorte beruhen auf Kronenpunkten ausserhalb des Stadtkerns. Keine Navigation. Die 2D-Ansicht verwendet das Luftbild.</small></div>
+<small>Modellstand R21, Erweiterung R21.3 · © swisstopo. Gebäude und Luftbild 2024, Terrain 2021/25, Gemeindegrenzen 2026. Der äussere Kartenrand zeigt teilweise nur Relief. Fassadendetails, Licht, Brücke und Vegetation sind Annäherungen. Gewässer und Strassenachsen aus swissTLM3D 2026. Die Höhenwerte dienen der Orientierung. Die 16 Touren ab Aarau folgen Strassenachsen im Modell. Baumstandorte beruhen auf Kronenpunkten ausserhalb des Stadtkerns. Keine Navigation. Die 2D-Ansicht verwendet das Luftbild.</small>
+<small lang="en"><span lang="de">Ferne ausserhalb des Modells:</span> produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. Contains modified Copernicus Sentinel data 2018–2021. © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium, CC BY 4.0. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.</small></div>
 </section></div>
 <dialog id="travelling" aria-label="Ortswechseltest"><form method="dialog"><b id="journeyPlace" aria-live="polite">Ortswechsel</b><progress id="journeyBar" max="10" value="0" aria-label="Abgeschlossene Wechsel"></progress><button type="button" id="stopJourney">Abbrechen</button></form></dialog>
 <dialog id="align" aria-labelledby="alignTitle">
@@ -347,6 +349,8 @@ body:has(#travelling[open]) :is(#move,#look,#bar,#height,#sprungFeld,#dot,#stats
  </div>
 </dialog>
 <div id="loading"><div><div class="cross"></div><strong>Aarau Real</strong><small id="status">Kartendaten werden geladen …</small><progress id="ladung" value="0" aria-label="Kartendaten"></progress><button id="nochmals" hidden>Nochmals versuchen</button></div></div>
+
+
 
 <script>/*
 The MIT License
@@ -1058,9 +1062,27 @@ float nebelWeg(float y,float d){
  float a=exp(-max(-1.,(cameraPosition.y-nebel.y)/nebel.z)),b=clamp((y-cameraPosition.y)/nebel.z,-30.,30.);
  return min(60.,nebel.x*d*a*(abs(b)>.001?(1.-exp(-b))/b:1.-.5*b));
 }
+uniform vec4 sicht;
+uniform vec3 fernG,fernS;
+float streu(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float korn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(streu(i),streu(i+vec2(1.,0.)),f.x),mix(streu(i+vec2(0.,1.)),streu(i+1.),f.x),f.y);}
+float lampen(vec2 p,float zelle){vec2 i=floor(p/zelle),o=fract(p/zelle)-.2-.6*vec2(streu(i+.5),streu(i+7.3));return step(.3,streu(i))*(.7+streu(i+3.1))*smoothstep(.19,.05,length(o));}
+float ortsLicht(vec2 p,float anteil,float flach){
+ if(anteil<.01)return 0.;
+ float a=smoothstep(.002,.0045,20.*flach),b=smoothstep(.002,.0045,75.*flach),c=smoothstep(.001,.004,260.*flach),l=.25;
+ if(c>0.&&b<1.){float n=korn(p/260.);l=mix(l,.1+n*n*.7,c);}
+ if(b>0.&&a<1.)l=mix(l,l*.35+1.5*lampen(p,75.),b);
+ if(a>0.)l=mix(l,.06+1.6*lampen(p,20.),a);
+ return anteil*l;
+}
+vec3 luftAnteil(float oben,float d){
+ return 1.-exp(-d*(sicht.x*exp(-max(0.,oben-35.)/1200.)*vec3(.76,1.,1.34)+sicht.y*exp(-max(0.,oben-35.)/8000.)*vec3(.42,1.,2.49)));
+}
 vec3 inLuft(vec3 c,vec3 v,float y,float d,float fern){
- if(nebel.x>0.)fern=1.-(1.-fern)*exp(-nebelWeg(y,d));
- return mix(c,mix(dunst,dunstSonne,zurSonne(v)),fern);
+ vec3 f=vec3(fern),hell=dunst,warm=dunstSonne;
+ if(sicht.z>0.){f=luftAnteil(.5*(cameraPosition.y+y),d);hell=fernG;warm=fernS;}
+ if(nebel.x>0.)f=1.-(1.-f)*exp(-nebelWeg(y,d));
+ return mix(c,mix(hell,warm,zurSonne(v)),f);
 }
 uniform sampler2D randKarte;
 uniform vec3 randOrt;
@@ -1177,9 +1199,27 @@ float nebelWeg(float y,float d){
  float a=exp(-max(-1.,(cameraPosition.y-nebel.y)/nebel.z)),b=clamp((y-cameraPosition.y)/nebel.z,-30.,30.);
  return min(60.,nebel.x*d*a*(abs(b)>.001?(1.-exp(-b))/b:1.-.5*b));
 }
+uniform vec4 sicht;
+uniform vec3 fernG,fernS;
+float streu(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float korn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(streu(i),streu(i+vec2(1.,0.)),f.x),mix(streu(i+vec2(0.,1.)),streu(i+1.),f.x),f.y);}
+float lampen(vec2 p,float zelle){vec2 i=floor(p/zelle),o=fract(p/zelle)-.2-.6*vec2(streu(i+.5),streu(i+7.3));return step(.3,streu(i))*(.7+streu(i+3.1))*smoothstep(.19,.05,length(o));}
+float ortsLicht(vec2 p,float anteil,float flach){
+ if(anteil<.01)return 0.;
+ float a=smoothstep(.002,.0045,20.*flach),b=smoothstep(.002,.0045,75.*flach),c=smoothstep(.001,.004,260.*flach),l=.25;
+ if(c>0.&&b<1.){float n=korn(p/260.);l=mix(l,.1+n*n*.7,c);}
+ if(b>0.&&a<1.)l=mix(l,l*.35+1.5*lampen(p,75.),b);
+ if(a>0.)l=mix(l,.06+1.6*lampen(p,20.),a);
+ return anteil*l;
+}
+vec3 luftAnteil(float oben,float d){
+ return 1.-exp(-d*(sicht.x*exp(-max(0.,oben-35.)/1200.)*vec3(.76,1.,1.34)+sicht.y*exp(-max(0.,oben-35.)/8000.)*vec3(.42,1.,2.49)));
+}
 vec3 inLuft(vec3 c,vec3 v,float y,float d,float fern){
- if(nebel.x>0.)fern=1.-(1.-fern)*exp(-nebelWeg(y,d));
- return mix(c,mix(dunst,dunstSonne,zurSonne(v)),fern);
+ vec3 f=vec3(fern),hell=dunst,warm=dunstSonne;
+ if(sicht.z>0.){f=luftAnteil(.5*(cameraPosition.y+y),d);hell=fernG;warm=fernS;}
+ if(nebel.x>0.)f=1.-(1.-f)*exp(-nebelWeg(y,d));
+ return mix(c,mix(hell,warm,zurSonne(v)),f);
 }
 uniform vec3 sun;
 uniform vec4 airPhase;
@@ -1560,7 +1600,9 @@ attribute vec4 tag;
 varying vec4 info;
 varying vec3 wp,n;
 varying vec2 st;
-uniform float time;
+varying float orte;
+uniform float time,nacht;
+uniform vec4 sicht;
 uniform vec4 wolken,nebel;
 uniform vec2 wolkenRand;
 varying float frei;
@@ -1576,18 +1618,21 @@ float bergLicht(vec3 p){
  float h=mix(mix(bergHoehe(i),bergHoehe(i+vec2(1.,0.)),f.x),mix(bergHoehe(i+vec2(0.,1.)),bergHoehe(i+1.),f.x),f.y);
  return smoothstep(-6.,0.,p.y-h);
 }
+float ortsAnteil(vec2 p){return texture2D(bergKarte,(floor((p+vec2(6280.,5100.))/40.+.5)+.5)/vec2(404.,278.)).b;}
 #else
+float ortsAnteil(vec2 p){return 0.;}
 float bergLicht(vec3 p){return 1.;}
 #endif
-float direktesLicht(vec3 p){
+float wolkenLicht(vec3 p){
  float w=1.;
  if(wolken.w>0.){
   vec2 q=p.xz*wolken.z+wolken.xy;
   w-=wolken.w*smoothstep(wolkenRand.x,wolkenRand.y,wNoise(q)*.56+wNoise(q*2.8)*.29+.075);
  }
  if(nebel.x>0.)w*=exp(-nebel.x*nebel.z*nebel.w*exp(-max(-1.,(p.y-nebel.y)/nebel.z)));
- return w*bergLicht(p);
+ return w;
 }
+float direktesLicht(vec3 p){return wolkenLicht(p)*bergLicht(p);}
 uniform vec2 breeze;
 uniform vec4 airPhase,windTravel;
 uniform float windPower;
@@ -1613,8 +1658,9 @@ vec3 bendPlant(vec3 p,float fraction,float h,float seed,bool grass){
 void main(){
  info=tag; n=normal; st=uv; wp=position;if(tag.x==9.)wp+=cameraPosition;
  if(tag.x==5.){wp=bendPlant(wp,uv.y,tag.z,tag.y,false);if(tag.w==0.)info.w=-(1.-smoothstep(14.,27.,distance(cameraPosition,crownBase)));}
- frei=tag.x==9.?1.:direktesLicht(wp);
+ frei=tag.x==9.?1.:direktesLicht(wp);orte=nacht>0.&&sicht.z>0.&&(tag.x==0.||tag.x==6.)?ortsAnteil(wp.xz):0.;
  gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);
+ if(tag.x==9.)gl_Position.z=gl_Position.w*.9999999;
 }`;
 const fragment=`
 varying vec4 info;
@@ -1624,6 +1670,7 @@ uniform sampler2D coverMap,regional,roads;uniform vec3 plan;uniform vec2 bank;un
 uniform sampler2D aerial,hills,facades,foliage,depthTex;
 uniform vec3 sun;
 uniform float eco,time,shadowSize,bezug;
+varying float orte;
 float scheibe=1.;
 uniform float nacht,wach,sterne;
 uniform vec4 mond;
@@ -1638,9 +1685,27 @@ float nebelWeg(float y,float d){
  float a=exp(-max(-1.,(cameraPosition.y-nebel.y)/nebel.z)),b=clamp((y-cameraPosition.y)/nebel.z,-30.,30.);
  return min(60.,nebel.x*d*a*(abs(b)>.001?(1.-exp(-b))/b:1.-.5*b));
 }
+uniform vec4 sicht;
+uniform vec3 fernG,fernS;
+float streu(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float korn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(streu(i),streu(i+vec2(1.,0.)),f.x),mix(streu(i+vec2(0.,1.)),streu(i+1.),f.x),f.y);}
+float lampen(vec2 p,float zelle){vec2 i=floor(p/zelle),o=fract(p/zelle)-.2-.6*vec2(streu(i+.5),streu(i+7.3));return step(.3,streu(i))*(.7+streu(i+3.1))*smoothstep(.19,.05,length(o));}
+float ortsLicht(vec2 p,float anteil,float flach){
+ if(anteil<.01)return 0.;
+ float a=smoothstep(.002,.0045,20.*flach),b=smoothstep(.002,.0045,75.*flach),c=smoothstep(.001,.004,260.*flach),l=.25;
+ if(c>0.&&b<1.){float n=korn(p/260.);l=mix(l,.1+n*n*.7,c);}
+ if(b>0.&&a<1.)l=mix(l,l*.35+1.5*lampen(p,75.),b);
+ if(a>0.)l=mix(l,.06+1.6*lampen(p,20.),a);
+ return anteil*l;
+}
+vec3 luftAnteil(float oben,float d){
+ return 1.-exp(-d*(sicht.x*exp(-max(0.,oben-35.)/1200.)*vec3(.76,1.,1.34)+sicht.y*exp(-max(0.,oben-35.)/8000.)*vec3(.42,1.,2.49)));
+}
 vec3 inLuft(vec3 c,vec3 v,float y,float d,float fern){
- if(nebel.x>0.)fern=1.-(1.-fern)*exp(-nebelWeg(y,d));
- return mix(c,mix(dunst,dunstSonne,zurSonne(v)),fern);
+ vec3 f=vec3(fern),hell=dunst,warm=dunstSonne;
+ if(sicht.z>0.){f=luftAnteil(.5*(cameraPosition.y+y),d);hell=fernG;warm=fernS;}
+ if(nebel.x>0.)f=1.-(1.-f)*exp(-nebelWeg(y,d));
+ return mix(c,mix(hell,warm,zurSonne(v)),f);
 }
 float distLine(vec2 p,vec2 a,vec2 b){
  vec2 v=b-a;return length(p-a-v*clamp(dot(p-a,v)/dot(v,v),0.,1.));
@@ -2014,6 +2079,7 @@ distLine(wp.xz,vec2(364.473,389.961),vec2(361.61,385.874))<.97)discard;
  vec3 light=lichtA+sh*dif*lichtS;
  if(nacht>0.)light+=nacht*lampe*(.7+.3*noise(wp.xz*.07))*vec3(.78,.60,.40);
  col=col*light+fenster;
+ if(orte>0.&&d>700.)col+=smoothstep(700.,1100.,d)*nacht*wach*ortsLicht(wp.xz,orte,-V.y/d)*vec3(.95,.66,.36);
  float fog=1.-exp(-.00032*d-.00000013*d*d);
  gl_FragColor=vec4(inLuft(col,V,wp.y,d,max(fog,smoothstep(2200.,3100.,d))),1.);
 }`;
@@ -3345,7 +3411,7 @@ function render(now){
  }
  if(changed){samples.length=0;stat=now}
  if(!flat&&!changed&&!travel&&$('mode').value==='auto'&&now-lastQuality>2300&&now-stat>1250&&samples.length>=4){
-  const a=samples.concat(ms>0&&ms<1500?[ms]:[]).sort((a,b)=>a-b),p50=a[floor(a.length*.5)],p95=a[floor(a.length*.95)];
+  const a=samples.concat(ms>0&&ms<1500?[ms]:[]).sort((a,b)=>a-b),p50=a[Math.ceil(a.length*.5)-1],p95=a[Math.ceil(a.length*.95)-1];
   const next=p95>42||p50>29?max(.64,quality-.1):p95<21&&p50<18?min(1.15,quality+.045):quality;
   if(next!==quality){lastQuality=now;quality=next;paintPending=true}
  }
@@ -3354,11 +3420,11 @@ function render(now){
  if(flat){pauseTiming();drawFlat()}else{
  stepLicht(min(.1,ms/1000));stepNature(min(.1,ms/1000));randSchritt(min(.1,ms/1000));placeCamera(eco);stepLeben(min(.1,ms/1000));
  if(changed||!(frame%4)||tour?.regional)lod();
- uniforms.eco.value=eco?1:0;localTreeLOD(eco);renderWater(eco);renderer.render(scene,camera);recordTiming(now)
+ uniforms.eco.value=eco?1:0;localTreeLOD(eco);zeigeFern(eco);renderWater(eco);renderer.render(scene,camera);recordTiming(now)
  }
  finishBoot();changed=false;frame++;if(ms>0&&ms<1500)samples.push(ms);
  if(now-stat>1250&&samples.length>=5){
- let s=samples.splice(0).sort((a,b)=>a-b),p50=s[floor(s.length*.5)],p95=s[floor(s.length*.95)];
+ let s=samples.splice(0).sort((a,b)=>a-b),p50=s[Math.ceil(s.length*.5)-1],p95=s[Math.ceil(s.length*.95)-1];
  let label=spots.slice(1).sort((a,b)=>hypot(P.x-a[1],P.z-a[2])-hypot(P.x-b[1],P.z-b[2]))[0];
  if(!flat&&!tour?.bend&&!tour?.walk&&!tour?.art&&!tour?.regional)$('where').textContent=pathAssist?.name||(!core(P.x,P.z)?regionLabel(P.x,P.z):P.fly&&P.y>115?(P.x<710&&P.z>410&&P.z<950?'Altstadt':'Aarau'):hypot(P.x-label[1],P.z-label[2])<95?label[0]:'Aarau');
  $('stats').textContent=(flat?'2D':$('view').width+' × '+$('view').height+' · '+renderer.info.render.calls+' Aufrufe')+'\n'+Math.round(1000/p50)+' FPS Median · P95 '+Math.round(p95)+' ms\nLV95 '+(2645200+P.x).toFixed(1)+' / '+(1249900-P.z).toFixed(1)+(flat?'':'\nAugenhöhe '+(350+P.y).toFixed(1)+' m ü. M.');stat=now
@@ -3373,7 +3439,7 @@ async function boot(){
  const context=$('view').getContext('webgl2',opts)||$('view').getContext('webgl',opts);
  if(!context)throw Error('Kein WebGL');
  $('status').textContent='Gelände und Gebäudedaten werden vorbereitet …';
- await Promise.all([loadData(),loadSurface(),loadRegion(),loadHydro()]);
+ await Promise.all([loadData(),loadSurface(),loadRegion(),loadHydro(),loadFern().catch(e=>console.warn('Ohne Ferne',e))]);
  renderer=new T.WebGLRenderer({canvas:$('view'),context,...opts});
  if(renderer.capabilities.maxTextureSize<4096)throw Error('Texturlimit');
  camera=new T.PerspectiveCamera(62,1,.16,9800);scene=new T.Scene();
@@ -3401,7 +3467,7 @@ async function boot(){
  for(const {obj} of photoSlots.values())obj.material.map.needsUpdate=true;
  twigMap.needsUpdate=true;riverTarget=null;climate.lastMirror=null;uniforms.hydro.value.needsUpdate=true;uniforms.mirrorOn.value=0;uniforms.reflected.value=null;
  shadow=null;roadOrigin=null;uniforms.depthTex.value=null;
- for(const key of ['randKarte','bergKarte','rivers','regional','coverMap','aerial','hills','facades','foliage','roads'])uniforms[key].value.needsUpdate=true;
+ for(const key of ['randKarte','bergKarte','fernFarbe','fernForm','rivers','regional','coverMap','aerial','hills','facades','foliage','roads'])if(uniforms[key].value)uniforms[key].value.needsUpdate=true;
  bake();ctxLost=false;bufferKey='';paintPending=changed=true;last=0;toast('Grafik wiederhergestellt')
 });
  }catch(err){console.warn(err);renderer=null;noGL=flat=true;$('mode').value='cpu';$('mode').disabled=true;toast('3D nicht verfügbar · Luftbild aktiv')}
@@ -3461,18 +3527,21 @@ float bergLicht(vec3 p){
  float h=mix(mix(bergHoehe(i),bergHoehe(i+vec2(1.,0.)),f.x),mix(bergHoehe(i+vec2(0.,1.)),bergHoehe(i+1.),f.x),f.y);
  return smoothstep(-6.,0.,p.y-h);
 }
+float ortsAnteil(vec2 p){return texture2D(bergKarte,(floor((p+vec2(6280.,5100.))/40.+.5)+.5)/vec2(404.,278.)).b;}
 #else
+float ortsAnteil(vec2 p){return 0.;}
 float bergLicht(vec3 p){return 1.;}
 #endif
-float direktesLicht(vec3 p){
+float wolkenLicht(vec3 p){
  float w=1.;
  if(wolken.w>0.){
   vec2 q=p.xz*wolken.z+wolken.xy;
   w-=wolken.w*smoothstep(wolkenRand.x,wolkenRand.y,wNoise(q)*.56+wNoise(q*2.8)*.29+.075);
  }
  if(nebel.x>0.)w*=exp(-nebel.x*nebel.z*nebel.w*exp(-max(-1.,(p.y-nebel.y)/nebel.z)));
- return w*bergLicht(p);
+ return w;
 }
+float direktesLicht(vec3 p){return wolkenLicht(p)*bergLicht(p);}
 uniform vec2 breeze;
 uniform vec4 airPhase,windTravel;
 uniform float windPower;
@@ -3568,9 +3637,27 @@ float nebelWeg(float y,float d){
  float a=exp(-max(-1.,(cameraPosition.y-nebel.y)/nebel.z)),b=clamp((y-cameraPosition.y)/nebel.z,-30.,30.);
  return min(60.,nebel.x*d*a*(abs(b)>.001?(1.-exp(-b))/b:1.-.5*b));
 }
+uniform vec4 sicht;
+uniform vec3 fernG,fernS;
+float streu(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float korn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(streu(i),streu(i+vec2(1.,0.)),f.x),mix(streu(i+vec2(0.,1.)),streu(i+1.),f.x),f.y);}
+float lampen(vec2 p,float zelle){vec2 i=floor(p/zelle),o=fract(p/zelle)-.2-.6*vec2(streu(i+.5),streu(i+7.3));return step(.3,streu(i))*(.7+streu(i+3.1))*smoothstep(.19,.05,length(o));}
+float ortsLicht(vec2 p,float anteil,float flach){
+ if(anteil<.01)return 0.;
+ float a=smoothstep(.002,.0045,20.*flach),b=smoothstep(.002,.0045,75.*flach),c=smoothstep(.001,.004,260.*flach),l=.25;
+ if(c>0.&&b<1.){float n=korn(p/260.);l=mix(l,.1+n*n*.7,c);}
+ if(b>0.&&a<1.)l=mix(l,l*.35+1.5*lampen(p,75.),b);
+ if(a>0.)l=mix(l,.06+1.6*lampen(p,20.),a);
+ return anteil*l;
+}
+vec3 luftAnteil(float oben,float d){
+ return 1.-exp(-d*(sicht.x*exp(-max(0.,oben-35.)/1200.)*vec3(.76,1.,1.34)+sicht.y*exp(-max(0.,oben-35.)/8000.)*vec3(.42,1.,2.49)));
+}
 vec3 inLuft(vec3 c,vec3 v,float y,float d,float fern){
- if(nebel.x>0.)fern=1.-(1.-fern)*exp(-nebelWeg(y,d));
- return mix(c,mix(dunst,dunstSonne,zurSonne(v)),fern);
+ vec3 f=vec3(fern),hell=dunst,warm=dunstSonne;
+ if(sicht.z>0.){f=luftAnteil(.5*(cameraPosition.y+y),d);hell=fernG;warm=fernS;}
+ if(nebel.x>0.)f=1.-(1.-f)*exp(-nebelWeg(y,d));
+ return mix(c,mix(hell,warm,zurSonne(v)),f);
 }
 ${HERBST}
  void main(){
@@ -3660,6 +3747,7 @@ Object.assign(uniforms,{
 });
 function stepNature(dt){
  const c=climate,rate=$('airStop').checked?0:dt;
+ const weich=rate>0?-Math.expm1(-rate*3):1;c.clarity+=(+$('clearWater').value*.01-c.clarity)*weich;c.waves+=(+$('ripple').value*.01-c.waves)*weich;
  const k=-Math.expm1(-rate*3),target=+$('airPower').value*.01;
  const diff=+$('airAngle').value*PI/180-c.angle;
  const turn=atan2(sin(diff),cos(diff));
@@ -3680,8 +3768,6 @@ function stepNature(dt){
   }
   for(let j=0;j<6;j++)c.sea[j]=wrapPhase(c.sea[j]+rate*angular[j]);
   c.wind+=(target-c.wind)*k;
-  c.waves+=(+$('ripple').value*.01-c.waves)*k;
-  c.clarity+=(+$('clearWater').value*.01-c.clarity)*k;
   c.angle+=turn*k;c.drift=(c.drift+rate)%4;
  }
  uniforms.airPhase.value.fromArray(c.phase);uniforms.windTravel.value.fromArray(c.windTravel);
@@ -3724,6 +3810,7 @@ function renderWater(eco){
   U.waterLevel.value=level;U.isMirror.value=1;U.reflected.value=null;
   const before=renderer.getRenderTarget();
   try{
+   for(const m of FERN.teile){m.userData.war=m.visible;m.visible=false}
    for(const m of activeTrees){m.userData.restoreTree=m.visible;m.visible=false}
    for(const m of herbPlots){m.userData.restoreGrass=m.visible;m.visible=false}
    renderer.setRenderTarget(riverTarget);renderer.render(scene,cam);
@@ -3733,6 +3820,7 @@ function renderWater(eco){
    snapshot.day=licht.nr;snapshot.fov=camera.fov;snapshot.aspect=camera.aspect;snapshot.size=size;
    climate.lastMirror=snapshot
   }finally{
+   for(const m of FERN.teile)m.visible=m.userData.war;
    for(const m of activeTrees)m.visible=m.userData.restoreTree;
    for(const m of herbPlots)m.visible=m.userData.restoreGrass;
    renderer.setRenderTarget(before);U.isMirror.value=0
@@ -3763,18 +3851,21 @@ float bergLicht(vec3 p){
  float h=mix(mix(bergHoehe(i),bergHoehe(i+vec2(1.,0.)),f.x),mix(bergHoehe(i+vec2(0.,1.)),bergHoehe(i+1.),f.x),f.y);
  return smoothstep(-6.,0.,p.y-h);
 }
+float ortsAnteil(vec2 p){return texture2D(bergKarte,(floor((p+vec2(6280.,5100.))/40.+.5)+.5)/vec2(404.,278.)).b;}
 #else
+float ortsAnteil(vec2 p){return 0.;}
 float bergLicht(vec3 p){return 1.;}
 #endif
-float direktesLicht(vec3 p){
+float wolkenLicht(vec3 p){
  float w=1.;
  if(wolken.w>0.){
   vec2 q=p.xz*wolken.z+wolken.xy;
   w-=wolken.w*smoothstep(wolkenRand.x,wolkenRand.y,wNoise(q)*.56+wNoise(q*2.8)*.29+.075);
  }
  if(nebel.x>0.)w*=exp(-nebel.x*nebel.z*nebel.w*exp(-max(-1.,(p.y-nebel.y)/nebel.z)));
- return w*bergLicht(p);
+ return w;
 }
+float direktesLicht(vec3 p){return wolkenLicht(p)*bergLicht(p);}
 uniform vec2 breeze;
 uniform vec4 airPhase,windTravel;
 uniform float windPower;
@@ -4616,7 +4707,7 @@ function captureStats(){
   let k=Math.ceil(q*c.n);
   for(let i=0;i<c.hist.length;i++)if((k-=c.hist[i])<=0)return i
  }
- return {version:'R21.2',licht:licht.art,bodenraender:uniforms.randOrt.value.z>0,maxFramesPending:c.queueFailed?null:c.pending??null,queueCapped:!!c.capped,running:c.live,activeSeconds:Math.round(c.elapsed)/1000,intervals:c.n,
+ return {version:'R21.3',licht:licht.art,sichtKm:uniforms.sicht.value.w,ferne:uniforms.sicht.value.z>0,bodenraender:uniforms.randOrt.value.z>0,maxFramesPending:c.queueFailed?null:c.pending??null,queueCapped:!!c.capped,running:c.live,activeSeconds:Math.round(c.elapsed)/1000,intervals:c.n,
   medianMs:quantile(.5),p95Ms:quantile(.95),over50Ms:c.slow,over2000Ms:c.stalls,maxMs:Math.round(c.max),
   modes:[...c.modes],maxTriangles:c.tri,maxCalls:c.calls,maxGeometries:c.geo,maxTextures:c.tex,
   minPixels:c.minPix||0,maxPixels:c.maxPix,backgroundEvents:c.background,contextLosses:c.loss}
@@ -4653,7 +4744,7 @@ $('beginLog').onclick=()=>{
  startTiming();modal();toast('Gerätetest läuft · Stopp in Einstellungen')
 };
 $('getLog').onclick=()=>{
- const a=document.createElement('a');a.download='Aarau_Real_R21_2_Geraetetest.json';
+ const a=document.createElement('a');a.download='Aarau_Real_R21_3_Geraetetest.json';
  a.href=URL.createObjectURL(new Blob([JSON.stringify(captureStats(),null,2)],{type:'application/json'}));
  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 };
@@ -4990,18 +5081,21 @@ float bergLicht(vec3 p){
  float h=mix(mix(bergHoehe(i),bergHoehe(i+vec2(1.,0.)),f.x),mix(bergHoehe(i+vec2(0.,1.)),bergHoehe(i+1.),f.x),f.y);
  return smoothstep(-6.,0.,p.y-h);
 }
+float ortsAnteil(vec2 p){return texture2D(bergKarte,(floor((p+vec2(6280.,5100.))/40.+.5)+.5)/vec2(404.,278.)).b;}
 #else
+float ortsAnteil(vec2 p){return 0.;}
 float bergLicht(vec3 p){return 1.;}
 #endif
-float direktesLicht(vec3 p){
+float wolkenLicht(vec3 p){
  float w=1.;
  if(wolken.w>0.){
   vec2 q=p.xz*wolken.z+wolken.xy;
   w-=wolken.w*smoothstep(wolkenRand.x,wolkenRand.y,wNoise(q)*.56+wNoise(q*2.8)*.29+.075);
  }
  if(nebel.x>0.)w*=exp(-nebel.x*nebel.z*nebel.w*exp(-max(-1.,(p.y-nebel.y)/nebel.z)));
- return w*bergLicht(p);
+ return w;
 }
+float direktesLicht(vec3 p){return wolkenLicht(p)*bergLicht(p);}
 
 void main(){
  vec3 p=position,n=normal;
@@ -5030,15 +5124,148 @@ float nebelWeg(float y,float d){
  float a=exp(-max(-1.,(cameraPosition.y-nebel.y)/nebel.z)),b=clamp((y-cameraPosition.y)/nebel.z,-30.,30.);
  return min(60.,nebel.x*d*a*(abs(b)>.001?(1.-exp(-b))/b:1.-.5*b));
 }
+uniform vec4 sicht;
+uniform vec3 fernG,fernS;
+float streu(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float korn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(streu(i),streu(i+vec2(1.,0.)),f.x),mix(streu(i+vec2(0.,1.)),streu(i+1.),f.x),f.y);}
+float lampen(vec2 p,float zelle){vec2 i=floor(p/zelle),o=fract(p/zelle)-.2-.6*vec2(streu(i+.5),streu(i+7.3));return step(.3,streu(i))*(.7+streu(i+3.1))*smoothstep(.19,.05,length(o));}
+float ortsLicht(vec2 p,float anteil,float flach){
+ if(anteil<.01)return 0.;
+ float a=smoothstep(.002,.0045,20.*flach),b=smoothstep(.002,.0045,75.*flach),c=smoothstep(.001,.004,260.*flach),l=.25;
+ if(c>0.&&b<1.){float n=korn(p/260.);l=mix(l,.1+n*n*.7,c);}
+ if(b>0.&&a<1.)l=mix(l,l*.35+1.5*lampen(p,75.),b);
+ if(a>0.)l=mix(l,.06+1.6*lampen(p,20.),a);
+ return anteil*l;
+}
+vec3 luftAnteil(float oben,float d){
+ return 1.-exp(-d*(sicht.x*exp(-max(0.,oben-35.)/1200.)*vec3(.76,1.,1.34)+sicht.y*exp(-max(0.,oben-35.)/8000.)*vec3(.42,1.,2.49)));
+}
 vec3 inLuft(vec3 c,vec3 v,float y,float d,float fern){
- if(nebel.x>0.)fern=1.-(1.-fern)*exp(-nebelWeg(y,d));
- return mix(c,mix(dunst,dunstSonne,zurSonne(v)),fern);
+ vec3 f=vec3(fern),hell=dunst,warm=dunstSonne;
+ if(sicht.z>0.){f=luftAnteil(.5*(cameraPosition.y+y),d);hell=fernG;warm=fernS;}
+ if(nebel.x>0.)f=1.-(1.-f)*exp(-nebelWeg(y,d));
+ return mix(c,mix(hell,warm,zurSonne(v)),f);
 }
 
 void main(){
  if(isMirror>.5&&wp.y<waterLevel)discard;
  vec3 v=wp-cameraPosition;float d=length(v);
  gl_FragColor=vec4(inLuft(vc,v/d,wp.y,d,1.-exp(-.00032*d-.00000013*d*d)),1.);
+}
+`;
+const FERN_VERT=`varying vec3 wp,anteil;
+varying vec2 st;
+varying float orte;
+uniform float innen,nacht;
+uniform vec4 wolken,nebel;
+uniform vec2 wolkenRand;
+varying float frei;
+float wHash(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
+float wNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(wHash(i),wHash(i+vec2(1,0)),f.x),mix(wHash(i+vec2(0,1)),wHash(i+1.),f.x),f.y);}
+#ifdef VERTEX_TEXTURES
+uniform float bergAn;
+uniform sampler2D bergKarte;
+float bergHoehe(vec2 i){vec2 s=texture2D(bergKarte,(i+.5)/vec2(404.,278.)).rg;return dot(floor(s*255.+.5),vec2(256.,1.))*.025-300.;}
+float bergLicht(vec3 p){
+ if(bergAn<.5)return 1.;
+ vec2 g=clamp((p.xz+vec2(6280.,5100.))/40.,vec2(0.),vec2(402.99,276.99)),i=floor(g),f=g-i;
+ float h=mix(mix(bergHoehe(i),bergHoehe(i+vec2(1.,0.)),f.x),mix(bergHoehe(i+vec2(0.,1.)),bergHoehe(i+1.),f.x),f.y);
+ return smoothstep(-6.,0.,p.y-h);
+}
+float ortsAnteil(vec2 p){return texture2D(bergKarte,(floor((p+vec2(6280.,5100.))/40.+.5)+.5)/vec2(404.,278.)).b;}
+#else
+float ortsAnteil(vec2 p){return 0.;}
+float bergLicht(vec3 p){return 1.;}
+#endif
+float wolkenLicht(vec3 p){
+ float w=1.;
+ if(wolken.w>0.){
+  vec2 q=p.xz*wolken.z+wolken.xy;
+  w-=wolken.w*smoothstep(wolkenRand.x,wolkenRand.y,wNoise(q)*.56+wNoise(q*2.8)*.29+.075);
+ }
+ if(nebel.x>0.)w*=exp(-nebel.x*nebel.z*nebel.w*exp(-max(-1.,(p.y-nebel.y)/nebel.z)));
+ return w;
+}
+float direktesLicht(vec3 p){return wolkenLicht(p)*bergLicht(p);}
+uniform vec4 sicht;
+float mittel(float a,float b,float h){
+ a=max(0.,a-35.)/h;b=max(0.,b-35.)/h;float q=b-a;
+ return abs(q)>.01?(exp(-a)-exp(-b))/q:exp(-.5*(a+b));
+}
+void main(){
+ wp=position;st=uv;orte=innen>.5&&nacht>0.?ortsAnteil(wp.xz):0.;
+ vec3 v=position-cameraPosition;float d=length(v);
+ frei=innen>.5?direktesLicht(position):wolkenLicht(position);
+ anteil=1.-exp(-d*(sicht.x*mittel(cameraPosition.y,position.y,1200.)*vec3(.76,1.,1.34)+sicht.y*mittel(cameraPosition.y,position.y,8000.)*vec3(.42,1.,2.49)));
+ vec4 c=projectionMatrix*viewMatrix*vec4(position.x,position.y-dot(v.xz,v.xz)/14646000.,position.z,1.);
+ if(c.w>3400.)c.z=c.w*(TIEFE_AB+(.9999988-TIEFE_AB)*log(c.w/3400.)/4.31);
+ gl_Position=c;
+}
+`,FERN_FRAG=`varying vec3 wp,anteil;
+varying vec2 st;
+varying float orte;
+uniform float innen,nacht,wach,schnee;
+uniform vec3 quelle,lichtA,lichtS,lichtHoch,himmelZ,sonnenFarbe;
+uniform sampler2D hills,fernFarbe,fernForm;
+uniform vec4 nebel;
+uniform vec3 dunst,dunstSonne,sonne;
+varying float frei;
+float zurSonne(vec3 v){float a=.5+.5*dot(v.xz,sonne.xz)/max(.0001,length(v.xz)*length(sonne.xz));a*=a;return a*a;}
+float nebelWeg(float y,float d){
+ float a=exp(-max(-1.,(cameraPosition.y-nebel.y)/nebel.z)),b=clamp((y-cameraPosition.y)/nebel.z,-30.,30.);
+ return min(60.,nebel.x*d*a*(abs(b)>.001?(1.-exp(-b))/b:1.-.5*b));
+}
+uniform vec4 sicht;
+uniform vec3 fernG,fernS;
+float streu(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float korn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(streu(i),streu(i+vec2(1.,0.)),f.x),mix(streu(i+vec2(0.,1.)),streu(i+1.),f.x),f.y);}
+float lampen(vec2 p,float zelle){vec2 i=floor(p/zelle),o=fract(p/zelle)-.2-.6*vec2(streu(i+.5),streu(i+7.3));return step(.3,streu(i))*(.7+streu(i+3.1))*smoothstep(.19,.05,length(o));}
+float ortsLicht(vec2 p,float anteil,float flach){
+ if(anteil<.01)return 0.;
+ float a=smoothstep(.002,.0045,20.*flach),b=smoothstep(.002,.0045,75.*flach),c=smoothstep(.001,.004,260.*flach),l=.25;
+ if(c>0.&&b<1.){float n=korn(p/260.);l=mix(l,.1+n*n*.7,c);}
+ if(b>0.&&a<1.)l=mix(l,l*.35+1.5*lampen(p,75.),b);
+ if(a>0.)l=mix(l,.06+1.6*lampen(p,20.),a);
+ return anteil*l;
+}
+vec3 luftAnteil(float oben,float d){
+ return 1.-exp(-d*(sicht.x*exp(-max(0.,oben-35.)/1200.)*vec3(.76,1.,1.34)+sicht.y*exp(-max(0.,oben-35.)/8000.)*vec3(.42,1.,2.49)));
+}
+vec3 inLuft(vec3 c,vec3 v,float y,float d,float fern){
+ vec3 f=vec3(fern),hell=dunst,warm=dunstSonne;
+ if(sicht.z>0.){f=luftAnteil(.5*(cameraPosition.y+y),d);hell=fernG;warm=fernS;}
+ if(nebel.x>0.)f=1.-(1.-f)*exp(-nebelWeg(y,d));
+ return mix(c,mix(hell,warm,zurSonne(v)),f);
+}
+void main(){
+ vec3 v=wp-cameraPosition;float d=length(v);v/=d;
+ vec3 col,schein=vec3(0.);
+ if(innen>.5){
+  if(length(wp.xz-cameraPosition.xz)<3150.)discard;
+  col=texture2D(hills,st).rgb*(lichtA+.68*frei*lichtS);
+  schein=nacht*wach*ortsLicht(wp.xz,orte,-v.y/d)*vec3(.95,.66,.36);
+ }else{
+  vec3 form=texture2D(fernForm,st).rgb;
+  col=texture2D(fernFarbe,st).rgb;
+  if(d<8000.)col*=1.+(1.-smoothstep(2500.,8000.,d))*(.34*korn(wp.xz/13.)+.26*korn(wp.xz/37.)-.30);
+  vec3 N=vec3(form.r*2.-1.,0.,form.g*2.-1.);N.y=sqrt(max(.04,1.-dot(N.xz,N.xz)));
+  if(form.b>.8){
+   float s=pow(1.-clamp(-v.y,0.,1.),5.);
+   col=mix(col*(lichtA+.5*frei*lichtS),mix(fernG,fernS,zurSonne(v)),.05+.75*s);
+  }else{
+   float weiss=smoothstep(-180.,260.,wp.y+350.-schnee+500.*(N.y-.85))*smoothstep(.42,.72,N.y);
+   col=mix(col,vec3(.90,.93,.97),weiss);
+   float dif=clamp(.68+1.15*(dot(N,quelle)-quelle.y),0.,1.45);
+   col*=lichtA+frei*dif*mix(lichtS,lichtHoch,smoothstep(250.,2600.,wp.y));
+   schein=nacht*wach*ortsLicht(wp.xz,min(1.,form.b*1.7),-v.y/d)*vec3(.95,.66,.36);
+  }
+ }
+ vec3 f=anteil;
+ if(nebel.x>0.)f=1.-(1.-f)*exp(-nebelWeg(wp.y,d));
+ vec3 luft=mix(fernG,fernS,zurSonne(v));
+ if(v.y>0.){float h=min(v.y*1.45,1.);h*=h/(h+.06*(1.-smoothstep(.12,.45,sonne.y))+.00001);luft=mix(luft,himmelZ,pow(h,.6));}
+ luft+=sonnenFarbe*.36*pow(max(0.,dot(v,sonne)),16.);
+ gl_FragColor=vec4(mix(col+schein,luft,f),1.);
 }
 `;
 // --- Mond, Finsternis und Berghorizont ---
@@ -5069,6 +5296,126 @@ function bedeckung(abstand,weit){
  const a=Math.acos(clamp((abstand**2+r*r-m*m)/(2*abstand*r),-1,1)),b=Math.acos(clamp((abstand**2+m*m-r*r)/(2*abstand*m),-1,1));
  return (r*r*(a-sin(a)*cos(a))+m*m*(b-sin(b)*cos(b)))/(PI*r*r)
 }
+// --- Ferne: Jura, Mittelland, Schwarzwald und Alpen bis 200 km ---
+// Dieselben Zahlen wie in fern/fern.py. Netz und Bild liegen auf einem Raster aus Richtung und Entfernung um die Mitte des Modells.
+const FERN={mx:1800,mz:450,hx:8080,hz:5550,na:3600,nr:700,daten:null,bild:null,teile:[],kanten:null,gitter:.442};
+function fernOrt(i,u){
+ const a=(i+.5)*2*PI/FERN.na,s=sin(a),c=-cos(a),innen=min(FERN.hx/max(abs(s),1e-9),FERN.hz/max(abs(c),1e-9))*.985;
+ const r=Math.pow(innen,1-u)*Math.pow(12e4+8e4*clamp((c+.55)/.5),u);
+ return [FERN.mx+s*r,FERN.mz+c*r]
+}
+async function loadFern(){
+ const b=await uncompress('fernnetz'),kopf=new Uint32Array(b,0,18),[nv,nt]=kopf;let o=72;
+ const lies=n=>{const a=new Uint16Array(n),q=new Uint8Array(b,o,2*n);for(let i=0,v=0;i<n;i++)a[i]=v=v+q[i]+256*q[n+i]&65535;o+=2*n;return a};
+ const I=lies(nv),J=lies(nv),H=lies(nv),ecken=lies(3*nt),p=new Float32Array(3*nv),uv=new Float32Array(2*nv);
+ if(o!==b.byteLength)throw Error('Ferne unvollständig');
+ for(let k=0;k<nv;k++){
+  const u=J[k]/(FERN.nr-1),[x,z]=fernOrt(I[k],u);
+  p[3*k]=x;p[3*k+1]=H[k]/10-300;p[3*k+2]=z;uv[2*k]=(I[k]+.5)/FERN.na;uv[2*k+1]=u
+ }
+ const bild=new Image(),e=document.getElementById('fernbild'),url=URL.createObjectURL(new Blob([binaryBytes(e?e.textContent:'fernbild')],{type:'image/webp'}));e?.remove();
+ bild.src=url;await bild.decode();URL.revokeObjectURL(url);
+ FERN.daten={p,uv,ecken,je:kopf.slice(2)};FERN.bild=bild
+}
+Object.assign(uniforms,{sicht:{value:new T.Vector4()},lichtHoch:{value:new T.Vector3()},schnee:{value:2900},fernFarbe:{value:null},fernForm:{value:null}});
+// Grobes Netz über dem Modell selbst. Die Kacheln von R21 reichen 3,2 km weit, dahinter steht dieses. Waldflächen liegen 14 m höher.
+function fernInnen(){
+ const nx=202,nz=139,p=new Float32Array((nx+1)*(nz+1)*3),uv=new Float32Array((nx+1)*(nz+1)*2);
+ for(let j=0,k=0;j<=nz;j++)for(let i=0;i<=nx;i++,k++){
+  const x=minX+16160*i/nx,z=minZ+11100*j/nz;let hoch=-1e9,summe=0,wald=0;
+  for(const u of [-27,0,27])for(const v of [-27,0,27]){
+   const X=clamp(x+u,minX,maxX-1),Z=clamp(z+v,minZ,maxZ-1),h=baseHeight(X,Z);hoch=max(hoch,h);summe+=h;wald+=landMask[coverIndex(X,Z)]===5
+  }
+  p.set([x,.6*hoch+.4*summe/9+14*wald/9,z],3*k);uv.set([i/nx,1-j/nz],2*k)
+ }
+ const teile=[];
+ // Kacheln von 2 km: Was ganz innerhalb der 3,15 km liegt, zeigt die Karte von R21 schon und wird nicht gezeichnet.
+ for(let b=0;b<6;b++)for(let a=0;a<8;a++){
+  const idx=[];
+  for(let j=floor(nz*b/6);j<floor(nz*(b+1)/6);j++)for(let i=floor(nx*a/8);i<floor(nx*(a+1)/8);i++){const k=j*(nx+1)+i,l=k+nx+1;idx.push(k,l,k+1,k+1,l,l+1)}
+  teile.push(new Uint16Array(idx))
+ }
+ return {p,uv,teile}
+}
+// Häuserdichte je Zelle von 40 m, in den freien Kanal der Hügelkarte.
+function ortsdichte(){
+ const {nx,nz,m}=BERG,w=new Float32Array(nx*nz);
+ for(const {list} of blocks.values())for(const b of list){
+  const a=max(0,Math.round((b.l-minX)/m)),c=min(nx-1,Math.round((b.r-minX)/m)),e=max(0,Math.round((b.t-minZ)/m)),f=min(nz-1,Math.round((b.b-minZ)/m)),teil=(b.r-b.l)*(b.b-b.t)/((c-a+1)*(f-e+1)*m*m);
+  for(let j=e;j<=f;j++)for(let i=a;i<=c;i++)w[j*nx+i]+=teil
+ }
+ const d=bergKarte.image.data;for(let i=0;i<w.length;i++)d[4*i+2]=min(255,Math.round(w[i]*3.2*255));
+ bergKarte.needsUpdate=true
+}
+function baueFern(){
+ ortsdichte();
+ const halb=y=>{const c=document.createElement('canvas');c.width=2048;c.height=512;c.getContext('2d').drawImage(FERN.bild,0,-y);const t=new T.CanvasTexture(c);t.flipY=false;t.wrapS=T.RepeatWrapping;t.anisotropy=min(4,renderer.capabilities.getMaxAnisotropy());return t};
+ uniforms.fernFarbe.value=halb(0);uniforms.fernForm.value=halb(512);FERN.bild=null;
+ const n=.16,f=9800,ab=(f+n)/(f-n)-2*f*n/((f-n)*3400),D=FERN.daten,innen=fernInnen();
+ const stoff=i=>new T.ShaderMaterial({side:T.DoubleSide,uniforms:{...uniforms,innen:{value:i}},vertexShader:FERN_VERT.replaceAll('TIEFE_AB',ab.toFixed(9)),fragmentShader:FERN_FRAG});
+ function netz(p,uv,teile,mat){
+  const ort=new T.BufferAttribute(p,3),bild=new T.BufferAttribute(uv,2);
+  for(const t of teile){
+   const g=new T.BufferGeometry();g.setAttribute('position',ort);g.setAttribute('uv',bild);g.setIndex(new T.BufferAttribute(t,1));
+   // Hüllpunkte für die eigene Sichtprüfung. Die von Three.js würde alles jenseits von 9,8 km weglassen.
+   const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(const k of t)for(let a=0;a<3;a++){lo[a]=min(lo[a],p[3*k+a]);hi[a]=max(hi[a],p[3*k+a])}
+   g.boundingSphere=new T.Sphere(new T.Vector3(0,0,0),1e9);
+   const m=new T.Mesh(g,mat);m.frustumCulled=false;m.renderOrder=2.5;m.matrixAutoUpdate=false;m.userData.customPhoto=m.userData.ferne=true;m.userData.kasten=[lo,hi];m.userData.innen=mat.uniforms.innen.value>0;m.visible=false;scene.add(m);FERN.teile.push(m)
+  }
+ }
+ netz(innen.p,innen.uv,innen.teile,stoff(1));
+ let o=0;const sektoren=Array.from(D.je,n=>D.ecken.subarray(o,o+=3*n));netz(D.p,D.uv,sektoren,stoff(0))
+}
+const fernMatrix=new T.Matrix4(),fernEbene=[new T.Vector4(),new T.Vector4()];
+// Zeichnen, was zwischen dem linken und rechten Bildrand liegt. Geprüft wird der Kasten um jedes Teil.
+function zeigeFern(eco){
+ const an=!eco&&!flat&&uniforms.sicht.value.w>0&&!!FERN.daten;uniforms.sicht.value.z=+an;
+ if(an&&!FERN.teile.length)baueFern();
+ if(!an){for(const m of FERN.teile)m.visible=false;return}
+ camera.updateMatrixWorld();const e=fernMatrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).elements;
+ fernEbene.forEach((q,i)=>{const s=i?-1:1;q.set(e[3]+s*e[0],e[7]+s*e[4],e[11]+s*e[8],e[15]+s*e[12])});
+ const {x,z}=camera.position;
+ for(const m of FERN.teile){const [a,b]=m.userData.kasten;m.visible=(!m.userData.innen||hypot(max(x-a[0],b[0]-x),max(z-a[2],b[2]-z))>3150)&&fernEbene.every(q=>q.x*(q.x>0?b[0]:a[0])+q.y*(q.y>0?b[1]:a[1])+q.z*(q.z>0?b[2]:a[2])+q.w>-400)}
+}
+// Sichtweite nach Koschmieder: Dort bleiben 2 % des Gegensatzes. 0 zeichnet den Dunst von R21, der nach 3,1 km alles deckt.
+function setzeSicht(){
+ const km=+$('sichtweite').value,ganz=km?3.912/(km*1000):0,rein=1.1e-5;
+ uniforms.sicht.value.set(max(1e-6,ganz-rein),km?rein:0,uniforms.sicht.value.z,km);
+ $('sichtText').textContent=km?km+' km':'nah wie in R21';changed=paintPending=true;climate.lastMirror=null
+}
+$('sichtweite').oninput=setzeSicht;
+// Schneegrenze in m ü. M. zur Monatsmitte, grob nach Jahreszeit am Alpennordhang.
+const SCHNEE=[1000,1000,1250,1700,2200,2700,3050,3150,2950,2450,1750,1200];
+function schneegrenze(tag){const [,m,d]=tag.split('-').map(Number),t=m-1+(d-15)/30.4,i=floor(t),f=t-i;return SCHNEE[(i+12)%12]*(1-f)+SCHNEE[(i+1)%12]*f}
+// Direktes Licht auf 3000 m. Oben reicht der Blick unter den flachen Horizont, darum glühen Gipfel, wenn das Tal schon im Schatten liegt.
+function gipfellicht(h){
+ const z=3,R=6371,tief=h<0?z-R*(1-cos(h*GRAD)):z,weg=h<0?38*(2-Math.exp(h/.6)):luftweg(h);
+ const t=[.68,.55,.44].map((w,i)=>Math.exp(-weg*(.008735*Math.pow(w,-4.08)*Math.exp(-tief/8)+.05*Math.pow(w,-1.3)*Math.exp(-tief/1.2)))/NORMAL[i]);
+ const l=helligkeit(t),k=ease((tief-.2)/1.3)*Math.pow(max(l,1e-6),.5)/max(l,1e-6);
+ return t.map((x,i)=>BASIS.s[i]*min(2.4,(x+.1*(l-x))*k))
+}
+// Horizont aus der Ferne: je Richtung der höchste Winkel aller Kanten des Netzes, von einem Punkt aus gesehen.
+function fernHorizont(x,y,z,n=720){
+ const w=new Float32Array(n).fill(-9),D=FERN.daten;if(!D)return w;
+ const nv=D.p.length/3,A=new Float32Array(nv),H=new Float32Array(nv);
+ for(let k=0;k<nv;k++){const dx=D.p[3*k]-x,dz=D.p[3*k+2]-z,d=hypot(dx,dz);A[k]=(atan2(dx,-dz)/(2*PI)+1)%1*n;H[k]=d<200?-9:(D.p[3*k+1]-y)/d-d/14646000}
+ const kante=(a,b)=>{let u=A[a],v=A[b],p=H[a],q=H[b];if(abs(u-v)>n/2){if(u<v)u+=n;else v+=n}if(u>v)[u,v,p,q]=[v,u,q,p];
+  const i0=Math.ceil(u-.5),i1=floor(v-.5);for(let i=i0;i<=i1;i++){const h=p+(q-p)*(i+.5-u)/max(v-u,1e-6),j=(i+n)%n;if(h>w[j])w[j]=h}
+  const s=floor(u)%n,t=floor(v)%n;if(p>w[s])w[s]=p;if(q>w[t])w[t]=q};
+ for(let i=0,E=D.ecken;i<E.length;i+=3){kante(E[i],E[i+1]);kante(E[i+1],E[i+2]);kante(E[i+2],E[i])}
+ return w
+}
+// Für das Schattenfeld im Modell: Wie hoch liegt die Schattengrenze, die Hügel ausserhalb auf den Rand werfen? Quer zur Sonne in Streifen von 40 m.
+function fernSchatten(az,hoch){
+ const D=FERN.daten;if(!D)return null;
+ const ux=sin(az*GRAD),uz=-cos(az*GRAD),t=Math.tan(hoch*GRAD),n=560,s=new Float32Array(n).fill(-1e4),nv=D.p.length/3,Q=new Float32Array(nv),V=new Float32Array(nv);
+ for(let k=0;k<nv;k++){const dx=D.p[3*k]-FERN.mx,dz=D.p[3*k+2]-FERN.mz,l=dx*ux+dz*uz;Q[k]=(dx*-uz+dz*ux)/40+n/2;V[k]=l<2000?NaN:D.p[3*k+1]-l*t-l*l/14646000}
+ const kante=(a,b)=>{let u=Q[a],v=Q[b],p=V[a],q=V[b];if(p!==p||q!==q||max(u,v)<0||min(u,v)>=n)return;if(u>v)[u,v,p,q]=[v,u,q,p];
+  for(let i=max(0,Math.ceil(u));i<=min(n-1,floor(v));i++){const h=p+(q-p)*(i-u)/max(v-u,1e-6);if(h>s[i])s[i]=h}};
+ for(let i=0,E=D.ecken;i<E.length;i+=3){kante(E[i],E[i+1]);kante(E[i+1],E[i+2]);kante(E[i+2],E[i])}
+ // Schattenhöhe am Punkt (x,z): Wert des Streifens plus Weg bis dorthin mal Steigung.
+ return (x,z)=>{const dx=x-FERN.mx,dz=z-FERN.mz,q=(dx*-uz+dz*ux)/40+n/2,i=floor(q);return i<0||i>=n-1?-1e4:max(s[i],s[i+1])+(dx*ux+dz*uz)*t}
+}
 // --- Schatten der Hügel ---
 // Für jeden Punkt eines Gitters von 40 m die Höhe, ab der das Licht ankommt. Ein Durchlauf von der Lichtseite her genügt, weil jede Spalte nur die vorige braucht.
 const BERG={nx:404,nz:278,m:40,h:null};
@@ -5084,11 +5431,14 @@ function bergGitter(){
 function bergSchatten(az,hoch){
  const {nx,nz,m}=BERG,h=bergGitter(),s=new Float32Array(nx*nz).fill(-1e4),ux=sin(az*GRAD),uz=-cos(az*GRAD),quer=abs(ux)>=abs(uz);
  const n=quer?nx:nz,q=quer?nz:nx,vor=(quer?ux:uz)>0?1:-1,seit=(quer?uz:ux)/abs(quer?ux:uz),ab=m/abs(quer?ux:uz)*Math.tan(hoch*GRAD);
- const ort=(a,b)=>quer?b*nx+a:a*nx+b;
+ const ort=(a,b)=>quer?b*nx+a:a*nx+b,fern=fernSchatten(az,hoch);
+ // Am Rand beginnt der Durchlauf mit dem Schatten der Hügel ausserhalb des Modells.
+ const vomRand=(a,b)=>{const o=ort(a,b);s[o]=fern(minX+o%nx*m,minZ+floor(o/nx)*m)};
+ if(fern)for(let b=0;b<q;b++)vomRand(vor>0?n-1:0,b);
  for(let k=1;k<n;k++){
   const a=vor>0?n-1-k:k,zur=a+vor;
   for(let b=0;b<q;b++){
-   const y=b+seit,i=floor(y),f=y-i;if(i<0||i+1>=q)continue;
+   const y=b+seit,i=floor(y),f=y-i;if(i<0||i+1>=q){if(fern)vomRand(a,b);continue}
    const u=ort(zur,i),v=ort(zur,i+1);
    s[ort(a,b)]=max(h[u],s[u])*(1-f)+max(h[v],s[v])*f-ab
   }
@@ -5102,7 +5452,7 @@ function setzeBerg(az,hoch){
  for(let i=0;i<s.length;i++){const v=clamp(Math.round((s[i]+300)*40),0,65535);d[4*i]=v>>8;d[4*i+1]=v&255}
  bergKarte.needsUpdate=true
 }
-// Höhe des Geländes über dem Horizont in Grad, mit Erdkrümmung und Strahlenbrechung. Das Modell reicht 5 bis 9 km weit, Häuser und Wald zählen nicht.
+// Höhe des Geländes im Modell über dem Horizont in Grad, mit Erdkrümmung und Strahlenbrechung. Was weiter weg liegt, rechnet fernHorizont. Richtungen im Landesgitter.
 function bergWinkel(x,z,az){
  const y=regionHeight(x,z)+1.7,ux=sin(az*GRAD),uz=-cos(az*GRAD);let w=-9;
  for(let s=60;s<12000;s+=s<600?15:30){
@@ -5115,11 +5465,11 @@ function bergWinkel(x,z,az){
 const bergProfil=[];
 function bergzeiten(tag){
  const start=ortszeit(tag,0);let erst=null,letzt=null;
- if(!bergProfil.length)for(let a=0;a<360;a+=2)bergProfil.push(bergWinkel(494,626,a));
+ if(!bergProfil.length){const fern=fernHorizont(494,regionHeight(494,626)+1.7,626,360);for(let a=0;a<360;a++)bergProfil.push(max(bergWinkel(494,626,a+.5),Math.atan(fern[a])/GRAD))}
  for(let m=0;m<1440;m++){
   const {az,hoch}=sonnenstand(start+m*6e4);if(hoch<-.3)continue;
-  const i=floor(az/2)%180,f=az/2-floor(az/2);
-  if(hoch+.267>bergProfil[i]*(1-f)+bergProfil[(i+1)%180]*f){erst??=m;letzt=m}
+  const r=(az-FERN.gitter+359.5)%360,i=floor(r),f=r-i;
+  if(hoch+.267>bergProfil[i]*(1-f)+bergProfil[(i+1)%360]*f){erst??=m;letzt=m}
  }
  return erst===null?null:[erst,letzt].map(m=>ausMs(start+m*6e4)[1])
 }
@@ -5193,7 +5543,8 @@ function randSchritt(dt){
  }
 }
 // --- Sonnenstand, Tageslicht, Wolken und Nebel ---
-// Sonnenort nach Meeus, Astronomical Algorithms, Kap. 25 (niedrige Genauigkeit), Ort Aarau. Azimut ab Norden über Osten.
+// Sonnenort nach Meeus, Astronomical Algorithms, Kap. 25 (niedrige Genauigkeit), Ort Aarau. Azimut ab geografisch Nord über Osten.
+// Das Modell liegt im Landesgitter LV95. Dessen Nord weicht in Aarau um 0,442° ab (FERN.gitter), jede Richtung wird darum beim Übergang ins Modell gedreht.
 const AARAU=[47.3925,8.0444],GRAD=PI/180;
 function sonnenstand(ms){
  const d=ms/864e5-10957.5,t=d/36525,rund=x=>x-360*floor(x/360);
@@ -5238,15 +5589,17 @@ const HELL=[.2126,.7152,.0722],helligkeit=c=>c.reduce((s,x,i)=>s+x*HELL[i],0);
 const TAG={tag:'2026-08-16',minuten:940,sonne:[-.7,1,.62]},ABEND={tag:'2026-08-16',minuten:1195};
 const MITTAG=Math.atan(1/hypot(TAG.sonne[0],TAG.sonne[2]))/GRAD;
 const BASIS={a:[.73,.79,.88],s:[.48,.42,.34]},NORMAL=durchlass(MITTAG);
-// Stützwerte des Himmels je Sonnenhöhe, von Auge abgestimmt: Umgebungslicht, Horizont gegenüber der Sonne, Horizont zur Sonne, Zenit, Dunst gegenüber, Dunst zur Sonne, Wolken.
+// Stützwerte des Himmels je Sonnenhöhe: Umgebungslicht, Horizont gegenüber der Sonne, Horizont zur Sonne, Zenit, Dunst gegenüber, Dunst zur Sonne, Wolken.
+// Die Farben waren zuerst nach Auge gesetzt. Gegen eine Streuungsrechnung mit Ozon (himmelsfarben.py) geprüft: Ihre Änderung mit der Sonnenhöhe stimmt auf wenige Hundertstel,
+// nur der Horizont gegenüber der tiefen Sonne war zu blau. Dort steht jetzt ein Wert zwischen Rechnung und Augeneindruck, denn das Auge gleicht warmes Licht zum Teil aus.
 const HIMMEL=[
  [-18,[.15,.17,.25],[.022,.032,.066],[.024,.034,.068],[.008,.014,.038],[.020,.028,.056],[.021,.029,.057],[.030,.035,.055]],
  [-12,[.165,.19,.285],[.042,.066,.135],[.088,.105,.165],[.018,.034,.092],[.038,.058,.115],[.066,.082,.135],[.050,.062,.105]],
- [-6,[.225,.26,.38],[.17,.21,.34],[.50,.37,.34],[.065,.115,.255],[.15,.185,.29],[.37,.30,.30],[.20,.20,.29]],
- [-2,[.32,.345,.46],[.36,.36,.47],[.86,.55,.36],[.14,.225,.42],[.32,.33,.43],[.70,.50,.38],[.58,.42,.42]],
- [1,[.44,.45,.54],[.55,.53,.60],[1.,.67,.40],[.20,.315,.53],[.49,.49,.56],[.86,.63,.46],[.90,.66,.55]],
- [6,[.56,.58,.66],[.71,.72,.78],[1.,.80,.58],[.25,.41,.64],[.65,.67,.73],[.90,.76,.61],[1.,.84,.70]],
- [15,[.66,.70,.78],[.82,.85,.89],[.96,.89,.79],[.25,.475,.73],[.76,.81,.86],[.89,.85,.79],[1.,.93,.85]],
+ [-6,[.225,.26,.38],[.18,.215,.31],[.49,.375,.31],[.055,.118,.245],[.16,.19,.265],[.365,.305,.28],[.20,.20,.29]],
+ [-2,[.32,.345,.46],[.355,.36,.455],[.81,.57,.41],[.125,.23,.39],[.32,.33,.415],[.67,.515,.41],[.58,.42,.42]],
+ [1,[.44,.45,.54],[.61,.52,.50],[1.,.67,.36],[.175,.32,.495],[.54,.48,.475],[.86,.63,.46],[.90,.66,.55]],
+ [6,[.56,.58,.66],[.745,.72,.68],[.98,.81,.56],[.22,.42,.62],[.68,.67,.645],[.90,.76,.61],[1.,.84,.70]],
+ [15,[.66,.70,.78],[.83,.85,.84],[.95,.895,.78],[.235,.48,.72],[.77,.81,.815],[.89,.85,.79],[1.,.93,.85]],
  [30,[.715,.77,.855],[.87,.91,.94],[.90,.92,.92],[.24,.51,.77],[.81,.87,.925],[.83,.875,.91],[1.,.97,.93]],
  [40,BASIS.a,[.88,.92,.95],[.88,.92,.95],[.24,.52,.78],[.82,.88,.94],[.82,.88,.94],[1.,.98,.95]]
 ];
@@ -5283,12 +5636,12 @@ function laubfarbe(tag){
  return [n>180?ease((n-262)/42):1-ease((n-92)/12),n>180?ease((n-314)/24):1-ease((n-88)/24)]
 }
 function sonnePeilen(){
- if(licht.art==='tag')return {az:atan2(TAG.sonne[0],-TAG.sonne[2])/GRAD+360,hoch:MITTAG,wahr:MITTAG,mond:null};
+ if(licht.art==='tag')return {az:atan2(TAG.sonne[0],-TAG.sonne[2])/GRAD+360+FERN.gitter,hoch:MITTAG,wahr:MITTAG,mond:null};
  const im=imBild(),ms=ortszeit(im.tag,im.minuten);return {...sonnenstand(ms),mond:mondstand(ms)}
 }
 function setzeLicht(){
  const U=uniforms,peil=sonnePeilen(),{az,hoch,mond}=peil,b=+$('bewoelkung').value*.01,dicht=ease((b-.62)/.38),n=+$('nebelDichte').value*.01;
- const f=tageslicht(hoch,dicht),setze=(k,c)=>U[k].value.set(...c),zeige=(v,a,h)=>{const c=cos(h*GRAD);v.set(sin(a*GRAD)*c,sin(h*GRAD),-cos(a*GRAD)*c)};
+ const f=tageslicht(hoch,dicht),setze=(k,c)=>U[k].value.set(...c),zeige=(v,a,h)=>{const c=cos(h*GRAD);a-=FERN.gitter;v.set(sin(a*GRAD)*c,sin(h*GRAD),-cos(a*GRAD)*c)};
  // Finsternis: Das Auge passt sich an, darum wie beim tiefen Stand die Wurzel.
  const abstand=mond?trennung(peil,mond):180,fehlt=mond&&hoch>-1?bedeckung(abstand,mond.weit):0;licht.fehlt=fehlt;
  if(fehlt){const k=sqrt(max(.0004,1-fehlt));for(const c of [f.a,f.g,f.s,f.z,f.dg,f.ds,f.w,f.direkt,f.rel])for(let i=0;i<3;i++)c[i]*=k}
@@ -5297,7 +5650,7 @@ function setzeLicht(){
  if(ausMond){f.direkt=[.125,.155,.20].map(x=>x*helle);f.rel=[.30,.33,.38].map(x=>x*helle)}
  const q=ausMond?mond:peil;licht.mond=mond;licht.helle=helle;
  licht.az=az;licht.hoch=hoch;licht.staerke=helligkeit(f.direkt)/helligkeit(BASIS.s);
- zeige(U.sonne.value,az,hoch);zeige(U.quelle.value,q.az,q.hoch);setzeBerg(q.az,q.hoch);
+ zeige(U.sonne.value,az,hoch);zeige(U.quelle.value,q.az,q.hoch);setzeBerg(q.az-FERN.gitter,q.hoch);
  if(mond&&mond.hoch>-1){zeige(U.mond.value,mond.az,mond.hoch);U.mond.value.w=(.10+.9*ease((3-hoch)/12))*(1-dicht)*ease((mond.hoch+1)/2)}else U.mond.value.w=0;
  setze('lichtA',f.a);setze('lichtS',f.direkt);setze('himmelG',f.g);setze('himmelS',f.s);setze('himmelZ',f.z);setze('dunst',f.dg);setze('dunstSonne',f.ds);setze('wolkenFarbe',f.w);
  setze('sonnenFarbe',ausMond?[0,0,0]:[1,.84,.55].map((x,i)=>x*min(1.35,f.rel[i])));setze('glanzFarbe',[1,.965,.83].map((x,i)=>x*f.rel[i]));
@@ -5306,12 +5659,13 @@ function setzeLicht(){
  U.gesamt.value.copy(U.tonA.value).add(U.tonS.value);
  const im=imBild();
  U.nacht.value=max(f.nacht,.55*dicht*ease((8-hoch)/8));U.wach.value=wachBei(im.minuten);U.sterne.value=f.sterne;
- U.herbst.value.set(...laubfarbe(im.tag));
+ U.herbst.value.set(...laubfarbe(im.tag));U.schnee.value=schneegrenze(im.tag);
+ setze('lichtHoch',ausMond?f.direkt:gipfellicht(hoch).map(x=>x*(1-.96*dicht)*(fehlt?sqrt(max(.0004,1-fehlt)):1)));
  const rand=b<.5?1.05+(.48-1.05)*b*2:.48-.58*(b*2-1);U.wolkenRand.value.set(rand,rand+.32);
  U.wolken.value.w=licht.staerke>.01?.72*(1-dicht):0;
  U.nebel.value.x=.045*n*n;U.nebel.value.w=1/max(.1,sin(q.hoch*GRAD));
  // Der Schatten braucht eine Richtung, die auf die Höhenkarte passt: nie flacher als 8°. Himmel, Schein und Glanz nehmen die wahre.
- const s=licht.art==='tag'?TAG.sonne:(l=>[sin(q.az*GRAD)*l,1,-cos(q.az*GRAD)*l])(1/Math.tan(max(8,q.hoch)*GRAD));
+ const s=licht.art==='tag'?TAG.sonne:(l=>[sin((q.az-FERN.gitter)*GRAD)*l,1,-cos((q.az-FERN.gitter)*GRAD)*l])(1/Math.tan(max(8,q.hoch)*GRAD));
  const alt=licht.gebacken,drehung=alt?Math.acos(clamp((alt[0]*s[0]+1+alt[2]*s[2])/hypot(...alt)/hypot(...s),-1,1))/GRAD:99;
  if(drehung>(licht.ablauf>1?1:.3)&&(hoch>-1.5||ausMond||!alt)){
   U.sun.value.set(...s);U.bezug.value=hypot(s[0],s[2])>2?30:0;licht.gebacken=s;licht.nr++;licht.backen=true
@@ -5361,6 +5715,7 @@ $('uhrzeit').oninput=()=>{licht.minuten=+$('uhrzeit').value;setzeLicht()};
 $('ablauf').onchange=()=>{licht.ablauf=+$('ablauf').value;changed=true};
 $('jetzt').onclick=()=>{licht.art='uhr';[licht.tag,licht.minuten]=ausMs(Date.now());licht.ablauf=+$('ablauf').value;setzeLicht()};
 for(const id of ['bewoelkung','nebelDichte'])$(id).oninput=setzeLicht;
+uniforms.fernG=uniforms.himmelG;uniforms.fernS=uniforms.himmelS;setzeSicht();
 setzeLicht();
 // --- Vögel: Enten und Schwäne in der Strömung der Aare, Schwärme über der Stadt ---
 // Anzahl, Plätze und Wege sind erfunden. Arten und Jahreszeit passen zur Gegend, gezählt wurde nicht.
@@ -5573,7 +5928,7 @@ $('sprung').addEventListener('click',()=>{if(performance.now()-knopfZeit>1500)sp
 
 </script><script>// Web-Ausgabe: holt die Datenblöcke einzeln vom eigenen Server, prüft jeden und behält ihn für den nächsten Start.
 // Die App dahinter ist dieselbe wie in der einzelnen Datei. Hier werden nur ihre beiden Lesefunktionen ersetzt.
-const BLOECKE=[["bankdata","shore-c7ae9ae6e7d2.bin",179902,"c7ae9ae6e7d230022eca934b809f4fc602796de504ce1b2898a1e58992d2bf57"],["groves","canopy-e74c528c2c86.bin",324221,"e74c528c2c861ca9f67377faf99e19ec9a4622a9ada903b1916d4edf84488198"],["rways","roads-ffc729c99a30.bin",789306,"ffc729c99a30cf2208b80892e33b22172ecdc54388ed27672a2b2ba5d2af32f7"],["dtms","relief-87bcf3b2308e.bin",1475943,"87bcf3b2308eea2b619f862655bcdde465bdf13b75a5ffed556c3cbbd7ea243a"],["coverr","land-b64d9942e3fb.bin",698091,"b64d9942e3fb4a4d284f0b3c924e3e57dd5b3428db459221480bd54d6e1e026a"],["buildings","region-0a51175ab7f0.bin",8517568,"0a51175ab7f0526a924d245f81ce8dfafd0439cca78f0ba2f34366c652499575"],["surface","surface-e25f303cf60e.bin",178822,"e25f303cf60e8d61d0880be2c5a60dc08fe0e56f5b48cdfd4eea30bc1da5f5df"],["city","city-b0c7b1e1da78.bin",1751358,"b0c7b1e1da7868b43070c1410962db09f8fb971c55453ae0af4a5916a0a7b631"],["ortho","ortho-bild-37956df65214.bin",2973444,"37956df652141a6732c1eeb0b7fa592652fcc416005623a106db7b0e572b393f"],["region","region-bild-41a5b9c1ca8c.bin",3057322,"41a5b9c1ca8cdbdb745f5eb5673de84030d8ccfc512e24976c04159651051005"],["river","river-ca429fdcff7e.bin",90694,"ca429fdcff7e4b2fa774d4f48eb121a41ee181999fefcf810cbb8097d451c68b"]],KENNUNG='6506baf2f473780c427e9c2ab468f9d067a2294bb6bf6e0ddaadf32b15a1c2f0';
+const BLOECKE=[["bankdata","shore-c7ae9ae6e7d2.bin",179902,"c7ae9ae6e7d230022eca934b809f4fc602796de504ce1b2898a1e58992d2bf57"],["groves","canopy-e74c528c2c86.bin",324221,"e74c528c2c861ca9f67377faf99e19ec9a4622a9ada903b1916d4edf84488198"],["rways","roads-ffc729c99a30.bin",789306,"ffc729c99a30cf2208b80892e33b22172ecdc54388ed27672a2b2ba5d2af32f7"],["dtms","relief-87bcf3b2308e.bin",1475943,"87bcf3b2308eea2b619f862655bcdde465bdf13b75a5ffed556c3cbbd7ea243a"],["coverr","land-b64d9942e3fb.bin",698091,"b64d9942e3fb4a4d284f0b3c924e3e57dd5b3428db459221480bd54d6e1e026a"],["buildings","region-0a51175ab7f0.bin",8517568,"0a51175ab7f0526a924d245f81ce8dfafd0439cca78f0ba2f34366c652499575"],["fernnetz","fern-314664419882.bin",454807,"314664419882e150ce68bc0b72273a6ffcbd2022455e7620eddcf7b8933f14d8"],["fernbild","fern-bild-4c8adb8140de.bin",547630,"4c8adb8140dee98ddba4dd91b8588cdcec317bd001e7b2b14440c3b91fd27f37"],["surface","surface-e25f303cf60e.bin",178822,"e25f303cf60e8d61d0880be2c5a60dc08fe0e56f5b48cdfd4eea30bc1da5f5df"],["city","city-b0c7b1e1da78.bin",1751358,"b0c7b1e1da7868b43070c1410962db09f8fb971c55453ae0af4a5916a0a7b631"],["ortho","ortho-bild-37956df65214.bin",2973444,"37956df652141a6732c1eeb0b7fa592652fcc416005623a106db7b0e572b393f"],["region","region-bild-41a5b9c1ca8c.bin",3057322,"41a5b9c1ca8cdbdb745f5eb5673de84030d8ccfc512e24976c04159651051005"],["river","river-ca429fdcff7e.bin",90694,"ca429fdcff7e4b2fa774d4f48eb121a41ee181999fefcf810cbb8097d451c68b"]],KENNUNG='37850700d0cebdf4cfe399d7773c159dae459d441976fc49c5df97855717884e';
 const geladen=new Map(),ablagen=[],LAGER='aarau-real-daten',SEITE='aarau-real-seite';
 const mb=n=>(n/1e6).toFixed(1).replace('.',',');
 binaryBytes=name=>{const b=geladen.get(name);geladen.delete(name);if(!b)throw Error('Block fehlt: '+name);return b};

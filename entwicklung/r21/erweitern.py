@@ -1,8 +1,9 @@
-"""Unsere Erweiterung R21.2 über dem gelieferten Modell R21: Sonne, Mond, Hügelschatten, Himmel, Nebel, Wolkenschatten, Nacht, Wasserglanz, glatte Bodenränder, Vögel, Sprung und Gehtempo.
+"""Unsere Erweiterung R21.3 über dem gelieferten Modell R21: Ferne, Sicht, Sonne, Mond, Hügelschatten, Himmel, Nebel, Wolkenschatten, Nacht, Wasserglanz, glatte Bodenränder, Vögel, Sprung und Gehtempo.
 
 Das Modell selbst bleibt unverändert und wird weiterhin bytegleich nachgebaut. Jede Ersetzung muss genau einmal greifen.
-Auf dem festen Taglicht ohne Wolkenschatten zeichnet die Erweiterung Stadt und Pflanzen wie R21 (tests/lichttest.mjs vergleicht die Bilder).
+Auf dem festen Taglicht ohne Wolkenschatten und mit Sicht 0 zeichnet die Erweiterung Stadt und Pflanzen wie R21 (tests/lichttest.mjs vergleicht die Bilder).
 """
+import base64
 import re
 from pathlib import Path
 
@@ -18,7 +19,7 @@ def text(name):
     return s
 
 
-LUFT, DUNST, NACHT = text('luft.glsl').replace('/*BERG*/\n', text('berg.glsl')), text('dunst.glsl'), text('nacht.glsl')
+LUFT, DUNST, NACHT = text('luft.glsl').replace('/*BERG*/\n', text('berg.glsl')), text('dunst.glsl').replace('/*FERN*/\n', text('fern.glsl')), text('nacht.glsl')
 ENDE = '\npopulateBends()\n'
 BEDIENUNG = '''<section class="choice"><b>Licht und Wetter</b>
 <label>Licht<select id="lichtArt"><option value="tag">Tag</option><option value="abend">Abend</option><option value="uhr">Nach Uhrzeit</option></select></label>
@@ -29,8 +30,9 @@ BEDIENUNG = '''<section class="choice"><b>Licht und Wetter</b>
 <small id="lichtInfo" role="status"></small>
 <label>Wolken<input id="bewoelkung" type="range" min="0" max="100" value="50"></label>
 <label>Nebel über der Aare<input id="nebelDichte" type="range" min="0" max="100" value="0"></label>
+<label><span>Sicht <b id="sichtText"></b></span><input id="sichtweite" type="range" min="0" max="150" step="5" value="60" aria-label="Sichtweite in Kilometern"></label>
 <label>Vögel<input id="voegel" type="checkbox" checked></label>
-<small>Sonnenstand gerechnet für Aarau. Farben, Wolken, Nebel, beleuchtete Fenster und Vögel sind Darstellung, keine Beobachtung. Mondstand, Mondphase und Schatten der Hügel sind gerechnet.</small></section>
+<small>Sonnenstand gerechnet für Aarau. Farben, Wolken, Nebel, beleuchtete Fenster und Vögel sind Darstellung, keine Beobachtung. Mondstand, Mondphase und Schatten der Hügel sind gerechnet. Die Ferne stammt aus Satellitendaten, die Schneegrenze folgt grob der Jahreszeit.</small></section>
 '''
 
 
@@ -53,9 +55,9 @@ def erweitere(ersetze):
 
     e((SRC / 'glanz.glsl').read_text(encoding='utf-8'), text('glanz.glsl'))
     # --- Welt ---
-    e('varying vec3 wp,n;\nvarying vec2 st;\nuniform float time;\n', 'varying vec3 wp,n;\nvarying vec2 st;\nuniform float time;\n' + LUFT)
-    e(" gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);\n}`;\nconst fragment=`", " frei=tag.x==9.?1.:direktesLicht(wp);\n gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);\n}`;\nconst fragment=`")
-    e('uniform float eco,time,evening,shadowSize;\n', 'uniform float eco,time,shadowSize,bezug;\nfloat scheibe=1.;\n' + NACHT + DUNST)
+    e('varying vec3 wp,n;\nvarying vec2 st;\nuniform float time;\n', 'varying vec3 wp,n;\nvarying vec2 st;\nvarying float orte;\nuniform float time,nacht;\nuniform vec4 sicht;\n' + LUFT)
+    e(" gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);\n}`;\nconst fragment=`", " frei=tag.x==9.?1.:direktesLicht(wp);orte=nacht>0.&&sicht.z>0.&&(tag.x==0.||tag.x==6.)?ortsAnteil(wp.xz):0.;\n gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);\n if(tag.x==9.)gl_Position.z=gl_Position.w*.9999999;\n}`;\nconst fragment=`")
+    e('uniform float eco,time,evening,shadowSize;\n', 'uniform float eco,time,shadowSize,bezug;\nvarying float orte;\nfloat scheibe=1.;\n' + NACHT + DUNST)
     e(''' float h=max(.0,v.y),s=max(0.,dot(v,normalize(sun)));
  vec3 low=mix(vec3(.88,.92,.95),vec3(1.,.77,.55),evening);
  vec3 c=mix(low,vec3(.24,.52,.78),pow(min(h*1.45,1.),.6));
@@ -113,7 +115,8 @@ uniform float isMirror;''', ''' float decke=smoothstep(wolkenRand.x,wolkenRand.y
     e(" gl_FragColor=vec4(mix(col*mix(vec3(1.),vec3(1.03,.91,.82),evening),vec3(.82,.88,.94),mist),1.);return;", " gl_FragColor=vec4(inLuft(col,V,wp.y,d,mist),1.);return;")
     e(" vec3 light=mix(vec3(.73,.79,.88),vec3(.6,.64,.77),evening)+sh*dif*mix(vec3(.48,.42,.34),vec3(.69,.43,.21),evening);\n col*=light;\n",
       " vec3 light=lichtA+sh*dif*lichtS;\n"
-      " if(nacht>0.)light+=nacht*lampe*(.7+.3*noise(wp.xz*.07))*vec3(.78,.60,.40);\n col=col*light+fenster;\n")
+      " if(nacht>0.)light+=nacht*lampe*(.7+.3*noise(wp.xz*.07))*vec3(.78,.60,.40);\n col=col*light+fenster;\n"
+      " if(orte>0.&&d>700.)col+=smoothstep(700.,1100.,d)*nacht*wach*ortsLicht(wp.xz,orte,-V.y/d)*vec3(.95,.66,.36);\n")
     e(" gl_FragColor=vec4(mix(col,vec3(.82,.88,.94),max(fog,smoothstep(2200.,3100.,d))),1.);", " gl_FragColor=vec4(inLuft(col,V,wp.y,d,max(fog,smoothstep(2200.,3100.,d))),1.);")
     e(" }else{col=info.yzw;\n if(eco<.5)", " }else{col=info.yzw;lampe=.45;\n if(eco<.5)")
     # --- Schattenkarte: Bei tiefer Sonne zählt die Höhe ab 30 statt ab 0, sonst fiele der Schatten über den Kartenrand. ---
@@ -177,10 +180,11 @@ uniform float isMirror;''', ''' float decke=smoothstep(wolkenRand.x,wolkenRand.y
     e(" uniforms.hydro.value=tex\n", " uniforms.hydro.value=tex;strom=a\n")
     e(" stepNature(min(.1,ms/1000));placeCamera(eco);\n", " stepLicht(min(.1,ms/1000));stepNature(min(.1,ms/1000));randSchritt(min(.1,ms/1000));placeCamera(eco);stepLeben(min(.1,ms/1000));\n")
     e("let state=[P.x,P.z,P.y,P.yaw,P.pitch,bob,flat,day].join('|');", "let state=[P.x,P.z,P.y,P.yaw,P.pitch,bob,flat,day,gang.hop,gang.feder,licht.ablauf].join('|');")
-    e("for(const key of ['rivers','regional',", "for(const key of ['randKarte','bergKarte','rivers','regional',")
+    e("uniforms[key].value.needsUpdate=true;\n bake();", "if(uniforms[key].value)uniforms[key].value.needsUpdate=true;\n bake();")
+    e("for(const key of ['rivers','regional',", "for(const key of ['randKarte','bergKarte','fernFarbe','fernForm','rivers','regional',")
     # Der Bericht des Gerätetests nannte immer R21. Zwei Messungen liessen sich darum nicht auseinanderhalten.
-    e("return {version:'R21',", "return {version:'R21.2',licht:licht.art,bodenraender:uniforms.randOrt.value.z>0,")
-    e("a.download='Aarau_Real_R21_Geraetetest.json'", "a.download='Aarau_Real_R21_2_Geraetetest.json'")
+    e("return {version:'R21',", "return {version:'R21.3',licht:licht.art,sichtKm:uniforms.sicht.value.w,ferne:uniforms.sicht.value.z>0,bodenraender:uniforms.randOrt.value.z>0,")
+    e("a.download='Aarau_Real_R21_Geraetetest.json'", "a.download='Aarau_Real_R21_3_Geraetetest.json'")
     # --- Bewegung ---
     # Die Ebene unter den Füssen ist ein Zustand. R21 las sie jedes Bild neu aus der geglätteten Augenhöhe ab, mit 1,5 m Spielraum, der Schritt selbst lässt 0,62 m zu.
     # Neben dem Tunnelmund an der Kettenbrücke sprang die Figur darum bis 1,9 m hinauf oder hinunter. Gelesen wird nur noch, wenn jemand sie versetzt hat.
@@ -196,6 +200,23 @@ uniform float isMirror;''', ''' float decke=smoothstep(wolkenRand.x,wolkenRand.y
     e("camera.position.set(p[0],p[1]+(calm?0:p[5])-(P.fly?0:duckAt(p[0],p[2])),p[2]);", "camera.position.set(p[0],p[1]+(calm?0:p[5])+sprungHoehe()-(P.fly?0:duckAt(p[0],p[2])),p[2]);")
     e("function clearInputs(){\n lastPose=null;", "function clearInputs(){\n ruhig();lastPose=null;")
     e(" ({0:land,2:toggleLight,3:()=>modal('dest')", " ({0:land,2:toggleLight,4:springe,3:()=>modal('dest')")
+    # --- Ferne ---
+    for i, name in (('fernnetz', 'fern.gz'), ('fernbild', 'fern.webp')):
+        e('<script type="application/octet-stream" id="dtms">', '<script type="application/octet-stream" id="%s">%s</script>\n<script type="application/octet-stream" id="dtms">'
+          % (i, base64.b64encode((SRC.parent / 'fern' / name).read_bytes()).decode()))
+    # Ohne die Ferne bleibt die Stadt ganz, darum hält ein Fehler dort den Start nicht auf.
+    e("loadRegion(),loadHydro()]);", "loadRegion(),loadHydro(),loadFern().catch(e=>console.warn('Ohne Ferne',e))]);")
+    e("localTreeLOD(eco);renderWater(eco);renderer.render(scene,camera);", "localTreeLOD(eco);zeigeFern(eco);renderWater(eco);renderer.render(scene,camera);")
+    e("   for(const m of activeTrees){m.userData.restoreTree=m.visible;m.visible=false}\n", "   for(const m of FERN.teile){m.userData.war=m.visible;m.visible=false}\n   for(const m of activeTrees){m.userData.restoreTree=m.visible;m.visible=false}\n")
+    e("   for(const m of activeTrees)m.visible=m.userData.restoreTree;\n", "   for(const m of FERN.teile)m.visible=m.userData.war;\n   for(const m of activeTrees)m.visible=m.userData.restoreTree;\n")
+    # --- Aus R21 geerbt ---
+    # Bei angehaltener Natur blieben die Regler für Wasserklarheit und Wellen ohne Wirkung. Beide ändern das Aussehen, nicht die Bewegung.
+    e("  c.clarity+=(+$('clearWater').value*.01-c.clarity)*k;\n", "")
+    e("  c.waves+=(+$('ripple').value*.01-c.waves)*k;\n", "")
+    e(" const k=-Math.expm1(-rate*3),target=", " const weich=rate>0?-Math.expm1(-rate*3):1;c.clarity+=(+$('clearWater').value*.01-c.clarity)*weich;c.waves+=(+$('ripple').value*.01-c.waves)*weich;\n const k=-Math.expm1(-rate*3),target=")
+    # Bei 20, 40 oder 60 Bildern traf der Rang für 95 % eines zu hoch, bei 20 das langsamste. Der Gerätetest zählte schon richtig.
+    e("p50=a[floor(a.length*.5)],p95=a[floor(a.length*.95)];", "p50=a[Math.ceil(a.length*.5)-1],p95=a[Math.ceil(a.length*.95)-1];")
+    e("p50=s[floor(s.length*.5)],p95=s[floor(s.length*.95)];", "p50=s[Math.ceil(s.length*.5)-1],p95=s[Math.ceil(s.length*.95)-1];")
     # --- Bedienung und Texte ---
     e('<section class="choice"><b>Aare und Natur</b>', BEDIENUNG + '<section class="choice"><b>Aare und Natur</b>')
     e('</style></head>', '#sprungFeld{bottom:calc(var(--b) + var(--pad) + 14px);right:var(--s);padding:3px}#sprung{padding:0;width:50px;height:50px;touch-action:none;display:grid;place-items:center}#sprung svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#zeitwahl{margin:6px 0}#zeitwahl b{font-variant-numeric:tabular-nums}#prefs input[type=date]{min-width:0;max-width:60%;min-height:44px;font:inherit;color:#fff;background:#284147;border:1px solid #59837c;border-radius:10px;padding:0 9px;color-scheme:dark}</style></head>')
@@ -204,9 +225,12 @@ uniform float isMirror;''', ''' float decke=smoothstep(wolkenRand.x,wolkenRand.y
     e(':is(#move,#look,#bar,#height,', ':is(#move,#look,#bar,#height,#sprungFeld,')
     e('<div id="bar" class="panel">', '<div class="panel" id="sprungFeld" hidden><button id="sprung" title="Springen · Leertaste" aria-label="Springen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5M4 20c3-2.6 13-2.6 16 0"/></svg></button></div>\n<div id="bar" class="panel">')
     e("$('height').hidden=!P.fly&&!flat;", "$('height').hidden=!P.fly&&!flat;$('sprungFeld').hidden=P.fly||flat;")
-    e('<title>Aarau Real R21 · ', '<title>Aarau Real R21.2 · ')
-    e('© swisstopo · Aarau Real R21</div>', '© swisstopo · Aarau Real R21.2</div>')
-    e('<small>Modellstand R21 · ', '<small>Modellstand R21, Erweiterung R21.2 · ')
+    e('<title>Aarau Real R21 · ', '<title>Aarau Real R21.3 · ')
+    e('© swisstopo · Aarau Real R21</div>', '© swisstopo · Aarau Real R21.3</div>')
+    e('<small>Modellstand R21 · ', '<small>Modellstand R21, Erweiterung R21.3 · ')
+    # Die Rechteangaben im Wortlaut der Anbieter, darum englisch.
+    e('Die 2D-Ansicht verwendet das Luftbild.</small>', 'Die 2D-Ansicht verwendet das Luftbild.</small>\n<small lang="en"><span lang="de">Ferne ausserhalb des Modells:</span> produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. Contains modified Copernicus Sentinel data 2018–2021. © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium, CC BY 4.0. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.</small>')
     vogel = ('const VOGEL_VERT=`' + text('vogel.glsl').replace('/*LUFT*/', LUFT) + '`,VOGEL_FRAG=`' + text('vogelbild.glsl').replace('/*DUNST*/', DUNST) + '`;\n')
-    e(ENDE, ENDE + ';\n' + vogel + text('mond.js') + text('berg.js') + text('rand.js') + text('licht.js') + text('leben.js') + text('schritt.js'))
+    ferne = ('const FERN_VERT=`' + text('ferne.vert.glsl').replace('/*LUFT*/\n', LUFT) + '`,FERN_FRAG=`' + text('ferne.frag.glsl').replace('/*DUNST*/\n', DUNST) + '`;\n')
+    e(ENDE, ENDE + ';\n' + vogel + ferne + text('mond.js') + text('fern.js') + text('berg.js') + text('rand.js') + text('licht.js') + text('leben.js') + text('schritt.js'))
     return n

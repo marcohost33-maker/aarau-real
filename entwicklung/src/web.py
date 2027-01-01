@@ -13,15 +13,17 @@ from pathlib import Path
 from richtlinie import richtlinie
 
 QUELLE = Path(__file__).parent / 'web'
-# «r21» als Angabe baut stattdessen r21/web/ aus r21/Aarau_Real_R21_2.html. Was R21 nicht geändert hat, kommt weiter aus diesem Ordner.
+# «r21» als Angabe baut stattdessen r21/web/ aus r21/Aarau_Real_R21_3.html. Was R21 nicht geändert hat, kommt weiter aus diesem Ordner.
 assert sys.argv[1:] in ([], ['r21']), 'Aufruf: web.py [r21]'
 NEU = sys.argv[1:] == ['r21']
 ORDNER = Path('r21' if NEU else '.')
 ZIEL = ORDNER / 'web'
 SKRIPT = {'bankdata': 'shore.gz', 'groves': 'canopy.gz', 'rways': 'roads.gz', 'dtms': 'relief.gz', 'coverr': 'land.gz', 'buildings': 'region.gz'}
+if NEU:
+    SKRIPT |= {'fernnetz': 'fern/fern.gz', 'fernbild': 'fern/fern.webp'}
 KONSTANTE = {'COVER': ('surface', 'surface.gz', ''), 'DATA': ('city', 'city.gz', ''),
              'PHOTO': ('ortho', 'ortho.webp', 'data:image/webp;base64,'), 'FAR': ('region', 'region.webp', 'data:image/webp;base64,')}
-s = (ORDNER / ('Aarau_Real_R21_2.html' if NEU else 'Aarau_Real_R11.html')).read_text(encoding='utf-8')
+s = (ORDNER / ('Aarau_Real_R21_3.html' if NEU else 'Aarau_Real_R11.html')).read_text(encoding='utf-8')
 bloecke = []
 
 

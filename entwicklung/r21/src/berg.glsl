@@ -9,6 +9,9 @@ float bergLicht(vec3 p){
  float h=mix(mix(bergHoehe(i),bergHoehe(i+vec2(1.,0.)),f.x),mix(bergHoehe(i+vec2(0.,1.)),bergHoehe(i+1.),f.x),f.y);
  return smoothstep(-6.,0.,p.y-h);
 }
+// Dritter Kanal: wie dicht hier Häuser stehen, für die Lichter der Orte bei Nacht.
+float ortsAnteil(vec2 p){return texture2D(bergKarte,(floor((p+vec2(6280.,5100.))/40.+.5)+.5)/vec2(404.,278.)).b;}
 #else
+float ortsAnteil(vec2 p){return 0.;}
 float bergLicht(vec3 p){return 1.;}
 #endif

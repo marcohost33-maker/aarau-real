@@ -1,6 +1,44 @@
 # Aarau Real · Messprotokoll
 
-1. Januar 2027 · Zuerst R21.2 und R21.1, dann die Brückenzufahrten von R11, darunter das Protokoll der R10, auf der alles andere beruht.
+1. Januar 2027 · Zuerst R21.3, R21.2 und R21.1, dann die Brückenzufahrten von R11, darunter das Protokoll der R10, auf der alles andere beruht.
+
+## Erweiterung R21.3
+
+Werkzeug: `tests/ferntest.mjs`, Chromium mit Softwaregrafik. Echte Handys und echte Grafik sind nicht gemessen. Alle Prüfungen von R21.2 und R21.1 weiter unten bestehen auch hier, den Bildvergleich mit R21 auf Sicht 0.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Zehn bekannte Gipfel, Lage nach Landeskarte, umgerechnet mit den Formeln von swisstopo | Richtung auf 0,23° genau |
+| Höhe derselben Gipfel | 0 bis 86 m zu tief |
+| Umriss im Bild gegen den gerechneten Horizont, vier Blickrichtungen | zu 95 % auf 0,09° gleich, ein Bildpunkt misst 0,15° |
+| Umriss des Netzes gegen das volle Höhenmodell, fünf Standorte | zu 95 % auf 0,07° gleich, höchstens 0,22° |
+| Horizont in der Rathausgasse gegen das volle Höhenmodell, 98 von 360 Richtungen, in denen die Ferne höher steht | Mitte 0,04° tiefer, höchstens 1,0° |
+| Gegensatz bei der eingestellten Sichtweite, 5 bis 150 km | 2 %, wie nach Koschmieder verlangt |
+| Nordrichtung des Landesgitters in Aarau | 0,442° neben geografisch Nord, Sonne und Schatten folgen auf 0,01° |
+| Schatten von ausserhalb gegen den Blick vom einzelnen Punkt | zu 98 % gleich |
+| Bild unter 3 km mit und ohne Ferne | gleich |
+| Start mit kaputten Ferndaten | Stadt startet, Ferne fehlt |
+| Wasserklarheit bei angehaltener Natur, Rang des 95-Prozent-Werts | richtig, R21 fällt im selben Test durch |
+
+**Grenzen der Höhen.** Das Satellitenmodell hat 30 m Maschenweite und glättet spitze Gipfel. Am Finsteraarhorn nennt es selbst schon 4086 statt 4274 m, das Netz der App 4041 m. Sichtbar sind das 0,14°, also zwei bis drei Bildpunkte auf einem grossen Bildschirm. Es steht darum nicht unter den zehn Gipfeln im Test. Auch Pilatus und Belchenflue fehlen dort: Der höchste Punkt des Höhenmodells liegt rund 1 km neben den Koordinaten, die ich für sie angesetzt hatte. Sie sind also nicht bestätigt.
+
+**Der Fehler der Himmelsrichtung** stammt von mir aus R21.1. Die Sonne wird ab geografisch Nord gerechnet, das Modell liegt aber im Landesgitter. Der Vergleich mit astropy sah das nicht, weil er vor der Umrechnung prüft. Jetzt prüft der Test die Richtung im Modell selbst.
+
+**Himmelsfarben.** `r21/himmelsfarben.py` rechnet Streuung an Luft, Dunst und Ozon mit Mehrfachstreuung nach Hillaire (2020). Ohne Ozon liegt das Verhältnis von Grün zu Blau höchstens 0,04 neben dem veröffentlichten Modell von Hosek und Wilkie (2012), das von Rot zu Blau oben am Himmel höchstens 0,06 und am Horizont bis 0,36. Jenes Modell kennt kein Ozon. Verglichen wird, wie sich die Farben gegenüber 40° Sonnenhöhe ändern. Die von Hand gesetzte Tabelle traf das fast überall auf wenige Hundertstel. Zu blau war der Horizont gegenüber der tiefen Sonne: bei 6° stand dort Blau 0,78, gerechnet sind 0,60. Jetzt steht 0,68, weil das Auge warmes Licht zum Teil ausgleicht. Dieser Abzug ist eine Wahl, keine Messung.
+
+**Farben der Ferne.** Je Farbe sind Mittelwert und Streuung auf das Luftbild des Modells abgeglichen. Im Gebiet des Modells stimmen danach Wald auf 0,005, Wiesen, Äcker und Siedlungen auf 0,05 und Wasser auf 0,07 überein, auf einer Skala von 0 bis 1. Ein Fehler fiel erst beim Ansehen auf: Ich hatte die Schattierung der Hänge noch einmal herausgerechnet, obwohl sie in den Daten schon fehlt. Waldhänge im Norden waren darum zu hell. Ohne diesen Schritt sind steile Waldhänge auf der Schattenseite noch 13 bis 23 % heller als Wald in der Ebene, je nach Farbe.
+
+**Kosten.** Zeit je Bild, abwechselnd gemessen, Median aus 16 Bildern, Softwaregrafik.
+
+| Ort | R21.2 zu R21 | R21.3 zu R21 |
+|---|---:|---:|
+| Flug | 1,07 | 1,26 |
+| Gasse | 1,12 | 1,23 |
+| Wiese | 1,11 | 1,24 |
+| Aare | 1,21 | 1,34 |
+| Ufer | 1,22 | 1,37 |
+
+Die Ferne selbst braucht davon 9 ms je Bild am Ufer, 11 in der Gasse und 18 im Flug, bei 115 bis 180 ms insgesamt. Im Flug geht das meiste in ihre Farben, am Boden etwa die Hälfte in ihre rund 70 000 Dreiecke. Auf echter Grafik ist nichts gemessen. Mit *Sicht* auf 0 oder in *Sparsam* entfällt die Ferne.
 
 ## Erweiterung R21.2
 

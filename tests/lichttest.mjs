@@ -1,4 +1,4 @@
-// Prüft die Erweiterung R21.2: Sonne und Mond gegen astropy, Finsternis, Lichtmodell, Bildvergleich mit R21, Bodenränder, Hügelschatten, nahes Wasser, Wolken, Uhr, Vögel, Sprung, Ebene unter den Füssen und Grafik nach Kontextverlust.
+// Prüft die Erweiterung ab R21.1: Sonne und Mond gegen astropy, Finsternis, Lichtmodell, Bildvergleich mit R21, Bodenränder, Hügelschatten, nahes Wasser, Wolken, Uhr, Vögel, Sprung, Ebene unter den Füssen und Grafik nach Kontextverlust.
 // AARAU_TEIL=rechnung, bild, boden, leben, bewegung oder wege fährt nur einen Teil. AARAU_DATEI=<Datei> prüft eine andere Fassung.
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
@@ -6,7 +6,7 @@ import path from "node:path";
 import { readFile } from "node:fs/promises";
 import assert from "node:assert/strict";
 const root = path.resolve(import.meta.dirname, ".."), teil = process.env.AARAU_TEIL;
-const NEU = process.env.AARAU_DATEI || path.join(root, "Aarau_Real_R21_2.html"), ALT = path.join(root, "Aarau_Real_R21.html");
+const NEU = process.env.AARAU_DATEI || path.join(root, "Aarau_Real_R21_3.html"), ALT = path.join(root, "Aarau_Real_R21.html");
 const SW = ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"];
 let browser;
 async function oeffne(datei, w = 640, h = 400, vorher = "", mehr = {}) {
@@ -68,7 +68,7 @@ async function bild() {
     const c = document.createElement("canvas"); c.width = 640; c.height = 400; c.getContext("2d").drawImage(renderer.domElement, 0, 0, 640, 400); return c.toDataURL(); }, [eco, o]);
   const gleich = (p, a, b) => p.evaluate(async u => { const [x, y] = await Promise.all(u.map(async u => { const i = new Image(); i.src = u; await i.decode(); const c = document.createElement("canvas"); c.width = 640; c.height = 400; const q = c.getContext("2d"); q.drawImage(i, 0, 0); return q.getImageData(0, 0, 640, 400).data; })); let m = 0, n = 0; for (let i = 0; i < x.length; i++) { const d = Math.abs(x[i] - y[i]); m = Math.max(m, d); n += d > 1; } return [m, n]; }, [a, b]);
   const [A, N] = await Promise.all([oeffne(ALT), oeffne(NEU)]);
-  await A.p.evaluate("$('airStop').checked=true"); await N.p.evaluate("$('airStop').checked=true;$('voegel').checked=false;wolkenZiehen=()=>{};uniforms.wolken.value.set(0,0,0,0);rand.aus=true");
+  await A.p.evaluate("$('airStop').checked=true"); await N.p.evaluate("$('airStop').checked=true;$('voegel').checked=false;wolkenZiehen=()=>{};uniforms.wolken.value.set(0,0,0,0);rand.aus=true;$('sichtweite').value=0;setzeSicht()");
   let groesste = 0; for (const eco of ["auto", "eco"]) for (const o of orte) { const [m, n] = await gleich(N.p, await nimm(A.p, eco, o), await nimm(N.p, eco, o)); groesste = Math.max(groesste, m); assert.ok(n <= 12, `${eco} ${o[0]}: ${n} Farbwerte weichen ab, höchstens ${m}`); }
   await N.p.evaluate("uniforms.lichtA.value.x*=1.03"); const [, n] = await gleich(N.p, await nimm(A.p, "auto", orte[0]), await nimm(N.p, "auto", orte[0])); assert.ok(n > 1000, "Gegenprobe: 3 % mehr Rot bleibt unbemerkt");
   // Mit glatten Rändern ändert sich am Boden etwas, sonst nichts.
@@ -88,9 +88,9 @@ async function boden() {
   // Das Fenster geht mit, in Stücken. Nach einem Ortswechsel ist es sofort da, im schnellen Flug ruht es.
   const f = await p.evaluate(() => { visit(1); naechstesBild(uhr += 17); const aus = [uniforms.randOrt.value.z, abs(uniforms.randOrt.value.x + 96 - P.x) < 1]; const x = rand.x; let n = 0, laengste = 0; for (let i = 0; i < 120; i++) { P.x += .5; randSchritt(1 / 60); n += !!rand.lauf; laengste = max(laengste, abs(rand.x - P.x)); } aus.push(n > 30 && rand.x > x + 30, laengste < 32); while (rand.lauf) randSchritt(1 / 60); for (let i = 0; i < 30; i++) { P.x += 1.8; randSchritt(1 / 60); } aus.push(rand.lauf === null); P.x = -500; randSchritt(1 / 60); aus.push(uniforms.randOrt.value.z); return aus; });
   assert.deepEqual(f, [1, true, true, true, true, 0], "Fenster der Bodenkarte");
-  // Hügelschatten: gegen einen einzelnen Strahl je Punkt, am unveränderten Gelände. Gegenprobe mit der Sonne auf der falschen Seite.
+  // Hügelschatten: gegen einen einzelnen Strahl je Punkt, am unveränderten Gelände. Der Strahl endet am Modellrand, darum hier ohne die Ferne; die prüft ferntest.mjs. Gegenprobe mit der Sonne auf der falschen Seite.
   const b = await p.evaluate(() => { let v = 5; const r = () => ((v = Math.imul(v, 1664525) + 1013904223 >>> 0) / 4294967296), strahl = (x, z, az, h) => { const y = regionHeight(x, z) + 1, t = Math.tan(h * GRAD); for (let s = 40; s < 12000; s += 20) { const X = x + sin(az * GRAD) * s, Z = z - cos(az * GRAD) * s; if (X < minX + 20 || X > maxX - 30 || Z < minZ + 20 || Z > maxZ - 30) return 1; if (regionHeight(X, Z) > y + t * s) return 0; } return 1; };
-    const quote = versatz => { let gut = 0, n = 0, dunkel = 0; for (const [az, h] of [[230, 3], [308, 4], [120, 2], [180, 9], [45, 3]]) { const s = bergSchatten(az + versatz, h); for (let i = 0; i < 700; i++) { const a = 5 + floor(r() * 394), c = 5 + floor(r() * 268), x = minX + a * 40, z = minZ + c * 40, hell = strahl(x, z, az, h); n++; dunkel += !hell; gut += +(regionHeight(x, z) + 1 >= s[c * BERG.nx + a]) === hell; } } return [gut / n, dunkel / n]; }; const w = bergWinkel(494, 626, 338), t = bergzeiten("2026-06-21").map(Math.round), d = bergzeiten("2026-12-21").map(Math.round); return { q: quote(0), f: quote(180), w, t, d, aus: [47, 3].map(h => (setzeBerg(300, h), uniforms.bergAn.value)) }; });
+    const quote = versatz => { let gut = 0, n = 0, dunkel = 0; for (const [az, h] of [[230, 3], [308, 4], [120, 2], [180, 9], [45, 3]]) { const s = bergSchatten(az + versatz, h); for (let i = 0; i < 700; i++) { const a = 5 + floor(r() * 394), c = 5 + floor(r() * 268), x = minX + a * 40, z = minZ + c * 40, hell = strahl(x, z, az, h); n++; dunkel += !hell; gut += +(regionHeight(x, z) + 1 >= s[c * BERG.nx + a]) === hell; } } return [gut / n, dunkel / n]; }; const fern = FERN.daten; FERN.daten = null; const q = quote(0), f = quote(180); FERN.daten = fern; const w = bergWinkel(494, 626, 338), t = bergzeiten("2026-06-21").map(Math.round), d = bergzeiten("2026-12-21").map(Math.round); return { q, f, w, t, d, aus: [47, 3].map(h => (setzeBerg(300, h), uniforms.bergAn.value)) }; });
   assert.ok(b.q[0] > .96 && b.q[1] > .15 && b.f[0] < .85, "Hügelschatten: " + JSON.stringify(b)); nah(b.w, 5.95, .15, "Horizont im Nordnordwesten"); assert.ok(b.t[1] > 1246 && b.t[1] < 1262 && b.d[0] > 495 && b.d[0] < 512, "Sonne über den Hügeln: " + [b.t, b.d]); assert.deepEqual(b.aus, [0, 1]);
   // Mondlicht: bei Vollmond wirft der Mond das Licht und den Schatten, bei Neumond niemand. Die Finsternis dimmt.
   const m = await p.evaluate(() => { const nimm = (tag, min) => { licht.art = "uhr"; licht.tag = tag; licht.minuten = min; $("bewoelkung").value = 0; setzeLicht(); return { h: licht.helle, s: uniforms.lichtS.value.y, f: licht.fehlt, q: uniforms.quelle.value.toArray(), m: uniforms.mond.value.toArray(), a: uniforms.lichtA.value.y, text: $("lichtInfo").textContent }; }; return [nimm("2026-08-27", 1410), nimm("2026-08-13", 60), nimm("2026-08-12", 1218), nimm("2026-08-13", 1218)]; });
@@ -163,7 +163,7 @@ async function bewegung() {
         if (hypot(P.x - a, P.z - b) < .0005) { fest++; P.yaw += 1.3 * (r() - .3); } else fest = 0;
         if (fest > 90) { let frei = false; const q = { ...P }; for (let k = 0; k < 24 && !frei; k++) { Object.assign(P, q); P.yaw = k * PI / 12; for (let j = 0; j < 12; j++) tick(1 / 60); frei = hypot(P.x - q.x, P.z - q.z) > .05; } if (!frei) { aus.falle++; break; } fest = 0; alt = neu ? stand.fuss : feetAt(P.x, P.z, P.y - P.height); } } keys.clear(); } return aus; });
   const a = await oeffne(ALT, 320, 240), [n, alt] = await Promise.all([gang(p), gang(a.p)]); await a.zu();
-  assert.ok(n.schritte > 2e6 && !n.sprung && !n.falle && !n.wasser && !n.haus, "Zufallsgang R21.2: " + JSON.stringify(n)); assert.ok(alt.sprung > 0 && alt.falle > 0, "Gegenprobe: Der Zufallsgang findet die Fehler von R21 nicht mehr: " + JSON.stringify(alt)); await zu();
+  assert.ok(n.schritte > 2e6 && !n.sprung && !n.falle && !n.wasser && !n.haus, "Zufallsgang: " + JSON.stringify(n)); assert.ok(alt.sprung > 0 && alt.falle > 0, "Gegenprobe: Der Zufallsgang findet die Fehler von R21 nicht mehr: " + JSON.stringify(alt)); await zu();
   console.log(`Sprung ${(r.hoch * 100).toFixed(0)} cm, Anlauf, Steigung, Leertaste in Ordnung. Zufallsgang an der Kettenbrücke: ${n.schritte} Schritte ohne Höhensprung und Falle, R21 im selben Test ${alt.sprung} Sprünge und ${alt.falle} Fallen`);
 }
 

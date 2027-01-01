@@ -1,5 +1,6 @@
 // --- Sonnenstand, Tageslicht, Wolken und Nebel ---
-// Sonnenort nach Meeus, Astronomical Algorithms, Kap. 25 (niedrige Genauigkeit), Ort Aarau. Azimut ab Norden über Osten.
+// Sonnenort nach Meeus, Astronomical Algorithms, Kap. 25 (niedrige Genauigkeit), Ort Aarau. Azimut ab geografisch Nord über Osten.
+// Das Modell liegt im Landesgitter LV95. Dessen Nord weicht in Aarau um 0,442° ab (FERN.gitter), jede Richtung wird darum beim Übergang ins Modell gedreht.
 const AARAU=[47.3925,8.0444],GRAD=PI/180;
 function sonnenstand(ms){
  const d=ms/864e5-10957.5,t=d/36525,rund=x=>x-360*floor(x/360);
@@ -44,15 +45,17 @@ const HELL=[.2126,.7152,.0722],helligkeit=c=>c.reduce((s,x,i)=>s+x*HELL[i],0);
 const TAG={tag:'2026-08-16',minuten:940,sonne:[-.7,1,.62]},ABEND={tag:'2026-08-16',minuten:1195};
 const MITTAG=Math.atan(1/hypot(TAG.sonne[0],TAG.sonne[2]))/GRAD;
 const BASIS={a:[.73,.79,.88],s:[.48,.42,.34]},NORMAL=durchlass(MITTAG);
-// Stützwerte des Himmels je Sonnenhöhe, von Auge abgestimmt: Umgebungslicht, Horizont gegenüber der Sonne, Horizont zur Sonne, Zenit, Dunst gegenüber, Dunst zur Sonne, Wolken.
+// Stützwerte des Himmels je Sonnenhöhe: Umgebungslicht, Horizont gegenüber der Sonne, Horizont zur Sonne, Zenit, Dunst gegenüber, Dunst zur Sonne, Wolken.
+// Die Farben waren zuerst nach Auge gesetzt. Gegen eine Streuungsrechnung mit Ozon (himmelsfarben.py) geprüft: Ihre Änderung mit der Sonnenhöhe stimmt auf wenige Hundertstel,
+// nur der Horizont gegenüber der tiefen Sonne war zu blau. Dort steht jetzt ein Wert zwischen Rechnung und Augeneindruck, denn das Auge gleicht warmes Licht zum Teil aus.
 const HIMMEL=[
  [-18,[.15,.17,.25],[.022,.032,.066],[.024,.034,.068],[.008,.014,.038],[.020,.028,.056],[.021,.029,.057],[.030,.035,.055]],
  [-12,[.165,.19,.285],[.042,.066,.135],[.088,.105,.165],[.018,.034,.092],[.038,.058,.115],[.066,.082,.135],[.050,.062,.105]],
- [-6,[.225,.26,.38],[.17,.21,.34],[.50,.37,.34],[.065,.115,.255],[.15,.185,.29],[.37,.30,.30],[.20,.20,.29]],
- [-2,[.32,.345,.46],[.36,.36,.47],[.86,.55,.36],[.14,.225,.42],[.32,.33,.43],[.70,.50,.38],[.58,.42,.42]],
- [1,[.44,.45,.54],[.55,.53,.60],[1.,.67,.40],[.20,.315,.53],[.49,.49,.56],[.86,.63,.46],[.90,.66,.55]],
- [6,[.56,.58,.66],[.71,.72,.78],[1.,.80,.58],[.25,.41,.64],[.65,.67,.73],[.90,.76,.61],[1.,.84,.70]],
- [15,[.66,.70,.78],[.82,.85,.89],[.96,.89,.79],[.25,.475,.73],[.76,.81,.86],[.89,.85,.79],[1.,.93,.85]],
+ [-6,[.225,.26,.38],[.18,.215,.31],[.49,.375,.31],[.055,.118,.245],[.16,.19,.265],[.365,.305,.28],[.20,.20,.29]],
+ [-2,[.32,.345,.46],[.355,.36,.455],[.81,.57,.41],[.125,.23,.39],[.32,.33,.415],[.67,.515,.41],[.58,.42,.42]],
+ [1,[.44,.45,.54],[.61,.52,.50],[1.,.67,.36],[.175,.32,.495],[.54,.48,.475],[.86,.63,.46],[.90,.66,.55]],
+ [6,[.56,.58,.66],[.745,.72,.68],[.98,.81,.56],[.22,.42,.62],[.68,.67,.645],[.90,.76,.61],[1.,.84,.70]],
+ [15,[.66,.70,.78],[.83,.85,.84],[.95,.895,.78],[.235,.48,.72],[.77,.81,.815],[.89,.85,.79],[1.,.93,.85]],
  [30,[.715,.77,.855],[.87,.91,.94],[.90,.92,.92],[.24,.51,.77],[.81,.87,.925],[.83,.875,.91],[1.,.97,.93]],
  [40,BASIS.a,[.88,.92,.95],[.88,.92,.95],[.24,.52,.78],[.82,.88,.94],[.82,.88,.94],[1.,.98,.95]]
 ];
@@ -89,12 +92,12 @@ function laubfarbe(tag){
  return [n>180?ease((n-262)/42):1-ease((n-92)/12),n>180?ease((n-314)/24):1-ease((n-88)/24)]
 }
 function sonnePeilen(){
- if(licht.art==='tag')return {az:atan2(TAG.sonne[0],-TAG.sonne[2])/GRAD+360,hoch:MITTAG,wahr:MITTAG,mond:null};
+ if(licht.art==='tag')return {az:atan2(TAG.sonne[0],-TAG.sonne[2])/GRAD+360+FERN.gitter,hoch:MITTAG,wahr:MITTAG,mond:null};
  const im=imBild(),ms=ortszeit(im.tag,im.minuten);return {...sonnenstand(ms),mond:mondstand(ms)}
 }
 function setzeLicht(){
  const U=uniforms,peil=sonnePeilen(),{az,hoch,mond}=peil,b=+$('bewoelkung').value*.01,dicht=ease((b-.62)/.38),n=+$('nebelDichte').value*.01;
- const f=tageslicht(hoch,dicht),setze=(k,c)=>U[k].value.set(...c),zeige=(v,a,h)=>{const c=cos(h*GRAD);v.set(sin(a*GRAD)*c,sin(h*GRAD),-cos(a*GRAD)*c)};
+ const f=tageslicht(hoch,dicht),setze=(k,c)=>U[k].value.set(...c),zeige=(v,a,h)=>{const c=cos(h*GRAD);a-=FERN.gitter;v.set(sin(a*GRAD)*c,sin(h*GRAD),-cos(a*GRAD)*c)};
  // Finsternis: Das Auge passt sich an, darum wie beim tiefen Stand die Wurzel.
  const abstand=mond?trennung(peil,mond):180,fehlt=mond&&hoch>-1?bedeckung(abstand,mond.weit):0;licht.fehlt=fehlt;
  if(fehlt){const k=sqrt(max(.0004,1-fehlt));for(const c of [f.a,f.g,f.s,f.z,f.dg,f.ds,f.w,f.direkt,f.rel])for(let i=0;i<3;i++)c[i]*=k}
@@ -103,7 +106,7 @@ function setzeLicht(){
  if(ausMond){f.direkt=[.125,.155,.20].map(x=>x*helle);f.rel=[.30,.33,.38].map(x=>x*helle)}
  const q=ausMond?mond:peil;licht.mond=mond;licht.helle=helle;
  licht.az=az;licht.hoch=hoch;licht.staerke=helligkeit(f.direkt)/helligkeit(BASIS.s);
- zeige(U.sonne.value,az,hoch);zeige(U.quelle.value,q.az,q.hoch);setzeBerg(q.az,q.hoch);
+ zeige(U.sonne.value,az,hoch);zeige(U.quelle.value,q.az,q.hoch);setzeBerg(q.az-FERN.gitter,q.hoch);
  if(mond&&mond.hoch>-1){zeige(U.mond.value,mond.az,mond.hoch);U.mond.value.w=(.10+.9*ease((3-hoch)/12))*(1-dicht)*ease((mond.hoch+1)/2)}else U.mond.value.w=0;
  setze('lichtA',f.a);setze('lichtS',f.direkt);setze('himmelG',f.g);setze('himmelS',f.s);setze('himmelZ',f.z);setze('dunst',f.dg);setze('dunstSonne',f.ds);setze('wolkenFarbe',f.w);
  setze('sonnenFarbe',ausMond?[0,0,0]:[1,.84,.55].map((x,i)=>x*min(1.35,f.rel[i])));setze('glanzFarbe',[1,.965,.83].map((x,i)=>x*f.rel[i]));
@@ -112,12 +115,13 @@ function setzeLicht(){
  U.gesamt.value.copy(U.tonA.value).add(U.tonS.value);
  const im=imBild();
  U.nacht.value=max(f.nacht,.55*dicht*ease((8-hoch)/8));U.wach.value=wachBei(im.minuten);U.sterne.value=f.sterne;
- U.herbst.value.set(...laubfarbe(im.tag));
+ U.herbst.value.set(...laubfarbe(im.tag));U.schnee.value=schneegrenze(im.tag);
+ setze('lichtHoch',ausMond?f.direkt:gipfellicht(hoch).map(x=>x*(1-.96*dicht)*(fehlt?sqrt(max(.0004,1-fehlt)):1)));
  const rand=b<.5?1.05+(.48-1.05)*b*2:.48-.58*(b*2-1);U.wolkenRand.value.set(rand,rand+.32);
  U.wolken.value.w=licht.staerke>.01?.72*(1-dicht):0;
  U.nebel.value.x=.045*n*n;U.nebel.value.w=1/max(.1,sin(q.hoch*GRAD));
  // Der Schatten braucht eine Richtung, die auf die Höhenkarte passt: nie flacher als 8°. Himmel, Schein und Glanz nehmen die wahre.
- const s=licht.art==='tag'?TAG.sonne:(l=>[sin(q.az*GRAD)*l,1,-cos(q.az*GRAD)*l])(1/Math.tan(max(8,q.hoch)*GRAD));
+ const s=licht.art==='tag'?TAG.sonne:(l=>[sin((q.az-FERN.gitter)*GRAD)*l,1,-cos((q.az-FERN.gitter)*GRAD)*l])(1/Math.tan(max(8,q.hoch)*GRAD));
  const alt=licht.gebacken,drehung=alt?Math.acos(clamp((alt[0]*s[0]+1+alt[2]*s[2])/hypot(...alt)/hypot(...s),-1,1))/GRAD:99;
  if(drehung>(licht.ablauf>1?1:.3)&&(hoch>-1.5||ausMond||!alt)){
   U.sun.value.set(...s);U.bezug.value=hypot(s[0],s[2])>2?30:0;licht.gebacken=s;licht.nr++;licht.backen=true
@@ -167,4 +171,5 @@ $('uhrzeit').oninput=()=>{licht.minuten=+$('uhrzeit').value;setzeLicht()};
 $('ablauf').onchange=()=>{licht.ablauf=+$('ablauf').value;changed=true};
 $('jetzt').onclick=()=>{licht.art='uhr';[licht.tag,licht.minuten]=ausMs(Date.now());licht.ablauf=+$('ablauf').value;setzeLicht()};
 for(const id of ['bewoelkung','nebelDichte'])$(id).oninput=setzeLicht;
+uniforms.fernG=uniforms.himmelG;uniforms.fernS=uniforms.himmelS;setzeSicht();
 setzeLicht();
