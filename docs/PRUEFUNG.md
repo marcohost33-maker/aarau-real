@@ -1,6 +1,42 @@
-# Aarau Real R11 · Messprotokoll
+# Aarau Real · Messprotokoll
 
-31. Dezember 2026 · Zuerst die Brückenzufahrten von R11, darunter das Protokoll der R10, auf der alles andere beruht.
+1. Januar 2027 · Zuerst R21.1, dann die Brückenzufahrten von R11, darunter das Protokoll der R10, auf der alles andere beruht.
+
+## Erweiterung R21.1
+
+Werkzeug: `tests/lichttest.mjs`, Chromium mit Softwaregrafik. Echte Handys und echte Grafik sind nicht gemessen.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Sonnenstand gegen astropy, 3576 Zeitpunkte in drei Jahren | höchstens 0,012° daneben |
+| Davon fest im Test, 256 Zeitpunkte | höchstens 0,012° daneben, Schwelle 0,03° |
+| Bild gegen R21, sechs Ansichten an Land, ohne Wolkenschatten und Vögel | höchstens 1 von 255 Stufen Unterschied |
+| Geführte Wege im Sprint bei 45°, beide Richtungen | 1232 von 1232 |
+| Neun Durchgänge mit Spurhilfe, Gehen und Sprint, beide Richtungen | alle erreicht |
+| Wasservögel, 30 Tiere, 10 Minuten | nie an Land, höchstens 0,75 m/s |
+| Schwärme, 15 Minuten | mindestens 10 m über Dach |
+| Sprung | 29 cm hoch, Augenhöhe danach gleich |
+
+**Zufallsgang.** Eine Figur läuft ab zufälligen Punkten, dreht zufällig und stösst überall an. Gezählt werden Höhensprünge ab 35 cm und Stellen, aus denen keine von 24 Richtungen hinausführt. Beide Fassungen laufen dieselbe Reihe um die Kettenbrücke.
+
+| 2600 Starts, rund 3 Millionen Schritte | R21 | R21.1 |
+|---|---:|---:|
+| Höhensprünge | 75 | 0 |
+| Stellen ohne Ausweg | 9 | 0 |
+
+Ursache: R21 las die Ebene unter den Füssen in jedem Bild neu aus der geglätteten Augenhöhe, mit 1,5 m Spielraum. Wo Strasse, Ufer und Tunnel übereinander liegen, traf es manchmal die falsche. R21.1 merkt sich die Ebene. Zusätzliche Läufe am Endstand mit anderen Zufallszahlen, 68 Millionen Schritte im ganzen Gebiet und 60 Millionen um die Kettenbrücke, fanden nichts mehr. Ein Beweis ist das nicht.
+
+**Kosten.** Zeit je Bild im Verhältnis zu R21, abwechselnd gemessen, Median aus 16 Bildern.
+
+| Ort | R21.1 zu R21 |
+|---|---:|
+| Gasse | 1,08 |
+| Flug | 1,09 |
+| Wiese | 1,09 |
+| Ufer | 1,13 |
+| Aare | 1,21 |
+
+Gerechnet sind nur Sonnenstand und Strömung. Farben, Wolken, Nebel, Fenster und die Zahl der Tiere sind gewählt.
 
 ## Brückenzufahrten von R11
 

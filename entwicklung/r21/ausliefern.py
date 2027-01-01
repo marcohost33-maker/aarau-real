@@ -15,7 +15,8 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(R21.parent / 'src'))
 os.chdir(R21)
 from richtlinie import richtlinie  # noqa: E402
-from wasser import wasser  # noqa: E402
+from erweitern import erweitere  # noqa: E402
+from wasser import glanz, wasser  # noqa: E402
 
 SOLL = 'f6f1dbe03c44d6b27126677f37c4c6b7d619b4d2b35bf68c087fbd7df5ed21af'
 s = Path('Aarau_Real_R21_Modell.html').read_text(encoding='utf-8')
@@ -55,9 +56,13 @@ ersetze("   const j=mapping.indexOf(e.value);\n   if(j>=0){mapping[j]=mapping[i]
         "   $('bindList').querySelectorAll('select').forEach((x,n)=>x.value=mapping[n]);refreshControls(true);\n   if(j>=0&&j!==i)")
 ersetze("' Tasten getauscht mit «'+bindings[j][1]+'».'\n  }", "' Tasten getauscht mit «'+bindings[j][1]+'».'\n  };\n  e.onblur=()=>betreten={}")
 ersetze('<div id="bindList" hidden></div>', '<div id="bindList" role="group" aria-label="Eigene Tasten" hidden></div>')
-# Noch nicht freigegeben: Am Tag nicht klar besser und zu teuer je Bild. «ausliefern.py wasser» baut es zum Weiterarbeiten ein.
-assert sys.argv[1:] in ([], ['wasser']), 'Aufruf: ausliefern.py [wasser]'
-if sys.argv[1:]:
+# Ohne Angabe entsteht R21.1. «r21» baut die Lieferung R21 wie bisher, «wasser» dazu das volle Wasser, das am Tag nicht klar besser und zu teuer je Bild war.
+assert sys.argv[1:] in ([], ['r21'], ['wasser']), 'Aufruf: ausliefern.py [r21|wasser]'
+NEU = not sys.argv[1:]
+ZIEL = 'Aarau_Real_R21_1.html' if NEU else 'Aarau_Real_R21.html'
+if NEU:
+    print('Wasserglanz:', glanz(ersetze), 'Ersetzungen, Erweiterung:', erweitere(ersetze), 'Ersetzungen')
+elif sys.argv[1] == 'wasser':
     print('Wasser:', wasser(ersetze), 'Ersetzungen')
 symbol = ("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='#152727'/>"
           "<path d='M8 46q12-9 24 0t24 0v8H8z' fill='#3aa6a6'/><path d='M14 42V28l9-8 9 8v14zM34 42V24l8-12 8 12v18z' fill='#f3e4c8'/>"
@@ -68,5 +73,5 @@ assert not re.search(r'<[^>]+\s(style|on[a-z]+)=', rest), 'Stil oder Skript am E
 ersetze('<head><meta charset="utf-8">', '<head><meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="%s">\n'
         '<meta name="description" content="Aarau und seine Nachbargemeinden in 3D, zu Fuss oder im Flug. Läuft offline. Geodaten © swisstopo.">\n'
         '<link rel="icon" href="data:image/svg+xml;base64,%s">' % (richtlinie(s), base64.b64encode(symbol.encode()).decode()))
-Path('Aarau_Real_R21.html').write_text(s, encoding='utf-8', newline='\n')
-print('Auslieferung R21', hashlib.sha256(s.encode('utf-8')).hexdigest())
+Path(ZIEL).write_text(s, encoding='utf-8', newline='\n')
+print('Auslieferung', ZIEL, hashlib.sha256(s.encode('utf-8')).hexdigest())

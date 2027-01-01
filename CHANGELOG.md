@@ -1,5 +1,18 @@
 # Änderungen
 
+## R21.1 · 1. Januar 2027
+
+- **Licht nach Datum und Uhrzeit:** Die Sonne steht, wo sie in Aarau wirklich steht, Sommerzeit eingerechnet. Die Zeit kann stehen, in Echtzeit oder im Zeitraffer laufen. Das Taglicht beim Start sieht an Land aus wie in R21.
+- **Wetter und Jahreszeit:** Wolken werfen Schatten, über der Aare liegt auf Wunsch Nebel, das Laub färbt sich und fällt, nachts leuchten Fenster.
+- **Aare:** Die Sonne glitzert auf dem Wasser je nach Wellen. Lichtmuster am Grund springen nicht mehr alle vier Sekunden.
+- **Tiere:** 26 Stockenten und 4 Schwäne schwimmen mit der Strömung und weichen aus. Krähen, Mauersegler und Lachmöwen fliegen nach Jahreszeit.
+- **Gehen und Fliegen:** kurzer Anlauf, langsamer am Hang, der Flug gleitet aus. Mit der Leertaste oder LB springst du 29 cm hoch.
+- **Behoben, Kettenbrücke:** Am Tunnelmund sprang die Figur bis 1,9 m hinauf oder hinunter, und an einigen Stellen kam sie nicht mehr weg. Beides steckte schon in R21.
+- **Behoben, Gelände:** In dunklem Wasser erschienen weisse Punkte, weil das Gelände feine Risse hatte.
+- **Behoben, Bedienung:** Nach einem Klick auf einen Knopf löste die Leertaste ihn nochmals aus.
+- **Aufwand:** Mit Softwaregrafik braucht ein Bild 8 bis 9 % mehr Zeit an Land und 13 bis 21 % mehr am Wasser. Wolken, Nebel und Vögel lassen sich abschalten.
+- **Update:** Von R21 lädt die Web-Ausgabe rund 1 MB, von R10.1 rund 3 MB.
+
 ## R21 · 31. Dezember 2026
 
 - **Neues Modell:** Aare, Himmel, Bäume und Wiesen sind überarbeitet, neue Durchgänge und 1232 geführte Wege kommen dazu.

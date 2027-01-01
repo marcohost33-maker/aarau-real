@@ -6,10 +6,10 @@ import re
 import sys
 from pathlib import Path
 
-APP = "Aarau_Real_R21.html"
+APP = "Aarau_Real_R21_1.html"
 WEB = "web/index.html"
 PROFILE = "Aarau_Real_R10_Brueckenprofile.html"
-FASSUNG = "R21"
+FASSUNG = "R21.1"
 GROESSE = 50 * 1024 * 1024
 INTERNA = re.compile(rb"drive\.google|docs\.google|[A-Za-z]:\\+Users\\|/home/[a-z]|/Users/[a-z]|"
                      rb"gh[pousr]_[A-Za-z0-9]{30}|github_pat_|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY|"

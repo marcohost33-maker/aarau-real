@@ -53,19 +53,20 @@ async function update() {
   const geholt = s.anfragen.filter(n => n.startsWith("daten/")).map(n => n.slice(6)).sort(), fremd = bloecke(neu).filter(n => !alt.has("daten/" + n)); assert.deepEqual(geholt, fremd, "Update holt mehr als die geänderten Blöcke");
   const weg = await p.evaluate("geloescht"); assert.deepEqual(weg.map(x => x.was).sort(), bloecke(alt).filter(n => !neu.has("daten/" + n)), "Falsche Blöcke gelöscht");
   for (const x of weg) assert.ok(x.seite === kennung(neu) && bloecke(neu).every(n => x.da.includes(n)), "Gelöscht, bevor die neue Fassung vollständig war: " + x.was);
-  console.log(`Update: beim ersten Öffnen da, ${mb(s.bytes)} MB geladen (Erststart alt ${mb(erst)} MB), neu geholt ${geholt.join(", ")}, danach gelöscht ${weg.map(x => x.was).join(", ")}`);
+  console.log(`Update: beim ersten Öffnen da, ${mb(s.bytes)} MB geladen (Erststart alt ${mb(erst)} MB), neu geholt ${geholt.join(", ") || "nur die Seite"}, danach gelöscht ${weg.map(x => x.was).join(", ") || "nichts"}`);
   const online = await abdruck(p); s.eingriff = () => "weg"; await oeffne(p); await bereit(p); assert.equal(await fassung(p), kennung(neu)); assert.deepEqual(await abdruck(p), online, "Offline-Modell weicht ab");
   assert.deepEqual(await p.evaluate("[localStorage.getItem('aarau.r11.input'),localStorage.getItem('fremd'),$('layout').value,$('big').checked,mapping[0]]"), [wahl, "bleibt", "own", true, "KeyT"], "Einstellungen verloren");
   console.log("Danach startet die neue Fassung ohne Netz, Tasten und grosse Schrift bleiben"); assert.deepEqual(fehler, []); await c.close();
 }
 async function abbruch() {
-  const { c, p } = await geraet(), vorher = await abdruck(p), neuer = bloecke(neu).filter(n => !alt.has("daten/" + n)), gross = neuer.map(n => [neu.get("daten/" + n).length, n]).sort((a, b) => b[0] - a[0])[0][1];
+  const { c, p } = await geraet(), vorher = await abdruck(p), neuer = bloecke(neu).filter(n => !alt.has("daten/" + n)), gross = neuer.map(n => [neu.get("daten/" + n).length, n]).sort((a, b) => b[0] - a[0])[0]?.[1];
   const altGanz = async was => { s.eingriff = () => "weg"; await oeffne(p); await bereit(p); assert.equal(await fassung(p), kennung(alt), was + ": nicht die alte Fassung"); assert.deepEqual(await abdruck(p), vorher, was + ": altes Modell unvollständig"); const l = await lager(p); assert.ok(bloecke(alt).every(n => l.includes(n)), was + ": alter Block fehlt"); };
   s.dateien = neu; s.eingriff = n => n === "index.html" ? "halb" : null; await oeffne(p); await bereit(p); assert.equal(await fassung(p), kennung(alt), "Halbe Seite: nicht die alte Fassung"); await altGanz("Seite halb");
-  s.eingriff = n => n.endsWith(gross) ? "halb" : null; await oeffne(p); await warte(p, "!document.getElementById('nochmals').hidden"); assert.equal(await p.evaluate("ready"), false, "Startet trotz fehlendem Block"); await altGanz("Block halb");
+  // Ändert sich nur die Seite, gibt es keinen Block, der abreissen könnte.
+  if (gross) { s.eingriff = n => n.endsWith(gross) ? "halb" : null; await oeffne(p); await warte(p, "!document.getElementById('nochmals').hidden"); assert.equal(await p.evaluate("ready"), false, "Startet trotz fehlendem Block"); await altGanz("Block halb"); }
   // Alle Blöcke da, aber die Seite lässt sich nicht mehr ablegen: Der zweite Abruf der Seite bricht ab.
   let mal = 0; s.eingriff = n => n === "index.html" && ++mal > 1 ? "weg" : null; await oeffne(p); await bereit(p); assert.equal(await fassung(p), kennung(neu)); await gespeichert(p); await p.waitForTimeout(500); assert.ok(mal > 1, "Zweiter Abruf fand nicht statt"); await altGanz("Seite nicht abgelegt");
   s.eingriff = null; await oeffne(p); await bereit(p); await gespeichert(p); assert.equal(await fassung(p), kennung(neu)); assert.deepEqual(await lager(p), bloecke(neu));
-  console.log("Abbruch in der Seite, in einem Block und vor dem Ablegen: Ohne Netz startet immer die alte Fassung vollständig, danach gelingt das Update"); await c.close();
+  console.log((gross ? "Abbruch in der Seite, in einem Block und vor dem Ablegen:" : "Kein Block geändert. Abbruch in der Seite und vor dem Ablegen:") + " Ohne Netz startet immer die alte Fassung vollständig, danach gelingt das Update"); await c.close();
 }
 try { for (const [n, f] of Object.entries({ update, abbruch })) if (!teil || teil === n) await f(); console.log("Updatetest bestanden"); } finally { h.closeAllConnections(); h.close(); }

@@ -41,6 +41,16 @@ SCHRITTE = [
 ]
 
 
+# Ohne grössere Reichweite der Wellen, ohne fünffache Abfrage und ohne kleinere Stufen des Spiegelbilds. Genau diese drei Schritte machten das Ganze teuer.
+SPARSAM = [SCHRITTE[i] for i in (0, 1, 3, 4, 7, 8)]
+
+
+def glanz(ersetze):
+    for alt, neu in SPARSAM:
+        ersetze(alt, neu)
+    return len(SPARSAM)
+
+
 def wasser(ersetze):
     for alt, neu in SCHRITTE:
         ersetze(alt, neu)
