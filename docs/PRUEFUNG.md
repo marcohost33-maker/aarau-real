@@ -1,6 +1,37 @@
 # Aarau Real · Messprotokoll
 
-1. Januar 2027 · Zuerst R21.1, dann die Brückenzufahrten von R11, darunter das Protokoll der R10, auf der alles andere beruht.
+1. Januar 2027 · Zuerst R21.2 und R21.1, dann die Brückenzufahrten von R11, darunter das Protokoll der R10, auf der alles andere beruht.
+
+## Erweiterung R21.2
+
+Werkzeug: `tests/lichttest.mjs`, Chromium mit Softwaregrafik. Echte Handys und echte Grafik sind nicht gemessen. Alle Prüfungen von R21.1 weiter unten bestehen auch hier.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Mondstand gegen astropy, 256 Zeitpunkte von 2000 bis 2099 | höchstens 0,019° daneben, Schwelle 0,05° |
+| Finsternis vom 12. August 2026 | 90,4 % um 20:18 Uhr. Veröffentlicht für Zürich: 90 bis 90,6 % um 20:17 bis 20:18 Uhr |
+| Hügelschatten gegen einen einzelnen Strahl je Punkt, 3500 Punkte | zu 98,4 % gleich |
+| Hügelhorizont in der Rathausgasse gegen das Höhenmodell Copernicus GLO-30, ab 900 m Abstand, im Gebiet der App | im Mittel (Median) 0,23° tiefer, höchstens 1,6° |
+| Glatte Bodenränder, vier Ausschnitte, 589 824 Zellen | 738 Zellen wechseln die Klasse, höchstens 71 cm weit |
+| Künstlicher Rand mit Steigung 1 zu 7 | Stufe 1 cm statt 50 cm |
+| Nahes Wasser über den Kachelecken der Unterlage, 40 Orte | 0 zugedeckt, ohne die Korrektur 26 |
+| Sprungknopf, vier Bildschirmgrössen ab 320 Pixeln | 50 Pixel gross, überdeckt nichts, springt auch beim Gehen |
+
+Copernicus misst die Oberfläche samt Wald und Dächern, die App das Gelände. Darum liegt der Horizont der App meist etwas tiefer. Der Vergleich war einmalig und ist kein Teil der Tests.
+
+**Der Fehler im nahen Wasser** kam mit R21.1 und blieb unentdeckt, weil der Bildvergleich das Wasser ausliess. Er trat auf, wenn die Kamera genau über einer Ecke des 10-m-Rasters stand. An solchen Orten waren 194 von 350 Bildern betroffen, an zufälligen Orten etwa so viele wie in R21. Ob er auch auf echter Grafik auftrat, ist nicht bekannt.
+
+**Kosten.** Zeit je Bild im Verhältnis zu R21, abwechselnd gemessen, Median aus 16 Bildern. Beide Fassungen im selben Lauf, Flug und Aare aus dem Lauf davor.
+
+| Ort | R21.1 zu R21 | R21.2 zu R21 |
+|---|---:|---:|
+| Gasse | 1,07 | 1,09 |
+| Flug | 1,08 | 1,08 |
+| Wiese | 1,09 | 1,10 |
+| Aare | 1,20 | 1,19 |
+| Ufer | 1,11 | 1,21 |
+
+Am Ufer füllt ein Weg mit zwei Rändern das Bild, das ist der ungünstigste Fall für die glatten Ränder.
 
 ## Erweiterung R21.1
 

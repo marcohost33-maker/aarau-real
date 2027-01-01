@@ -1,5 +1,17 @@
 # Änderungen
 
+## R21.2 · 1. Januar 2027
+
+- **Glatte Ränder:** Wege, Plätze, Wiesen und Ufer haben keine Treppen von 50 cm mehr. Wo du gehen kannst, ändert sich nicht.
+- **Mond:** Er steht an der richtigen Stelle, mit Phase, und gibt nachts Licht und Schatten. Auf der Aare glitzert er.
+- **Hügel:** Steht die Sonne tief, liegt das Tal im Schatten der Hügel. Die Einstellungen nennen, von wann bis wann die Sonne in der Rathausgasse über den Hügeln steht.
+- **Sonnenfinsternisse:** Sie dimmen das Licht, zum Beispiel am 12. August 2026 um 20:18 Uhr mit 90 %.
+- **Sprungknopf:** Zu Fuss springst du auch am Handy, selbst wenn der andere Daumen geht.
+- **Behoben, nahes Wasser:** In R21.1 deckte an einzelnen Stellen eine flache Fläche das Wasser vor der Kamera zu.
+- **Behoben, Abendhimmel:** Bei tiefer Sonne lief eine waagrechte Kante durch den Himmel.
+- **Behoben, Gerätetest:** Der Bericht nannte immer R21. Jetzt steht die richtige Fassung darin, zwei Messungen lassen sich vergleichen.
+- **Aufwand:** Mit Softwaregrafik braucht ein Bild 8 bis 21 % mehr Zeit als in R21.
+
 ## R21.1 · 1. Januar 2027
 
 - **Licht nach Datum und Uhrzeit:** Die Sonne steht, wo sie in Aarau wirklich steht, Sommerzeit eingerechnet. Die Zeit kann stehen, in Echtzeit oder im Zeitraffer laufen. Das Taglicht beim Start sieht an Land aus wie in R21.

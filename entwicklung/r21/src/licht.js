@@ -24,7 +24,7 @@ function ortszeit(tag,minuten){
 }
 const ausMs=ms=>{const t=new Date(ms+zeitzone(ms)*6e4);return [t.toISOString().slice(0,10),t.getUTCHours()*60+t.getUTCMinutes()+t.getUTCSeconds()/60]};
 const alsUhr=m=>{m=Math.round(m)%1440;return String(floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
-// Auf- und Untergang des oberen Sonnenrands am freien Horizont. Jura und Häuser davor zählen nicht.
+// Auf- und Untergang des oberen Sonnenrands am freien Horizont. Die Hügel rechnet bergzeiten.
 function sonnenzeiten(tag){
  const start=ortszeit(tag,0),f=m=>sonnenstand(start+m*6e4).wahr+.833,aus=[null,null];
  for(let m=0;m<1440;m+=20){
@@ -79,7 +79,7 @@ const licht={art:'tag',tag:TAG.tag,minuten:TAG.minuten,nr:0,hoch:MITTAG,az:228.5
 const farbe=()=>({value:new T.Vector3()});
 Object.assign(uniforms,{
  lichtA:farbe(),lichtS:farbe(),gesamt:{value:new T.Vector3(1,1,1)},himmelG:farbe(),himmelS:farbe(),himmelZ:farbe(),dunst:farbe(),dunstSonne:farbe(),wolkenFarbe:farbe(),
- sonnenFarbe:farbe(),glanzFarbe:farbe(),sonne:{value:new T.Vector3(...TAG.sonne).normalize()},tonA:farbe(),tonS:farbe(),
+ sonnenFarbe:farbe(),glanzFarbe:farbe(),sonne:{value:new T.Vector3(...TAG.sonne).normalize()},quelle:{value:new T.Vector3(...TAG.sonne).normalize()},mond:{value:new T.Vector4(0,1,0,0)},tonA:farbe(),tonS:farbe(),
  nacht:{value:0},wach:{value:0},sterne:{value:0},bezug:{value:0},herbst:{value:new T.Vector2()},
  wolken:{value:new T.Vector4(0,0,1/700,.72)},wolkenRand:{value:new T.Vector2(.48,.8)},wolkenWeg:{value:new T.Vector2()},nebel:{value:new T.Vector4(0,22,22,1)}
 });
@@ -89,16 +89,24 @@ function laubfarbe(tag){
  return [n>180?ease((n-262)/42):1-ease((n-92)/12),n>180?ease((n-314)/24):1-ease((n-88)/24)]
 }
 function sonnePeilen(){
- if(licht.art==='tag')return {az:atan2(TAG.sonne[0],-TAG.sonne[2])/GRAD+360,hoch:MITTAG};
- const im=imBild();return sonnenstand(ortszeit(im.tag,im.minuten))
+ if(licht.art==='tag')return {az:atan2(TAG.sonne[0],-TAG.sonne[2])/GRAD+360,hoch:MITTAG,wahr:MITTAG,mond:null};
+ const im=imBild(),ms=ortszeit(im.tag,im.minuten);return {...sonnenstand(ms),mond:mondstand(ms)}
 }
 function setzeLicht(){
- const U=uniforms,{az,hoch}=sonnePeilen(),b=+$('bewoelkung').value*.01,dicht=ease((b-.62)/.38),n=+$('nebelDichte').value*.01;
- const f=tageslicht(hoch,dicht),setze=(k,c)=>U[k].value.set(...c);
+ const U=uniforms,peil=sonnePeilen(),{az,hoch,mond}=peil,b=+$('bewoelkung').value*.01,dicht=ease((b-.62)/.38),n=+$('nebelDichte').value*.01;
+ const f=tageslicht(hoch,dicht),setze=(k,c)=>U[k].value.set(...c),zeige=(v,a,h)=>{const c=cos(h*GRAD);v.set(sin(a*GRAD)*c,sin(h*GRAD),-cos(a*GRAD)*c)};
+ // Finsternis: Das Auge passt sich an, darum wie beim tiefen Stand die Wurzel.
+ const abstand=mond?trennung(peil,mond):180,fehlt=mond&&hoch>-1?bedeckung(abstand,mond.weit):0;licht.fehlt=fehlt;
+ if(fehlt){const k=sqrt(max(.0004,1-fehlt));for(const c of [f.a,f.g,f.s,f.z,f.dg,f.ds,f.w,f.direkt,f.rel])for(let i=0;i<3;i++)c[i]*=k}
+ // Nach der Dämmerung wirft der Mond das Licht. Vollmond gibt etwa einen Drittel des Umgebungslichts, der Halbmond entsprechend weniger.
+ const helle=mond&&hoch<-5&&mond.hoch>-.3?sqrt(mondHelle(abstand))*ease((-5-hoch)/5)*ease((mond.hoch+.3)/8)*(1-.96*dicht):0,ausMond=helle>.02;
+ if(ausMond){f.direkt=[.125,.155,.20].map(x=>x*helle);f.rel=[.30,.33,.38].map(x=>x*helle)}
+ const q=ausMond?mond:peil;licht.mond=mond;licht.helle=helle;
  licht.az=az;licht.hoch=hoch;licht.staerke=helligkeit(f.direkt)/helligkeit(BASIS.s);
- const c=cos(hoch*GRAD);U.sonne.value.set(sin(az*GRAD)*c,sin(hoch*GRAD),-cos(az*GRAD)*c);
+ zeige(U.sonne.value,az,hoch);zeige(U.quelle.value,q.az,q.hoch);setzeBerg(q.az,q.hoch);
+ if(mond&&mond.hoch>-1){zeige(U.mond.value,mond.az,mond.hoch);U.mond.value.w=(.10+.9*ease((3-hoch)/12))*(1-dicht)*ease((mond.hoch+1)/2)}else U.mond.value.w=0;
  setze('lichtA',f.a);setze('lichtS',f.direkt);setze('himmelG',f.g);setze('himmelS',f.s);setze('himmelZ',f.z);setze('dunst',f.dg);setze('dunstSonne',f.ds);setze('wolkenFarbe',f.w);
- setze('sonnenFarbe',[1,.84,.55].map((x,i)=>x*min(1.35,f.rel[i])));setze('glanzFarbe',[1,.965,.83].map((x,i)=>x*f.rel[i]));
+ setze('sonnenFarbe',ausMond?[0,0,0]:[1,.84,.55].map((x,i)=>x*min(1.35,f.rel[i])));setze('glanzFarbe',[1,.965,.83].map((x,i)=>x*f.rel[i]));
  const ganz=BASIS.a.map((x,i)=>x+.62*BASIS.s[i]);
  setze('tonA',f.a.map((x,i)=>x/ganz[i]));setze('tonS',f.direkt.map((x,i)=>.62*x/ganz[i]));
  U.gesamt.value.copy(U.tonA.value).add(U.tonS.value);
@@ -107,11 +115,11 @@ function setzeLicht(){
  U.herbst.value.set(...laubfarbe(im.tag));
  const rand=b<.5?1.05+(.48-1.05)*b*2:.48-.58*(b*2-1);U.wolkenRand.value.set(rand,rand+.32);
  U.wolken.value.w=licht.staerke>.01?.72*(1-dicht):0;
- U.nebel.value.x=.045*n*n;U.nebel.value.w=1/max(.1,sin(hoch*GRAD));
+ U.nebel.value.x=.045*n*n;U.nebel.value.w=1/max(.1,sin(q.hoch*GRAD));
  // Der Schatten braucht eine Richtung, die auf die Höhenkarte passt: nie flacher als 8°. Himmel, Schein und Glanz nehmen die wahre.
- const s=licht.art==='tag'?TAG.sonne:(q=>[sin(az*GRAD)*q,1,-cos(az*GRAD)*q])(1/Math.tan(max(8,hoch)*GRAD));
+ const s=licht.art==='tag'?TAG.sonne:(l=>[sin(q.az*GRAD)*l,1,-cos(q.az*GRAD)*l])(1/Math.tan(max(8,q.hoch)*GRAD));
  const alt=licht.gebacken,drehung=alt?Math.acos(clamp((alt[0]*s[0]+1+alt[2]*s[2])/hypot(...alt)/hypot(...s),-1,1))/GRAD:99;
- if(drehung>(licht.ablauf>1?1:.3)&&(hoch>-1.5||!alt)){
+ if(drehung>(licht.ablauf>1?1:.3)&&(hoch>-1.5||ausMond||!alt)){
   U.sun.value.set(...s);U.bezug.value=hypot(s[0],s[2])>2?30:0;licht.gebacken=s;licht.nr++;licht.backen=true
  }else if(abs((licht.plan??1)-licht.staerke)>.12)licht.nr++;
  wolkenZiehen(0);changed=paintPending=true;climate.lastMirror=null;zeigeLicht()
@@ -120,7 +128,7 @@ function setzeLicht(){
 function backeSchatten(){if(licht.backen&&renderer&&!ctxLost&&shadow){licht.backen=false;bake()}}
 function wolkenZiehen(dt){
  // Wolken auf 1400 m über der Stadt, schneller als der Wind am Boden. Der Himmel und der Schatten nehmen denselben Versatz.
- const v=(3+9*climate.wind)*dt/700,U=uniforms,s=U.sonne.value,q=2/(max(.05,s.y)+.07);
+ const v=(3+9*climate.wind)*dt/700,U=uniforms,s=U.quelle.value,q=2/(max(.05,s.y)+.07);
  licht.weg[0]-=cos(climate.angle)*v;licht.weg[1]-=sin(climate.angle)*v;
  U.wolkenWeg.value.fromArray(licht.weg);U.wolken.value.x=s.x*q+licht.weg[0];U.wolken.value.y=s.z*q+licht.weg[1]
 }
@@ -134,13 +142,14 @@ function stepLicht(dt){
  wolkenZiehen($('airStop').checked?0:dt);backeSchatten()
 }
 const WIND=['Norden','Nordosten','Osten','Südosten','Süden','Südwesten','Westen','Nordwesten'];
+let bergTag=[];const zeiten=tag=>{if(bergTag[0]!==tag&&regionReady)bergTag=[tag,bergzeiten(tag)];return bergTag[1]};
 function zeigeLicht(){
- const im=imBild(),h=Math.round(licht.hoch),[auf,unter]=sonnenzeiten(im.tag);
+ const im=imBild(),h=Math.round(licht.hoch),[auf,unter]=sonnenzeiten(im.tag),berg=zeiten(im.tag),m0=licht.mond;
  $('lichtArt').value=licht.art;$('zeitwahl').hidden=licht.art!=='uhr';
  if(document.activeElement!==$('tagwahl'))$('tagwahl').value=im.tag;
  $('uhrzeit').value=Math.round(im.minuten);$('uhrzeit').setAttribute('aria-valuetext',alsUhr(im.minuten)+' Uhr');$('uhrText').textContent=alsUhr(im.minuten);
  const [,m,d]=im.tag.split('-').map(Number);
- $('lichtInfo').textContent=d+'.'+m+'., '+alsUhr(im.minuten)+' Uhr · Sonne '+(h<0?(-h)+'° unter dem Horizont':h+'° hoch im '+WIND[Math.round(licht.az/45)%8])+'. Aufgang '+alsUhr(auf)+', Untergang '+alsUhr(unter)+' am freien Horizont.';
+ $('lichtInfo').textContent=d+'.'+m+'., '+alsUhr(im.minuten)+' Uhr · Sonne '+(h<0?(-h)+'° unter dem Horizont':h+'° hoch im '+WIND[Math.round(licht.az/45)%8])+'. Aufgang '+alsUhr(auf)+', Untergang '+alsUhr(unter)+' am freien Horizont.'+(berg?' In der Rathausgasse über den Hügeln von '+alsUhr(berg[0])+' bis '+alsUhr(berg[1])+', Häuser nicht gerechnet.':'')+(licht.fehlt>.005?' Sonnenfinsternis, '+Math.round(licht.fehlt*100)+' % bedeckt.':'')+(m0&&m0.hoch>0?' Mond '+Math.round(m0.hoch)+'° hoch im '+WIND[Math.round(m0.az/45)%8]+', zu '+Math.round(50*(1-cos(trennung({az:licht.az,wahr:licht.hoch},m0)*GRAD)))+' % beleuchtet.':'');
  day=+(licht.art==='abend');$('sun').classList.toggle('on',!!day);$('sun').setAttribute('aria-pressed',!!day)
 }
 function waehleLicht(art){

@@ -49,4 +49,8 @@ addEventListener('keydown',e=>{
  if(springe())e.preventDefault()
 });
 // Nach einem Klick behält ein Knopf sonst den Fokus, und die Leertaste löste ihn nochmals aus. Wer mit der Tastatur bedient, behält ihn.
-for(const id of ['walk','fly','speed','sun'])$(id).addEventListener('click',e=>{if(e.detail)e.currentTarget.blur()});
+for(const id of ['walk','fly','speed','sun','sprung'])$(id).addEventListener('click',e=>{if(e.detail)e.currentTarget.blur()});
+// Sprungknopf: Beim Berühren, nicht erst beim Loslassen. Neben dem Daumen auf dem Gehfeld gibt iOS für den zweiten Finger gar keinen Klick. Der Klick bleibt für Tastatur und Bildschirmleser.
+let knopfZeit=-1e9;
+$('sprung').addEventListener('pointerdown',e=>{if(e.button!==0)return;knopfZeit=performance.now();springe()});
+$('sprung').addEventListener('click',()=>{if(performance.now()-knopfZeit>1500)springe()});

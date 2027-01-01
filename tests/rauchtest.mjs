@@ -6,7 +6,7 @@ import { readFile } from "node:fs/promises";
 import assert from "node:assert/strict";
 const root = path.resolve(import.meta.dirname, "..");
 const { chromium } = createRequire(process.env.AARAU_MODULE || path.join(root, "tests/package.json"))("playwright");
-const file = pathToFileURL(process.env.AARAU_DATEI || path.join(root, "Aarau_Real_R21_1.html")).href, out = process.env.AARAU_BELEGE;
+const file = pathToFileURL(process.env.AARAU_DATEI || path.join(root, "Aarau_Real_R21_2.html")).href, out = process.env.AARAU_BELEGE;
 async function open(viewport, gl, touch) {
   const browser = await chromium.launch({ args: gl ? ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"] : ["--disable-webgl", "--disable-3d-apis"] });
   const context = await browser.newContext({ viewport, hasTouch: touch, isMobile: touch, offline: true }), page = await context.newPage(), errors = [], net = [];

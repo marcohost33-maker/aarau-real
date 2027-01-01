@@ -32,7 +32,7 @@ jobs:
           python3 -B r21/ausliefern.py
           python3 -B src/web.py r21
           cmp r21/Aarau_Real_R21.html ../Aarau_Real_R21.html
-          cmp r21/Aarau_Real_R21_1.html ../Aarau_Real_R21_1.html
+          cmp r21/Aarau_Real_R21_2.html ../Aarau_Real_R21_2.html
           diff -r r21/web ../web
           cmp Aarau_Real_R10_Brueckenprofile.html ../Aarau_Real_R10_Brueckenprofile.html
       - name: Messprotokolle und Geodaten

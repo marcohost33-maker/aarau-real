@@ -6,7 +6,7 @@ import path from "node:path";
 import assert from "node:assert/strict";
 const root = path.resolve(import.meta.dirname, ".."), teil = process.env.AARAU_TEIL;
 const { chromium } = createRequire(process.env.AARAU_MODULE || path.join(root, "tests/package.json"))("playwright");
-const file = pathToFileURL(process.env.AARAU_DATEI || path.join(root, "Aarau_Real_R21_1.html")).href;
+const file = pathToFileURL(process.env.AARAU_DATEI || path.join(root, "Aarau_Real_R21_2.html")).href;
 const GROESSEN = [[320, 568], [390, 844], [568, 320], [768, 480]], nur = process.env.AARAU_GROESSE, groessen = GROESSEN.filter(g => !nur || g.join("x") === nur); assert.ok(groessen.length, "Unbekannte Grösse: " + nur);
 const browser = await chromium.launch({ args: process.env.AARAU_GRAFIK?.split(" ") ?? ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"] }), fehler = [];
 async function oeffne() {

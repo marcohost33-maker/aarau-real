@@ -56,10 +56,10 @@ ersetze("   const j=mapping.indexOf(e.value);\n   if(j>=0){mapping[j]=mapping[i]
         "   $('bindList').querySelectorAll('select').forEach((x,n)=>x.value=mapping[n]);refreshControls(true);\n   if(j>=0&&j!==i)")
 ersetze("' Tasten getauscht mit «'+bindings[j][1]+'».'\n  }", "' Tasten getauscht mit «'+bindings[j][1]+'».'\n  };\n  e.onblur=()=>betreten={}")
 ersetze('<div id="bindList" hidden></div>', '<div id="bindList" role="group" aria-label="Eigene Tasten" hidden></div>')
-# Ohne Angabe entsteht R21.1. «r21» baut die Lieferung R21 wie bisher, «wasser» dazu das volle Wasser, das am Tag nicht klar besser und zu teuer je Bild war.
+# Ohne Angabe entsteht R21.2. «r21» baut die Lieferung R21 wie bisher, «wasser» dazu das volle Wasser, das am Tag nicht klar besser und zu teuer je Bild war.
 assert sys.argv[1:] in ([], ['r21'], ['wasser']), 'Aufruf: ausliefern.py [r21|wasser]'
 NEU = not sys.argv[1:]
-ZIEL = 'Aarau_Real_R21_1.html' if NEU else 'Aarau_Real_R21.html'
+ZIEL = 'Aarau_Real_R21_2.html' if NEU else 'Aarau_Real_R21.html'
 if NEU:
     print('Wasserglanz:', glanz(ersetze), 'Ersetzungen, Erweiterung:', erweitere(ersetze), 'Ersetzungen')
 elif sys.argv[1] == 'wasser':

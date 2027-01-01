@@ -18,35 +18,38 @@ Alle Befehle in diesem Ordner ausführen, mit Python 3.12. Für Nachbau und Date
 
 `ausliefern.py` ändert einzelne Stellen im Text der gemessenen App. Jede muss genau so oft vorkommen wie erwartet, sonst bricht der Bau ab. `decks.js` bleibt, weil alle Messprotokolle der R10 an deren Prüfsumme hängen. Wird das Modell das nächste Mal ganz neu vermessen, ersetzt `decks11.js` die alte Datei. Bewegung und Kollision laufen durch das `tick()` des Modells. Für eine neue gemessene Fassung bleibt der Zusatz gleich, solange diese Stellen bestehen.
 
-## R21 und R21.1, die Auslieferung
+## R21 und R21.2, die Auslieferung
 
 `r21/` enthält das gelieferte Modell R21: Aare, Himmel, Bäume, Durchgänge und 1232 geführte Wege. Im Ordner liegen nur Dateien, die von R10 abweichen. Der Rest kommt aus diesem Ordner.
 
 | Zweck | Befehl |
 |---|---|
 | Modell R21 bauen, bytegleich mit der Lieferung | `python r21/bauen.py` |
-| Daraus die Auslieferung R21.1 erzeugen | `python r21/ausliefern.py` |
+| Daraus die Auslieferung R21.2 erzeugen | `python r21/ausliefern.py` |
 | Nur R21 ohne Erweiterung, Vergleichsstand der Tests | `python r21/ausliefern.py r21` |
 | Daraus die Web-Ausgabe erzeugen, Ordner `r21/web/` | `python src/web.py r21` |
 | Bedienung prüfen, im Hauptordner | `node tests/r21test.mjs` |
 | Licht, Tiere, Bewegung und Wege prüfen, im Hauptordner | `node tests/lichttest.mjs` |
 | Update von einer alten Fassung prüfen | `AARAU_ALT=<alter Ordner web> node tests/updatetest.mjs` |
 
-R21 hat Gamepad, eigene Tasten, grosse Schrift und Zwischenbilder selbst. `src/zusatz.js` und `src/decks11.js` gehören darum nicht hinein, sonst wirkte jeder Druck doppelt. `r21/ausliefern.py` ergänzt Sicherheitsrichtlinie, Beschreibung, Symbol, Vorlesenamen und die Tastennamen nach Schweizer Tastatur. Der Hauptordner, `web/` und die CI beruhen auf R21.1.
+R21 hat Gamepad, eigene Tasten, grosse Schrift und Zwischenbilder selbst. `src/zusatz.js` und `src/decks11.js` gehören darum nicht hinein, sonst wirkte jeder Druck doppelt. `r21/ausliefern.py` ergänzt Sicherheitsrichtlinie, Beschreibung, Symbol, Vorlesenamen und die Tastennamen nach Schweizer Tastatur. Der Hauptordner, `web/` und die CI beruhen auf R21.2.
 
-`r21/erweitern.py` macht aus R21 die Fassung R21.1. Es ersetzt einzelne Stellen im Text des Modells. Jede muss genau einmal vorkommen, sonst bricht der Bau ab. Das gelieferte Modell selbst bleibt unverändert.
+`r21/erweitern.py` macht aus R21 die Fassung R21.2. Es ersetzt einzelne Stellen im Text des Modells. Jede muss genau einmal vorkommen, sonst bricht der Bau ab. Das gelieferte Modell selbst bleibt unverändert.
 
 | Datei in `r21/src/` | Inhalt |
 |---|---|
 | `licht.js` | Sonnenstand, Auf- und Untergang, Sommerzeit, Lichtfarben, Wolkenzug, Bedienung |
+| `mond.js` | Mondstand, Phase, Helligkeit, Finsternis |
+| `berg.js`, `berg.glsl` | Schatten der Hügel, Sonne über den Hügeln |
+| `rand.js`, `rand.glsl`, `deckung.glsl` | glatte Ränder zwischen Asphalt, Pflaster, Wiese und Wasser |
 | `luft.glsl`, `dunst.glsl` | Wolkenschatten und Nebel |
 | `nacht.glsl`, `fenster.glsl`, `herbst.glsl` | Nachtlicht, erleuchtete Fenster, Laubfarbe |
 | `leben.js`, `vogel.glsl`, `vogelbild.glsl` | Wasservögel und Schwärme |
-| `schritt.js` | Anlauf, Steigung, Sprung, Landung und die Ebene unter den Füssen |
+| `schritt.js` | Anlauf, Steigung, Sprung, Sprungknopf, Landung und die Ebene unter den Füssen |
 
-`tests/sonnenstand.json` enthält 256 Sonnenstände aus astropy 8.0.3 als unabhängigen Vergleich.
+`tests/sonnenstand.json` und `tests/mondstand.json` enthalten je 256 Stände aus astropy als unabhängigen Vergleich.
 
-`r21/wasser.py` und `src/glanz.glsl` beschreiben raues Flusswasser in der Ferne. In R21.1 steckt davon nur der Sonnenglanz, die drei teuren Schritte fehlen. `python r21/ausliefern.py wasser` baut alles in R21 ein, danach ohne Angabe neu bauen.
+`r21/wasser.py` und `src/glanz.glsl` beschreiben raues Flusswasser in der Ferne. In R21.2 steckt davon nur der Sonnenglanz, die drei teuren Schritte fehlen. `python r21/ausliefern.py wasser` baut alles in R21 ein, danach ohne Angabe neu bauen.
 
 ## Browserprüfungen
 

@@ -1,6 +1,6 @@
 <h1 align="center">Aarau Real</h1>
 
-<p align="center"><b><a href="https://aarau-real.pages.dev/">▶ Im Browser öffnen</a></b> &nbsp;·&nbsp; Fassung R21.1 &nbsp;·&nbsp; Geodaten bearbeitet, © swisstopo</p>
+<p align="center"><b><a href="https://aarau-real.pages.dev/">▶ Im Browser öffnen</a></b> &nbsp;·&nbsp; Fassung R21.2 &nbsp;·&nbsp; Geodaten bearbeitet, © swisstopo</p>
 <p align="center"><sub>Aarau und Umgebung in 3D · läuft offline · ohne Konto · sendet keine Daten</sub></p>
 
 <p align="center"><img src="docs/region.jpg" width="760" alt="Bildschirmfoto: schräger Blick von oben auf Buchs bei Aarau mit Häusern, Bäumen, Strassen und einem türkisfarbenen Bach. Unten liegen zwei runde Steuerfelder und die Knöpfe Zu Fuss und Flug."></p>
@@ -23,7 +23,7 @@ Auf iPhone und iPad löscht Safari solche Daten nach sieben Tagen Nutzung ohne B
 
 Als einzelne Datei, ganz ohne Server:
 
-1. [Aarau_Real_R21_1.html](Aarau_Real_R21_1.html) öffnen und *Download raw file* drücken. Die Datei ist 28,5 MB gross.
+1. [Aarau_Real_R21_2.html](Aarau_Real_R21_2.html) öffnen und *Download raw file* drücken. Die Datei ist 28,5 MB gross.
 2. Die Datei mit einem aktuellen Browser öffnen. JavaScript muss aktiv sein. Der Start braucht einen Moment.
    - Die Vorschau der Dateien-App auf iPhone und iPad führt kein JavaScript aus. Die Datei dort in einem Browser öffnen.
 
@@ -40,7 +40,7 @@ Ruckelt es, wähle in den Einstellungen **Sparsam**. Ohne nutzbares WebGL ersche
 | Höhe im Flug | **E**, **Q** | **+** und **−** | **RT**, **LT** |
 | Orte und Karte | **M** | *Orte & Region* | **Y** |
 | Licht wechseln | **L** | Sonnensymbol | **X** |
-| Springen zu Fuss | **Leertaste** | – | **LB** |
+| Springen zu Fuss | **Leertaste** | Knopf mit Pfeil nach oben | **LB** |
 | Zurück zum Ausgangspunkt | **R** | – | **Zurück** |
 | Tour anhalten | **Leertaste** | *Pause* | **A** |
 | Menü schliessen | **Esc** | × | **B** |
@@ -61,7 +61,7 @@ Mit *Tastatur: Nur Pfeile* in den Einstellungen geht alles einhändig: **↑ ↓
 
 - **Aarau Stadt:** acht Ansichten, ein Spaziergang von der Kettenbrücke zur Rathausgasse und ein Rundflug von 52 Sekunden.
 - **Region:** Aarau und alle neun Nachbargemeinden, dazu drei Ortsteile und vier weitere Orte. 16 Touren ab der Rathausgasse, in beide Richtungen, von 1,2 bis 8,3 km.
-- **Licht und Wetter:** Der Sonnenstand ist für Aarau gerechnet. In den Einstellungen wählst du Datum und Uhrzeit, lässt die Zeit laufen oder nimmst das Licht von jetzt. Dazu Wolken mit Schatten, Nebel über der Aare, Herbstlaub und erleuchtete Fenster in der Nacht.
+- **Licht und Wetter:** Der Sonnenstand ist für Aarau gerechnet. In den Einstellungen wählst du Datum und Uhrzeit, lässt die Zeit laufen oder nimmst das Licht von jetzt. Auch Mond, Mondphase und der Schatten der Hügel sind gerechnet. Dazu Wolken mit Schatten, Nebel über der Aare, Herbstlaub und erleuchtete Fenster in der Nacht.
 - **Tiere:** Stockenten und Schwäne schwimmen in der Strömung der Aare und weichen aus, wenn du ihnen nahekommst. Krähen fliegen das ganze Jahr, Mauersegler im Sommer und Lachmöwen im Winter.
 - **Bemalte Dachhimmel:** fünf Nahansichten in der Rathausgasse. Die Malereien sind freie Entwürfe. Du kannst ein eigenes Foto auf ein Dachfeld legen; es bleibt auf deinem Gerät. Die Zuordnung lässt sich als JSON sichern und mit demselben Originalbild wieder laden.
 - **Höhenprofile der Brücken:** [Aarau_Real_R10_Brueckenprofile.html](Aarau_Real_R10_Brueckenprofile.html) vergleicht R8, R9 und R10 an 48 Stellen, an denen Brücke und Gelände in R8 nicht zusammenpassten. In R10 liegen alle innerhalb der Prüfschwelle.
@@ -73,14 +73,14 @@ Mit *Tastatur: Nur Pfeile* in den Einstellungen geht alles einhändig: **↑ ↓
 ## Grenzen
 
 - Aarau Real ist eine virtuelle Erkundung, **keine Navigationshilfe**. Die Touren folgen Strassenachsen und können über Fahrbahnen führen.
-- Fassaden, Vegetation, Strassenbreiten und Brückenbauten sind Annäherungen. Vom Licht ist nur der Sonnenstand gerechnet. Farben, Wolken, Nebel, beleuchtete Fenster und Tiere sind Darstellung, keine Beobachtung. Mond und Berge am Horizont fehlen in der Rechnung. Innenräume gibt es nicht.
+- Fassaden, Vegetation, Strassenbreiten und Brückenbauten sind Annäherungen. Vom Licht sind nur Stand von Sonne und Mond, Mondphase, Finsternisse und der Schatten der Hügel gerechnet. Farben, Wolken, Nebel, beleuchtete Fenster und Tiere sind Darstellung, keine Beobachtung. Hügel ausserhalb des Modells fehlen in der Rechnung. Innenräume gibt es nicht.
 - In R10 waren 30 von 31 990 zusätzlich geprüften Wegen an Brückenzufahrten nicht sauber begehbar. R21 hat neu gebaute Zufahrten. Die 1232 geführten Wege darüber bestehen in beide Richtungen, auch mit der Hanggrenze 45°. Die alten Wegreihen quer über die Zufahrten sind an R21 noch nicht gemessen.
-- R21.1 ist mit Softwaregrafik in Chromium geprüft. Dort braucht ein Bild je nach Ort 8 bis 21 % mehr Zeit als in R21. Auf echter Grafik ist das nicht gemessen. Firefox, Safari und der iPhone-Simulator laufen in der CI. Tests auf echten Handys und mit echten Gamepads stehen aus.
+- R21.2 ist mit Softwaregrafik in Chromium geprüft. Dort braucht ein Bild je nach Ort 8 bis 21 % mehr Zeit als in R21. Auf echter Grafik ist das nicht gemessen. Firefox, Safari und der iPhone-Simulator laufen in der CI. Tests auf echten Handys und mit echten Gamepads stehen aus.
 - Das Projekt ist privat und kein Angebot der Stadt Aarau, eines Kantons, des Bundes oder von swisstopo.
 
 ## Nachbauen und prüfen
 
-Die App entsteht ohne Netz aus den Dateien in [`entwicklung/`](entwicklung/README.md) und ist bytegleich nachbaubar. Bei jeder Änderung prüft die CI den Nachbau, die Prüfsummen, die Messprotokolle, die Geodaten, den Start in Chromium, Firefox, WebKit, Safari und im iPhone-Simulator, Sonnenstand, Licht, Tiere und Bewegung und die Web-Ausgabe samt Offline-Start und Update. Eine Gegenprobe baut 33 Fehler ein und verlangt, dass jeder gefunden wird. Messwerte und Grenzen stehen in [docs/PRUEFUNG.md](docs/PRUEFUNG.md), Neuerungen in [CHANGELOG.md](CHANGELOG.md), die nächsten Schritte in [ROADMAP.md](ROADMAP.md).
+Die App entsteht ohne Netz aus den Dateien in [`entwicklung/`](entwicklung/README.md) und ist bytegleich nachbaubar. Bei jeder Änderung prüft die CI den Nachbau, die Prüfsummen, die Messprotokolle, die Geodaten, den Start in Chromium, Firefox, WebKit, Safari und im iPhone-Simulator, Stand von Sonne und Mond, Licht, Bodenränder, Tiere und Bewegung und die Web-Ausgabe samt Offline-Start und Update. Eine Gegenprobe baut 33 Fehler ein und verlangt, dass jeder gefunden wird. Messwerte und Grenzen stehen in [docs/PRUEFUNG.md](docs/PRUEFUNG.md), Neuerungen in [CHANGELOG.md](CHANGELOG.md), die nächsten Schritte in [ROADMAP.md](ROADMAP.md).
 
 ## Rechte
 

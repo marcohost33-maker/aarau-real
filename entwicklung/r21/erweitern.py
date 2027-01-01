@@ -1,4 +1,4 @@
-"""Unsere Erweiterung R21.1 über dem gelieferten Modell R21: Sonnenstand, Himmel, Nebel, Wolkenschatten, Nacht, Wasserglanz, Vögel, Sprung und Gehtempo.
+"""Unsere Erweiterung R21.2 über dem gelieferten Modell R21: Sonne, Mond, Hügelschatten, Himmel, Nebel, Wolkenschatten, Nacht, Wasserglanz, glatte Bodenränder, Vögel, Sprung und Gehtempo.
 
 Das Modell selbst bleibt unverändert und wird weiterhin bytegleich nachgebaut. Jede Ersetzung muss genau einmal greifen.
 Auf dem festen Taglicht ohne Wolkenschatten zeichnet die Erweiterung Stadt und Pflanzen wie R21 (tests/lichttest.mjs vergleicht die Bilder).
@@ -18,7 +18,7 @@ def text(name):
     return s
 
 
-LUFT, DUNST, NACHT = text('luft.glsl'), text('dunst.glsl'), text('nacht.glsl')
+LUFT, DUNST, NACHT = text('luft.glsl').replace('/*BERG*/\n', text('berg.glsl')), text('dunst.glsl'), text('nacht.glsl')
 ENDE = '\npopulateBends()\n'
 BEDIENUNG = '''<section class="choice"><b>Licht und Wetter</b>
 <label>Licht<select id="lichtArt"><option value="tag">Tag</option><option value="abend">Abend</option><option value="uhr">Nach Uhrzeit</option></select></label>
@@ -30,8 +30,17 @@ BEDIENUNG = '''<section class="choice"><b>Licht und Wetter</b>
 <label>Wolken<input id="bewoelkung" type="range" min="0" max="100" value="50"></label>
 <label>Nebel über der Aare<input id="nebelDichte" type="range" min="0" max="100" value="0"></label>
 <label>Vögel<input id="voegel" type="checkbox" checked></label>
-<small>Sonnenstand gerechnet für Aarau. Farben, Wolken, Nebel, beleuchtete Fenster und Vögel sind Darstellung, keine Beobachtung. Der Mond fehlt.</small></section>
+<small>Sonnenstand gerechnet für Aarau. Farben, Wolken, Nebel, beleuchtete Fenster und Vögel sind Darstellung, keine Beobachtung. Mondstand, Mondphase und Schatten der Hügel sind gerechnet.</small></section>
 '''
+
+
+# Die Farben der Beläge nah an der Kamera, Zeichen für Zeichen aus R21. In R21.2 stehen sie in einer Funktion, weil am Rand zwei gebraucht werden.
+ALTBELAG = ''' if(cover==1.)paving=vec3(.365,.373,.38)*(.88+.22*noise(wp.xz*22.)+.06*noise(wp.xz));
+ else if(cover==2.)paving=vec3(.67,.6,.5)*(.82+.33*noise(wp.xz*28.));
+ else if(cover==3.)paving=vec3(.99,.97,.955)*stone;
+ else if(cover==5.)paving=mix(vec3(.132,.208,.071),vec3(.47,.54,.22),.36*noise(wp.xz*.54)+.2*noise(wp.xz*3.)+.23*noise(wp.xz*18.)+.21*noise(wp.xz*63.));
+'''
+BELAG = 'vec3 belag(float cover,vec3 stone,float plant){\n vec3 paving=mix(stone*.89,vec3(.36,.46,.22)*(.85+noise(wp.xz*6.)*.32),plant);\n' + ALTBELAG + ' return paving;\n}\n'
 
 
 def erweitere(ersetze):
@@ -53,7 +62,9 @@ def erweitere(ersetze):
  vec2 uv=v.xz/(h+.07)*2.+vec2(.0018,-.0007)*time;
 ''', ''' float h=max(.0,v.y),s=max(0.,dot(v,sonne));
  vec3 low=mix(himmelG,himmelS,zurSonne(v));
- vec3 c=mix(low,himmelZ,pow(min(h*1.45,1.),.6));
+ // Die Wurzel setzt am Horizont steil an. Bei tiefer Sonne stand dort eine Kante quer durch den Himmel, darum beginnt der Verlauf dann flach.
+ float hoehe=min(h*1.45,1.);hoehe*=hoehe/(hoehe+.06*(1.-smoothstep(.12,.45,sonne.y))+.00001);
+ vec3 c=mix(low,himmelZ,pow(hoehe,.6));
  vec2 uv=v.xz/(h+.07)*2.+wolkenWeg+cameraPosition.xz*wolken.z;
 ''')
     e(''' c=mix(c,vec3(1.,.98,.95),smoothstep(.48,.8,cl)*.77*smoothstep(.0,.26,h));
@@ -66,6 +77,15 @@ uniform float isMirror;''', ''' float decke=smoothstep(wolkenRand.x,wolkenRand.y
  }
  // Wolken vor der Sonne leuchten am dünnen Rand und decken die Scheibe ab.
  c=mix(c,wolkenFarbe,decke);
+ // Mond in wahrer Grösse. Die Sichel folgt aus der Richtung zur Sonne.
+ if(mond.w>0.&&scheibe>0.){
+  float m=dot(v,mond.xyz);
+  if(m>.9995){
+   vec3 o=(v-mond.xyz*m)/.00452;float r2=dot(o,o);
+   if(r2<1.2){vec3 mn=o-mond.xyz*sqrt(max(0.,1.-r2));
+    c+=mond.w*(1.-decke)*smoothstep(1.2,.85,r2)*(.02+smoothstep(-.03,.12,dot(mn,sonne)))*(.80+.30*noise(mn.xy*2.3+mn.z*1.7+4.))*vec3(.96,.94,.87);}
+  }
+ }
  return c+sonnenFarbe*(.36*pow(s,16.)+.9*scheibe*pow(s,480.))*(1.-.9*decke);
 }
 ''' + text('fenster.glsl') + 'uniform float isMirror;')
@@ -77,7 +97,16 @@ uniform float isMirror;''', ''' float decke=smoothstep(wolkenRand.x,wolkenRand.y
       " if(k==9.){vec3 oben=eco>.5?mix(himmelG*vec3(.9545,.9891,1.0316),himmelZ*vec3(1.0417,1.0192,1.0385),smoothstep(.0,.75,V.y)):sky(V);\n"
       "  if(nebel.x>0.)oben=mix(oben,mix(dunst,dunstSonne,zurSonne(V)),1.-exp(-nebel.x*nebel.z*exp(-max(-1.,(cameraPosition.y-nebel.y)/nebel.z))/max(.015,V.y)));\n"
       "  gl_FragColor=vec4(oben,1.);return;}")
-    e(" float cover=0.;\n", " sh*=frei;float cover=0.,lampe=0.;vec3 fenster=vec3(0.);\n")
+    e(" float cover=0.;\n", " sh*=frei;float cover=0.,lampe=0.;vec3 fenster=vec3(0.),boden=vec3(0.,0.,1.);\n")
+    # --- Bodenränder: zwei Beläge je Bildpunkt, gemischt nach der geglätteten Karte ---
+    e("if(k==0.){cover=floor(texture2D(coverMap,vec2(uv.x,1.-uv.y)).r*255.+.5);if(cover==4.)k=7.;}",
+      "if(k==0.){boden=bodenKlassen(wp.xz,floor(texture2D(coverMap,vec2(uv.x,1.-uv.y)).r*255.+.5));cover=boden.x;if(cover==4.)k=7.;}")
+    e("void main(){\n vec3 V=wp-cameraPosition;float d=length(V); V=normalize(V);\n", text('rand.glsl') + text('deckung.glsl') + BELAG + "void main(){\n vec3 V=wp-cameraPosition;float d=length(V); V=normalize(V);\n")
+    e("plant=0.;vec3 paving=mix(stone*.89,vec3(.36,.46,.22)*(.85+noise(wp.xz*6.)*.32),plant);\n" + ALTBELAG,
+      "plant=0.;vec3 paving=belag(cover,stone,plant);\n"
+      " if(boden.y!=cover&&boden.y!=4.){float deck=deckung(boden,wp.xz,d,abs(V.y));if(deck<1.)paving=mix(belag(boden.y,stone,plant),paving,deck);}\n")
+    e("  float v=floor(texture2D(coverMap,vec2(uv.x,1.-uv.y)).r*255.+.5);\n c=texture2D(aerial,uv).rgb;\n"[1:],
+      " vec3 boden=bodenKlassen(wp.xz,floor(texture2D(coverMap,vec2(uv.x,1.-uv.y)).r*255.+.5));float v=boden.x;\n c=texture2D(aerial,uv).rgb;\n")
     e("col=mix(col,roadColor,overlay.a*(1.-smoothstep(.37,.5,r)));", "col=mix(col,roadColor,overlay.a*(1.-smoothstep(.37,.5,r)));lampe=.55*overlay.a*(1.-smoothstep(.37,.5,r));")
     e(" col=texture2D(aerial,uv).rgb;\n float near=", " col=texture2D(aerial,uv).rgb;\n lampe=cover==1.||cover==3.?.75:cover==5.?.12:.5;\n float near=")
     e(" col=texture2D(facades,a,-.62).rgb;\n", " col=texture2D(facades,a,-.62).rgb;\n if(nacht>0.){if(old!=3.&&old!=4.)fenster=fensterLicht(col,tile,row,info.y);lampe=.8*exp(-max(0.,base)*.3);}\n")
@@ -96,7 +125,7 @@ uniform float isMirror;''', ''' float decke=smoothstep(wolkenRand.x,wolkenRand.y
     e("obj.material.color.setRGB(1,day?.79:1,day?.60:1)", "obj.material.color.copy(new T.Color(...uniforms.gesamt.value.toArray().map(x=>min(1,x+.4*uniforms.nacht.value))))")
     # --- Sparsam ---
     e("uniform sampler2D roads,coverMap,regional,aerial,hills,facades,depthTex;\nuniform vec3 sun;\nuniform float evening,time;\n",
-      "uniform sampler2D roads,coverMap,regional,aerial,hills,facades,depthTex;\nuniform vec3 sun,lichtA,lichtS,gesamt,himmelG,himmelZ;\nuniform float time,nacht,bezug;\n" + DUNST)
+      "uniform sampler2D roads,coverMap,regional,aerial,hills,facades,depthTex;\nuniform vec3 sun,lichtA,lichtS,gesamt,himmelG,himmelZ;\nuniform float time,nacht,bezug;\n" + DUNST + text('rand.glsl'))
     e("  gl_FragColor=vec4(rgb*mix(vec3(.96,.965,1.),vec3(1.,.79,.60),evening),1.);return;\n }\n vec2 uv", "  gl_FragColor=vec4(rgb*(vec3(.96,.965,1.)*gesamt+nacht*vec3(.42,.34,.24)),1.);return;\n }\n vec2 uv")
     e("gl_FragColor=vec4(mix(vec3(.89,.92,.94),vec3(.25,.54,.8),smoothstep(0.,.72,dir.y/d)),1.);return;", "gl_FragColor=vec4(mix(himmelG*vec3(1.0114,1.,.9895),himmelZ*vec3(1.0417,1.0385,1.0256),smoothstep(0.,.72,dir.y/d)),1.);return;")
     e("vec2 q=(p.xz-sun.xz*p.y+vec2(220.,180.))/vec2(2048.,1536.);\n vec2 m", "vec2 q=(p.xz-sun.xz*(p.y-bezug)+vec2(220.,180.))/vec2(2048.,1536.);\n vec2 m")
@@ -121,7 +150,7 @@ uniform float isMirror;''', ''' float decke=smoothstep(wolkenRand.x,wolkenRand.y
     e(" body*=.60+.4*shadowing;\n", " body*=(.60+.4*shadowing)*gesamt;\n")
     e(" vec3 glow=mix(vec3(1.,.965,.83),vec3(1.,.63,.29),evening);\n", " vec3 glow=glanzFarbe;\n")
     e(" return mix(result,vec3(.82,.91,.88),white);", " return mix(result,vec3(.82,.91,.88)*gesamt,white);")
-    e(" float streu=sqrt(rest);\n vec3 sunRay=normalize(sun);\n", " float streu=sqrt(rest);\n vec3 sunRay=sonne;\n")
+    e(" float streu=sqrt(rest);\n vec3 sunRay=normalize(sun);\n", " float streu=sqrt(rest);\n vec3 sunRay=quelle;\n")
     # Lichtlinien am Grund: R21 zeichnet eine einzelne Höhenlinie des Rauschens, im Bild lange Würmer. Zwei gegeneinander verzerrte Kämme geben ein Netz, das reisst und schliesst wie unter echten Wellen.
     e(" float peak=max(0.,1.-abs(q+r-1.)*4.5);\n float caustic=peak*peak*peak;\n bed+=micro*shadowing*caustic*vec3(.18,.19,.132);\n",
       " if(micro>0.&&shadowing>.05&&transmission.g>.06){\n  vec2 w=x*1.9+1.7*vec2(q,r)+6.*slope;\n"
@@ -143,11 +172,15 @@ uniform float isMirror;''', ''' float decke=smoothstep(wolkenRand.x,wolkenRand.y
     e("c.fillStyle='rgba(14,29,37,.31)'", "c.fillStyle='rgba(14,29,37,'+(.31*min(1,licht.staerke)).toFixed(3)+')'")
     e(" changed=true;day=1-day;uniforms.evening.value=day;uniforms.sun.value.set(day?-1.44:-.7,1,day?.41:.62);bake();$('sun').classList.toggle('on',!!day);$('sun').setAttribute('aria-pressed',!!day);toast(day?'Abendlicht':'Tageslicht')\n",
       " waehleLicht(licht.art==='abend'?'tag':'abend');toast(day?'Abendlicht':'Tageslicht')\n")
-    e(" landscape();landmarks();seedMeadows();finishNearTrees();resize();bake();", " landscape();landmarks();seedMeadows();finishNearTrees();setzeLeben();resize();bake();")
-    e("placeCamera(eco);uniforms.eco.value=eco?1:0;lod();localTreeLOD(eco)", "backeSchatten();placeCamera(eco);uniforms.eco.value=eco?1:0;lod();localTreeLOD(eco)")
+    e(" landscape();landmarks();seedMeadows();finishNearTrees();resize();bake();", " landscape();landmarks();seedMeadows();finishNearTrees();setzeLeben();setzeLicht();resize();bake();")
+    e("placeCamera(eco);uniforms.eco.value=eco?1:0;lod();localTreeLOD(eco)", "backeSchatten();randSchritt(1);placeCamera(eco);uniforms.eco.value=eco?1:0;lod();localTreeLOD(eco)")
     e(" uniforms.hydro.value=tex\n", " uniforms.hydro.value=tex;strom=a\n")
-    e(" stepNature(min(.1,ms/1000));placeCamera(eco);\n", " stepLicht(min(.1,ms/1000));stepNature(min(.1,ms/1000));placeCamera(eco);stepLeben(min(.1,ms/1000));\n")
+    e(" stepNature(min(.1,ms/1000));placeCamera(eco);\n", " stepLicht(min(.1,ms/1000));stepNature(min(.1,ms/1000));randSchritt(min(.1,ms/1000));placeCamera(eco);stepLeben(min(.1,ms/1000));\n")
     e("let state=[P.x,P.z,P.y,P.yaw,P.pitch,bob,flat,day].join('|');", "let state=[P.x,P.z,P.y,P.yaw,P.pitch,bob,flat,day,gang.hop,gang.feder,licht.ablauf].join('|');")
+    e("for(const key of ['rivers','regional',", "for(const key of ['randKarte','bergKarte','rivers','regional',")
+    # Der Bericht des Gerätetests nannte immer R21. Zwei Messungen liessen sich darum nicht auseinanderhalten.
+    e("return {version:'R21',", "return {version:'R21.2',licht:licht.art,bodenraender:uniforms.randOrt.value.z>0,")
+    e("a.download='Aarau_Real_R21_Geraetetest.json'", "a.download='Aarau_Real_R21_2_Geraetetest.json'")
     # --- Bewegung ---
     # Die Ebene unter den Füssen ist ein Zustand. R21 las sie jedes Bild neu aus der geglätteten Augenhöhe ab, mit 1,5 m Spielraum, der Schritt selbst lässt 0,62 m zu.
     # Neben dem Tunnelmund an der Kettenbrücke sprang die Figur darum bis 1,9 m hinauf oder hinunter. Gelesen wird nur noch, wenn jemand sie versetzt hat.
@@ -165,12 +198,15 @@ uniform float isMirror;''', ''' float decke=smoothstep(wolkenRand.x,wolkenRand.y
     e(" ({0:land,2:toggleLight,3:()=>modal('dest')", " ({0:land,2:toggleLight,4:springe,3:()=>modal('dest')")
     # --- Bedienung und Texte ---
     e('<section class="choice"><b>Aare und Natur</b>', BEDIENUNG + '<section class="choice"><b>Aare und Natur</b>')
-    e('</style></head>', '#zeitwahl{margin:6px 0}#zeitwahl b{font-variant-numeric:tabular-nums}#prefs input[type=date]{min-width:0;max-width:60%;min-height:44px;font:inherit;color:#fff;background:#284147;border:1px solid #59837c;border-radius:10px;padding:0 9px;color-scheme:dark}</style></head>')
+    e('</style></head>', '#sprungFeld{bottom:calc(var(--b) + var(--pad) + 14px);right:var(--s);padding:3px}#sprung{padding:0;width:50px;height:50px;touch-action:none;display:grid;place-items:center}#sprung svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#zeitwahl{margin:6px 0}#zeitwahl b{font-variant-numeric:tabular-nums}#prefs input[type=date]{min-width:0;max-width:60%;min-height:44px;font:inherit;color:#fff;background:#284147;border:1px solid #59837c;border-radius:10px;padding:0 9px;color-scheme:dark}</style></head>')
     e('<p>Leertaste pausiert eine Tour. Zum Abbrechen', '<p>Leertaste springt beim Gehen und pausiert eine Tour. Zum Abbrechen')
     e('X wechselt das Licht, Y öffnet die Karte. RB beschleunigt,', 'X wechselt das Licht, Y öffnet die Karte. LB springt, RB beschleunigt,')
-    e('<title>Aarau Real R21 · ', '<title>Aarau Real R21.1 · ')
-    e('© swisstopo · Aarau Real R21</div>', '© swisstopo · Aarau Real R21.1</div>')
-    e('<small>Modellstand R21 · ', '<small>Modellstand R21, Erweiterung R21.1 · ')
+    e(':is(#move,#look,#bar,#height,', ':is(#move,#look,#bar,#height,#sprungFeld,')
+    e('<div id="bar" class="panel">', '<div class="panel" id="sprungFeld" hidden><button id="sprung" title="Springen · Leertaste" aria-label="Springen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5M4 20c3-2.6 13-2.6 16 0"/></svg></button></div>\n<div id="bar" class="panel">')
+    e("$('height').hidden=!P.fly&&!flat;", "$('height').hidden=!P.fly&&!flat;$('sprungFeld').hidden=P.fly||flat;")
+    e('<title>Aarau Real R21 · ', '<title>Aarau Real R21.2 · ')
+    e('© swisstopo · Aarau Real R21</div>', '© swisstopo · Aarau Real R21.2</div>')
+    e('<small>Modellstand R21 · ', '<small>Modellstand R21, Erweiterung R21.2 · ')
     vogel = ('const VOGEL_VERT=`' + text('vogel.glsl').replace('/*LUFT*/', LUFT) + '`,VOGEL_FRAG=`' + text('vogelbild.glsl').replace('/*DUNST*/', DUNST) + '`;\n')
-    e(ENDE, ENDE + ';\n' + vogel + text('licht.js') + text('leben.js') + text('schritt.js'))
+    e(ENDE, ENDE + ';\n' + vogel + text('mond.js') + text('berg.js') + text('rand.js') + text('licht.js') + text('leben.js') + text('schritt.js'))
     return n

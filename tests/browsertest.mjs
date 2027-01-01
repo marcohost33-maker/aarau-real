@@ -105,7 +105,7 @@ async function grund() {
   await gehe(new URL("grund.html", s.url).href); await bereit(); await schlaf(2000);
   return JSON.stringify(await seite("(()=>{const g=renderer&&renderer.getContext(),i=g&&g.getExtension('WEBGL_debug_renderer_info');return{flat,noGL,meld,grafik:i&&g.getParameter(i.UNMASKED_RENDERER_WEBGL),verloren:g&&g.isContextLost(),dpr:devicePixelRatio,browser:navigator.userAgent}})()"), null, 1);
 }
-const s = await server(); s.dateien.set("/aarau-real/eine.html", await readFile(process.env.AARAU_DATEI || path.join(root, "Aarau_Real_R21_1.html")));
+const s = await server(); s.dateien.set("/aarau-real/eine.html", await readFile(process.env.AARAU_DATEI || path.join(root, "Aarau_Real_R21_2.html")));
 try {
   for (let i = 0; ; i++) try { await ruf("/status", undefined, 5000); break; } catch (e) { if (i > 240) throw e; await schlaf(500); }
   let k; for (let i = 0; !k; i++) try { k = await ruf("/session", { capabilities: { alwaysMatch: wunsch } }, 300000); } catch (e) { if (i > 2) throw e; console.log("Sitzung kam nicht zustande, neuer Versuch: " + e.message.slice(0, 120)); await schlaf(10000); } sitzung = "/session/" + k.sessionId; if (k.capabilities.webSocketUrl) bidi = await verbinde(k.capabilities.webSocketUrl);

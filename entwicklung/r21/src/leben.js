@@ -86,6 +86,15 @@ function vogelGitter(g,zahl,material){
  m.userData.grass=true;m.visible=false;scene.add(m);return m
 }
 // Zwischen groben und feinen Geländeteilen blieben haarfeine Ritzen, durch die der helle Himmel als Punkte im dunklen Wasser stand. Darunter liegt jetzt noch einmal Wasser.
+// Direkt unter der Kamera liegt keine: Steht sie genau über einer Kachelecke, schnitt der Software-Zeichner das Dreieck falsch ab und deckte das nahe Wasser flach zu. Ritzen gibt es erst ab rund 20 m.
+let unterlage=null;
+function unterlageAussparen(){
+ const q=camera.position,u=unterlage.userData;
+ if(hypot(q.x-u.x,q.z-u.z)<2)return;
+ u.x=q.x;u.z=q.z;const a=unterlage.geometry.attributes.position,i=unterlage.geometry.index;let n=0;
+ for(let k=0;k<a.count;k+=4)if(hypot(a.getX(k)+5-q.x,a.getZ(k)+5-q.z)>12)for(const o of [0,1,2,2,1,3])i.array[n++]=k+o;
+ i.needsUpdate=true;unterlage.geometry.setDrawRange(0,n)
+}
 function setzeUnterlage(){
  const p=[],tag=[],uv=[],idx=[];
  for(let z=0;z<1200;z+=10)for(let x=0;x<1600;x+=10){
@@ -95,7 +104,7 @@ function setzeUnterlage(){
   const k=p.length/3;for(const [u,v] of [[0,0],[0,10],[10,0],[10,10]]){p.push(x+u,tief-.3,z+v);tag.push(0,0,0,0);uv.push(0,0)}
   idx.push(k,k+1,k+2,k+2,k+1,k+3)
  }
- const m=mesh(p,tag,uv,idx);m.renderOrder=2.5;m.name='unterlage'
+ const m=unterlage=mesh(p,tag,uv,idx);m.renderOrder=2.5;m.name='unterlage'
 }
 function setzeLeben(){
  setzeUnterlage();
@@ -112,6 +121,7 @@ function setzeLeben(){
 }
 function stepLeben(dt){
  if(!enten)return;
+ unterlageAussparen();
  const ein=$('voegel').checked,hell=licht.hoch>-5,stand=$('airStop').checked;
  if(!stand)lebenZeit+=dt;
  const q=camera.position,nahe=ein&&hypot(q.x-760,q.z-340)<1150&&q.y<190;
