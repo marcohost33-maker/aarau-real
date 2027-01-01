@@ -1,5 +1,43 @@
 # Änderungen
 
+## R21.3 · 1. Januar 2027
+
+- **Ferne:** Hinter dem Modell stehen jetzt Jura, Schwarzwald, Mittelland, Seen und Alpen bis 200 km, aus freien Satellitendaten. Bisher verschwand alles nach 2,2 km im Dunst.
+- **Sicht:** Ein neuer Regler stellt die Luft von 5 bis 150 km ein. Ferne Hügel werden blasser und blauer, wie in Wirklichkeit. Auf 0 bleibt der dichte Dunst wie bisher, ohne Ferne.
+- **Alpenglühen und Schnee:** Gipfel leuchten noch, wenn das Tal im Schatten liegt. Die Schneegrenze folgt grob der Jahreszeit.
+- **Lichter der Orte:** Nachts sind auch ferne Dörfer und Städte zu sehen.
+- **Hügelschatten:** Hügel ausserhalb des Modells zählen jetzt mit, auch in der Angabe zur Rathausgasse.
+- **Himmel:** Gegenüber der tiefen Sonne war der Horizont zu blau. Die Farben sind jetzt gegen eine Streuungsrechnung geprüft.
+- **Behoben, Himmelsrichtung:** In R21.1 und R21.2 standen Sonne, Mond und Schatten um 0,44° verdreht. Das Landesgitter zeigt in Aarau nicht genau nach Norden.
+- **Behoben, Wasserklarheit:** Die Regler für Wasserklarheit und Wellen wirken auch bei angehaltener Natur. Der Fehler stammt aus R21.
+- **Behoben, Anzeige der Bildzeit:** Bei 20, 40 oder 60 gemessenen Bildern zeigte sie als 95-Prozent-Wert einen zu hohen. Auch das stammt aus R21.
+- **Aufwand:** Mit Softwaregrafik braucht ein Bild 23 bis 37 % mehr Zeit als in R21. Die Datei ist 1,4 MB grösser.
+
+## R21.2 · 1. Januar 2027
+
+- **Glatte Ränder:** Wege, Plätze, Wiesen und Ufer haben keine Treppen von 50 cm mehr. Wo du gehen kannst, ändert sich nicht.
+- **Mond:** Er steht an der richtigen Stelle, mit Phase, und gibt nachts Licht und Schatten. Auf der Aare glitzert er.
+- **Hügel:** Steht die Sonne tief, liegt das Tal im Schatten der Hügel. Die Einstellungen nennen, von wann bis wann die Sonne in der Rathausgasse über den Hügeln steht.
+- **Sonnenfinsternisse:** Sie dimmen das Licht, zum Beispiel am 12. August 2026 um 20:18 Uhr mit 90 %.
+- **Sprungknopf:** Zu Fuss springst du auch am Handy, selbst wenn der andere Daumen geht.
+- **Behoben, nahes Wasser:** In R21.1 deckte an einzelnen Stellen eine flache Fläche das Wasser vor der Kamera zu.
+- **Behoben, Abendhimmel:** Bei tiefer Sonne lief eine waagrechte Kante durch den Himmel.
+- **Behoben, Gerätetest:** Der Bericht nannte immer R21. Jetzt steht die richtige Fassung darin, zwei Messungen lassen sich vergleichen.
+- **Aufwand:** Mit Softwaregrafik braucht ein Bild 8 bis 21 % mehr Zeit als in R21.
+
+## R21.1 · 1. Januar 2027
+
+- **Licht nach Datum und Uhrzeit:** Die Sonne steht, wo sie in Aarau wirklich steht, Sommerzeit eingerechnet. Die Zeit kann stehen, in Echtzeit oder im Zeitraffer laufen. Das Taglicht beim Start sieht an Land aus wie in R21.
+- **Wetter und Jahreszeit:** Wolken werfen Schatten, über der Aare liegt auf Wunsch Nebel, das Laub färbt sich und fällt, nachts leuchten Fenster.
+- **Aare:** Die Sonne glitzert auf dem Wasser je nach Wellen. Lichtmuster am Grund springen nicht mehr alle vier Sekunden.
+- **Tiere:** 26 Stockenten und 4 Schwäne schwimmen mit der Strömung und weichen aus. Krähen, Mauersegler und Lachmöwen fliegen nach Jahreszeit.
+- **Gehen und Fliegen:** kurzer Anlauf, langsamer am Hang, der Flug gleitet aus. Mit der Leertaste oder LB springst du 29 cm hoch.
+- **Behoben, Kettenbrücke:** Am Tunnelmund sprang die Figur bis 1,9 m hinauf oder hinunter, und an einigen Stellen kam sie nicht mehr weg. Beides steckte schon in R21.
+- **Behoben, Gelände:** In dunklem Wasser erschienen weisse Punkte, weil das Gelände feine Risse hatte.
+- **Behoben, Bedienung:** Nach einem Klick auf einen Knopf löste die Leertaste ihn nochmals aus.
+- **Aufwand:** Mit Softwaregrafik braucht ein Bild 8 bis 9 % mehr Zeit an Land und 13 bis 21 % mehr am Wasser. Wolken, Nebel und Vögel lassen sich abschalten.
+- **Update:** Von R21 lädt die Web-Ausgabe rund 1 MB, von R10.1 rund 3 MB.
+
 ## R21 · 31. Dezember 2026
 
 - **Neues Modell:** Aare, Himmel, Bäume und Wiesen sind überarbeitet, neue Durchgänge und 1232 geführte Wege kommen dazu.

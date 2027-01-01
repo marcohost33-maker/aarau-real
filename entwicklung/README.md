@@ -18,21 +18,45 @@ Alle Befehle in diesem Ordner ausführen, mit Python 3.12. Für Nachbau und Date
 
 `ausliefern.py` ändert einzelne Stellen im Text der gemessenen App. Jede muss genau so oft vorkommen wie erwartet, sonst bricht der Bau ab. `decks.js` bleibt, weil alle Messprotokolle der R10 an deren Prüfsumme hängen. Wird das Modell das nächste Mal ganz neu vermessen, ersetzt `decks11.js` die alte Datei. Bewegung und Kollision laufen durch das `tick()` des Modells. Für eine neue gemessene Fassung bleibt der Zusatz gleich, solange diese Stellen bestehen.
 
-## R21, die Auslieferung
+## R21 und R21.3, die Auslieferung
 
 `r21/` enthält das gelieferte Modell R21: Aare, Himmel, Bäume, Durchgänge und 1232 geführte Wege. Im Ordner liegen nur Dateien, die von R10 abweichen. Der Rest kommt aus diesem Ordner.
 
 | Zweck | Befehl |
 |---|---|
 | Modell R21 bauen, bytegleich mit der Lieferung | `python r21/bauen.py` |
-| Daraus die Auslieferung R21 erzeugen | `python r21/ausliefern.py` |
+| Daraus die Auslieferung R21.3 erzeugen | `python r21/ausliefern.py` |
+| Nur R21 ohne Erweiterung, Vergleichsstand der Tests | `python r21/ausliefern.py r21` |
 | Daraus die Web-Ausgabe erzeugen, Ordner `r21/web/` | `python src/web.py r21` |
 | Bedienung prüfen, im Hauptordner | `node tests/r21test.mjs` |
+| Licht, Tiere, Bewegung und Wege prüfen, im Hauptordner | `node tests/lichttest.mjs` |
+| Ferne, Dunst und Landesgitter prüfen, im Hauptordner | `node tests/ferntest.mjs` |
+| Ferne neu aus Satellitendaten erzeugen, lädt 1,1 GB | `python r21/fern/fern.py <Arbeitsordner>` |
+| Himmelsfarben gegen die Streuungsrechnung halten | `python r21/himmelsfarben.py` |
 | Update von einer alten Fassung prüfen | `AARAU_ALT=<alter Ordner web> node tests/updatetest.mjs` |
 
-R21 hat Gamepad, eigene Tasten, grosse Schrift und Zwischenbilder selbst. `src/zusatz.js` und `src/decks11.js` gehören darum nicht hinein, sonst wirkte jeder Druck doppelt. `r21/ausliefern.py` ergänzt Sicherheitsrichtlinie, Beschreibung, Symbol, Vorlesenamen und die Tastennamen nach Schweizer Tastatur. Der Hauptordner, `web/` und die CI beruhen auf R21.
+R21 hat Gamepad, eigene Tasten, grosse Schrift und Zwischenbilder selbst. `src/zusatz.js` und `src/decks11.js` gehören darum nicht hinein, sonst wirkte jeder Druck doppelt. `r21/ausliefern.py` ergänzt Sicherheitsrichtlinie, Beschreibung, Symbol, Vorlesenamen und die Tastennamen nach Schweizer Tastatur. Der Hauptordner, `web/` und die CI beruhen auf R21.3.
 
-`r21/wasser.py` und `src/glanz.glsl` sind ein Versuch für raueres Flusswasser in der Ferne. Er ist nicht in der Auslieferung. `python r21/ausliefern.py wasser` baut ihn ein, danach ohne Angabe neu bauen.
+`r21/erweitern.py` macht aus R21 die Fassung R21.3. Es ersetzt einzelne Stellen im Text des Modells. Jede muss genau einmal vorkommen, sonst bricht der Bau ab. Das gelieferte Modell selbst bleibt unverändert.
+
+| Datei in `r21/src/` | Inhalt |
+|---|---|
+| `licht.js` | Sonnenstand, Auf- und Untergang, Sommerzeit, Lichtfarben, Wolkenzug, Bedienung |
+| `mond.js` | Mondstand, Phase, Helligkeit, Finsternis |
+| `berg.js`, `berg.glsl` | Schatten der Hügel, Sonne über den Hügeln |
+| `rand.js`, `rand.glsl`, `deckung.glsl` | glatte Ränder zwischen Asphalt, Pflaster, Wiese und Wasser |
+| `fern.js`, `ferne.vert.glsl`, `ferne.frag.glsl` | Ferne: Netz, Farben, Schnee, Gipfellicht, Horizont und Schatten von ausserhalb |
+| `fern.glsl` | Dunst nach Sichtweite, Lichter der Orte |
+| `luft.glsl`, `dunst.glsl` | Wolkenschatten und Nebel |
+| `nacht.glsl`, `fenster.glsl`, `herbst.glsl` | Nachtlicht, erleuchtete Fenster, Laubfarbe |
+| `leben.js`, `vogel.glsl`, `vogelbild.glsl` | Wasservögel und Schwärme |
+| `schritt.js` | Anlauf, Steigung, Sprung, Sprungknopf, Landung und die Ebene unter den Füssen |
+
+`r21/fern/fern.gz` ist ein Dreiecksnetz auf einem Raster aus Richtung und Entfernung um die Mitte des Modells, `r21/fern/fern.webp` das Bild dazu: oben Farbe, unten Neigung, Ortschaften und Seen. Das Netz hält überall denselben Winkelfehler, darum ist es in der Ferne grob und trotzdem im Umriss richtig. `fern.py` und `himmelsfarben.py` laufen beim Bauen nicht mit und brauchen zusätzliche Pakete.
+
+`tests/sonnenstand.json` und `tests/mondstand.json` enthalten je 256 Stände aus astropy als unabhängigen Vergleich.
+
+`r21/wasser.py` und `src/glanz.glsl` beschreiben raues Flusswasser in der Ferne. In der Auslieferung steckt davon nur der Sonnenglanz, die drei teuren Schritte fehlen. `python r21/ausliefern.py wasser` baut alles in R21 ein, danach ohne Angabe neu bauen.
 
 ## Browserprüfungen
 

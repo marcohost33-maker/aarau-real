@@ -19,6 +19,20 @@ Die genauen Dateien stehen mit Adresse in [`entwicklung/src/sources.json`](entwi
 
 Aarau Real ist ein privates Projekt. Es ist kein Angebot von swisstopo, der Stadt Aarau, eines Kantons oder des Bundes und wird von diesen weder geprüft noch unterstützt.
 
+## Ferne ausserhalb des Modells: Copernicus und ESA
+
+Jura, Mittelland, Schwarzwald und Alpen ausserhalb der swisstopo-Daten stammen aus freien Satellitendaten. Sie wurden zugeschnitten, umgerechnet, vereinfacht, in der Farbe angeglichen und komprimiert. Die Angaben stehen auch in der App. Keine der genannten Stellen prüft oder unterstützt Aarau Real.
+
+| Datensatz | Stand | Verwendung | Angabe im Wortlaut |
+|---|---|---|---|
+| Copernicus DEM GLO-30 | 2010 bis 2018 | Höhen | produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved |
+| Sentinel-2, Stufe L2A | klare Sommertage 2018 bis 2021 | Farben | Contains modified Copernicus Sentinel data 2018–2021 |
+| ESA WorldCover 10 m v200 | 2021 | Ortschaften und Seen | © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+
+The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.
+
+Die Dateien holt und verarbeitet [`entwicklung/r21/fern/fern.py`](entwicklung/r21/fern/fern.py), die Aufnahmen stehen in [`szenen.json`](entwicklung/r21/fern/szenen.json).
+
 ## Three.js r149: MIT-Lizenz
 
 Copyright © 2010-2023 three.js authors. Der volle Text steht in [`entwicklung/src/Three-LICENSE.txt`](entwicklung/src/Three-LICENSE.txt) und in der App-Datei.

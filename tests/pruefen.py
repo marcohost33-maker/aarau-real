@@ -6,10 +6,10 @@ import re
 import sys
 from pathlib import Path
 
-APP = "Aarau_Real_R21.html"
+APP = "Aarau_Real_R21_3.html"
 WEB = "web/index.html"
 PROFILE = "Aarau_Real_R10_Brueckenprofile.html"
-FASSUNG = "R21"
+FASSUNG = "R21.3"
 GROESSE = 50 * 1024 * 1024
 INTERNA = re.compile(rb"drive\.google|docs\.google|[A-Za-z]:\\+Users\\|/home/[a-z]|/Users/[a-z]|"
                      rb"gh[pousr]_[A-Za-z0-9]{30}|github_pat_|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY|"
@@ -64,8 +64,8 @@ def bloecke(root):
     m = re.search(r"const BLOECKE=(\[\[.*?\]\]),", (root / WEB).read_text(encoding="utf-8"))
     liste = json.loads(m.group(1)) if m else []
     ort = root / "web" / "daten"
-    quelle = {hashlib.sha256(p.read_bytes()).hexdigest() for e in ("*.gz", "*.webp", "r21/*.gz", "r21/passage/*.gz") for p in (root / "entwicklung").glob(e)}
-    fehler = [] if len(liste) == 11 and {b[1] for b in liste} == {p.name for p in ort.iterdir()} else ["Liste der Datenblöcke passt nicht zum Ordner"]
+    quelle = {hashlib.sha256(p.read_bytes()).hexdigest() for e in ("*.gz", "*.webp", "r21/*.gz", "r21/passage/*.gz", "r21/fern/*") for p in (root / "entwicklung").glob(e)}
+    fehler = [] if len(liste) == 13 and {b[1] for b in liste} == {p.name for p in ort.iterdir()} else ["Liste der Datenblöcke passt nicht zum Ordner"]
     for _, name, groesse, summe in liste:
         b = (ort / name).read_bytes() if (ort / name).is_file() else None
         if b is not None and (len(b) != groesse or hashlib.sha256(b).hexdigest() != summe or summe[:12] not in name or summe not in quelle):
@@ -120,6 +120,7 @@ def pruefe(root):
             fehler.append(f"{n}: Fassung {FASSUNG} fehlt")
     for was, muster, text in [
         ("swisstopo in der App", "© swisstopo", app), ("MIT-Text in der App", "Permission is hereby granted, free of charge", app),
+        ("Copernicus in der App", "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018", app), ("Copernicus in der Web-Ausgabe", "produced using Copernicus WorldDEM-30", web),
         ("swisstopo in der Web-Ausgabe", "© swisstopo", web), ("MIT-Text in der Web-Ausgabe", "Permission is hereby granted, free of charge", web),
         ("swisstopo im README", "© swisstopo", (root / "README.md").read_text(encoding="utf-8")),
         ("Rechtevorbehalt", "Alle Rechte vorbehalten", (root / "LICENSE.md").read_text(encoding="utf-8")),
